@@ -1,8 +1,20 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { NextRequest } from 'next/server';
+import { POST } from '../../app/api/quote/route';
 import { DEFAULT_SELECTION } from './pricing';
 import { DEFAULT_CLIENT } from './types';
 
 describe('AdsPeek Quote Builder — API Validation Logic', () => {
+  const originalEnv = { ...process.env };
+
+  beforeEach(() => {
+    process.env = { ...originalEnv };
+  });
+
+  afterEach(() => {
+    process.env = originalEnv;
+  });
+
   it('rejects customer quotes attempting to inject discounts', () => {
     const payload = {
       selection: {
@@ -66,5 +78,137 @@ describe('AdsPeek Quote Builder — API Validation Logic', () => {
 
     const isMissingNote = payload.mode === 'team' && payload.selection.discount > 10 && !payload.selection.note.trim();
     expect(isMissingNote).toBe(false);
+  });
+
+  it('returns 503 in production when Apps Script variables are not configured', async () => {
+    process.env.NODE_ENV = 'production';
+    delete process.env.APPS_SCRIPT_URL;
+    delete process.env.APPS_SCRIPT_TOKEN;
+
+    const payload = {
+      selection: {
+        ...DEFAULT_SELECTION,
+        cart: { shopify: true },
+        plan: 'launch',
+      },
+      client: {
+        ...DEFAULT_CLIENT,
+        name: 'Test Customer',
+        email: 'customer@example.com',
+        whatsapp: '+919999999999',
+        country: 'India',
+        state: 'Delhi',
+      },
+      mode: 'customer',
+    };
+
+    const req = new NextRequest('http://localhost:3000/api/quote', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+
+    const res = await POST(req);
+    expect(res.status).toBe(503);
+    const data = await res.json();
+    expect(data.ok).toBe(false);
+    expect(data.error).toContain('Quotes are temporarily unavailable');
+  });
+
+  it('returns DEV- prefixed quote number outside production when Apps Script is not configured', async () => {
+    process.env.NODE_ENV = 'development';
+    delete process.env.APPS_SCRIPT_URL;
+    delete process.env.APPS_SCRIPT_TOKEN;
+
+    const payload = {
+      selection: {
+        ...DEFAULT_SELECTION,
+        cart: { shopify: true },
+        plan: 'launch',
+      },
+      client: {
+        ...DEFAULT_CLIENT,
+        name: 'Test Customer',
+        email: 'customer@example.com',
+        whatsapp: '+919999999999',
+        country: 'India',
+        state: 'Delhi',
+      },
+      mode: 'customer',
+    };
+
+    const req = new NextRequest('http://localhost:3000/api/quote', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+
+    const res = await POST(req);
+    expect(res.status).toBe(200);
+    const data = await res.json();
+    expect(data.ok).toBe(true);
+    expect(data.quoteNo).toMatch(/^DEV-/);
+  });
+
+  it('rejects quote when Country is India and state is missing (returns 400)', async () => {
+    const payload = {
+      selection: {
+        ...DEFAULT_SELECTION,
+        cart: { shopify: true },
+        plan: 'launch',
+      },
+      client: {
+        ...DEFAULT_CLIENT,
+        name: 'Test Customer',
+        email: 'customer@example.com',
+        whatsapp: '+919999999999',
+        country: 'India',
+        state: '', // Empty state for India
+      },
+      mode: 'customer',
+    };
+
+    const req = new NextRequest('http://localhost:3000/api/quote', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+
+    const res = await POST(req);
+    expect(res.status).toBe(400);
+    const data = await res.json();
+    expect(data.ok).toBe(false);
+    expect(data.error).toContain('Please choose your state');
+  });
+
+  it('passes validation when Country is India and state is Haryana', async () => {
+    process.env.NODE_ENV = 'development';
+    delete process.env.APPS_SCRIPT_URL;
+    delete process.env.APPS_SCRIPT_TOKEN;
+
+    const payload = {
+      selection: {
+        ...DEFAULT_SELECTION,
+        cart: { shopify: true },
+        plan: 'launch',
+      },
+      client: {
+        ...DEFAULT_CLIENT,
+        name: 'Test Customer',
+        email: 'customer@example.com',
+        whatsapp: '+919999999999',
+        country: 'India',
+        state: 'Haryana',
+        address: 'Sector 44, Gurugram',
+      },
+      mode: 'customer',
+    };
+
+    const req = new NextRequest('http://localhost:3000/api/quote', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+
+    const res = await POST(req);
+    expect(res.status).toBe(200);
+    const data = await res.json();
+    expect(data.ok).toBe(true);
   });
 });

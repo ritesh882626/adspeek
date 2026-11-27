@@ -6,6 +6,8 @@ export interface ClientDetails {
   email: string;
   whatsapp: string;
   country: string;
+  state: string;
+  address?: string;
   gstin?: string;
   source?: string;
   startTiming?: string;
@@ -20,6 +22,8 @@ export const DEFAULT_CLIENT: ClientDetails = {
   email: '',
   whatsapp: '+91 ',
   country: 'India',
+  state: '',
+  address: '',
   gstin: '',
   source: 'Meta ads',
   startTiming: 'As soon as possible',

@@ -6,8 +6,14 @@ export const COOKIE_NAME = 'adspeek_team_session';
 export const SESSION_DURATION_HOURS = 12;
 
 function getSecretKey(): Uint8Array {
-  const secret = process.env.SESSION_SECRET || 'adspeek-fallback-secret-key-32-chars-long!';
-  return new TextEncoder().encode(secret);
+  const secret = process.env.SESSION_SECRET;
+  if (process.env.NODE_ENV === 'production') {
+    if (!secret || secret.length < 32) {
+      throw new Error('SESSION_SECRET is missing or too short');
+    }
+    return new TextEncoder().encode(secret);
+  }
+  return new TextEncoder().encode(secret || 'adspeek-fallback-secret-key-32-chars-long!');
 }
 
 function getTeamUsers(): TeamUser[] {

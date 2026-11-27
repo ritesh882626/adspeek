@@ -3,6 +3,8 @@ import { z } from 'zod';
 import { buildLines, Selection } from '@/lib/quote/pricing';
 import { verifySessionToken, COOKIE_NAME } from '@/lib/quote/auth';
 
+export const maxDuration = 60;
+
 const submissionSchema = z.object({
   selection: z.object({
     cart: z.record(z.boolean()).default({}),
@@ -37,19 +39,31 @@ const submissionSchema = z.object({
     discount: z.number().min(0).max(100).default(0),
     note: z.string().default(''),
   }),
-  client: z.object({
-    name: z.string().min(2, 'Name must be at least 2 characters'),
-    business: z.string().optional().default(''),
-    email: z.string().email('Valid email is required'),
-    whatsapp: z.string().min(5, 'Valid phone / WhatsApp is required'),
-    country: z.string().default('India'),
-    gstin: z.string().optional().default(''),
-    source: z.string().optional().default(''),
-    startTiming: z.string().optional().default(''),
-    website: z.string().optional().default(''),
-    notes: z.string().optional().default(''),
-    hp: z.string().optional().default(''), // honeypot
-  }),
+  client: z
+    .object({
+      name: z.string().min(2, 'Name must be at least 2 characters'),
+      business: z.string().optional().default(''),
+      email: z.string().email('Valid email is required'),
+      whatsapp: z.string().min(5, 'Valid phone / WhatsApp is required'),
+      country: z.string().default('India'),
+      state: z.string().optional().default(''),
+      address: z.string().optional().default(''),
+      gstin: z.string().optional().default(''),
+      source: z.string().optional().default(''),
+      startTiming: z.string().optional().default(''),
+      website: z.string().optional().default(''),
+      notes: z.string().optional().default(''),
+      hp: z.string().optional().default(''), // honeypot
+    })
+    .superRefine((val, ctx) => {
+      if (val.country === 'India' && (!val.state || !val.state.trim())) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: 'Please choose your state',
+          path: ['state'],
+        });
+      }
+    }),
   mode: z.enum(['customer', 'team']).default('customer'),
 });
 
@@ -96,7 +110,7 @@ export async function POST(req: NextRequest) {
     // 1. Bot Trap
     if (client.hp && client.hp.trim().length > 0) {
       // Pretend success
-      return NextResponse.json({ ok: true, quoteNo: `Q-${Date.now().toString().slice(-6)}` });
+      return NextResponse.json({ ok: true, quoteNo: `DEV-${Date.now().toString().slice(-6)}` });
     }
 
     // 2. Customer rate limiting
@@ -159,10 +173,16 @@ export async function POST(req: NextRequest) {
     const appsScriptUrl = process.env.APPS_SCRIPT_URL;
     const appsScriptToken = process.env.APPS_SCRIPT_TOKEN;
 
-    // If Apps Script is not yet configured, return mock quote ID for local/staging verification
     if (!appsScriptUrl || !appsScriptToken) {
+      if (process.env.NODE_ENV === 'production') {
+        console.error('[quote] Apps Script not configured');
+        return NextResponse.json(
+          { ok: false, error: 'Quotes are temporarily unavailable. Please WhatsApp us at +91 87962 79223.' },
+          { status: 503 }
+        );
+      }
       console.warn('[quote] APPS_SCRIPT_URL or APPS_SCRIPT_TOKEN not set; returning development mock quote');
-      const mockQuoteNo = `Q-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
+      const mockQuoteNo = `DEV-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
       return NextResponse.json({ ok: true, quoteNo: mockQuoteNo });
     }
 
@@ -174,8 +194,8 @@ export async function POST(req: NextRequest) {
         business: client.business.trim(),
         email: client.email.trim(),
         whatsapp: client.whatsapp.trim(),
-        address: '',
-        state: '',
+        address: client.address ? client.address.trim() : '',
+        state: client.country === 'India' ? client.state.trim() : '',
         country: client.country || 'India',
         gstin: client.gstin ? client.gstin.trim() : '',
       },
@@ -194,7 +214,7 @@ export async function POST(req: NextRequest) {
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify(payload),
       redirect: 'follow',
-      signal: AbortSignal.timeout(20000), // 20s timeout for Apps Script
+      signal: AbortSignal.timeout(45000), // 45s timeout for Apps Script
     });
 
     if (!res.ok) {

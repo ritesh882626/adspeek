@@ -36,6 +36,7 @@ import {
   TRACKING,
 } from '@/lib/quote/pricing';
 import { ClientDetails, DEFAULT_CLIENT } from '@/lib/quote/types';
+import { INDIAN_STATES_AND_UTS } from '@/lib/quote/states';
 import { QuoteHeader, TopStep } from './QuoteHeader';
 import { QuoteSummaryDesktop, ServiceGroupDisplay } from './QuoteSummaryDesktop';
 import { QuoteMobileBottomBar } from './QuoteMobileBottomBar';
@@ -282,8 +283,15 @@ export const QuoteBuilder: React.FC<QuoteBuilderProps> = ({ mode }) => {
 
   if (step === 'client') {
     nextLabel = 'Continue to services';
-    nextDisabled = !client.name.trim() || !client.email.trim();
-    if (nextDisabled) blockMsg = 'Enter client name and email to continue.';
+    const stateValid = client.country !== 'India' || !!client.state.trim();
+    nextDisabled = !client.name.trim() || !client.email.trim() || !stateValid;
+    if (nextDisabled) {
+      if (!client.name.trim() || !client.email.trim()) {
+        blockMsg = 'Enter client name and email to continue.';
+      } else {
+        blockMsg = 'Please choose client state / UT to continue.';
+      }
+    }
     onNext = () => setStep('pick');
     canBack = true;
     backLabel = 'Sign out';
@@ -335,13 +343,19 @@ export const QuoteBuilder: React.FC<QuoteBuilderProps> = ({ mode }) => {
     backLabel = 'Add another service';
     onBack = () => setStep('pick', null);
   } else if (step === 'review') {
-    nextLabel = isStaff ? 'Send quote to client' : 'Continue to details';
+    nextLabel = submitting
+      ? 'Preparing your quotation…'
+      : isStaff
+      ? 'Send quote to client'
+      : 'Continue to details';
     if (cartCount === 0) {
       nextDisabled = true;
       blockMsg = 'Add a service first.';
     } else if (discountNoteMissing) {
       nextDisabled = true;
       blockMsg = 'Add a reason for the discount above 10% to send this quote.';
+    } else if (submitting) {
+      nextDisabled = true;
     }
 
     onNext = () => {
@@ -356,12 +370,15 @@ export const QuoteBuilder: React.FC<QuoteBuilderProps> = ({ mode }) => {
     backLabel = 'Add another service';
     onBack = () => setStep('pick', null);
   } else if (step === 'details') {
-    nextLabel = submitting ? 'Generating quote...' : 'Get my quote';
+    nextLabel = submitting ? 'Preparing your quotation…' : 'Get my quote';
     const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(client.email.trim());
     const validPhone = client.whatsapp.trim().length >= 8;
-    nextDisabled = submitting || !client.name.trim() || !validEmail || !validPhone;
+    const stateValid = client.country !== 'India' || !!client.state.trim();
+    nextDisabled = submitting || !client.name.trim() || !validEmail || !validPhone || !stateValid;
     if (!client.name.trim() || !validEmail || !validPhone) {
       blockMsg = 'Please enter your name, valid email and WhatsApp number.';
+    } else if (!stateValid) {
+      blockMsg = 'Please choose your state to continue.';
     }
 
     onNext = () => handleFinalSubmit();
@@ -372,6 +389,7 @@ export const QuoteBuilder: React.FC<QuoteBuilderProps> = ({ mode }) => {
 
   // 5. Submit Handler
   const handleFinalSubmit = async () => {
+    if (submitting) return; // Block double-submits
     setSubmitting(true);
     setSubmitError(null);
 
@@ -426,7 +444,17 @@ export const QuoteBuilder: React.FC<QuoteBuilderProps> = ({ mode }) => {
       setStep('done');
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : String(err);
-      setSubmitError(msg);
+      if (
+        msg.toLowerCase().includes('timeout') ||
+        msg.toLowerCase().includes('abort') ||
+        msg.toLowerCase().includes('taking longer')
+      ) {
+        setSubmitError(
+          'This is taking longer than usual. Please check your email in a few minutes or WhatsApp us at +91 87962 79223.'
+        );
+      } else {
+        setSubmitError(msg);
+      }
     } finally {
       setSubmitting(false);
     }
@@ -808,7 +836,13 @@ export const QuoteBuilder: React.FC<QuoteBuilderProps> = ({ mode }) => {
                       <label className="text-sm font-medium text-[#1A1A1A]">Billing country</label>
                       <select
                         value={client.country}
-                        onChange={(e) => setClient({ ...client, country: e.target.value })}
+                        onChange={(e) =>
+                          setClient({
+                            ...client,
+                            country: e.target.value,
+                            state: e.target.value === 'India' ? client.state : '',
+                          })
+                        }
                         className="min-h-[46px] px-3 border border-[#8C9196] rounded-xl bg-white text-sm"
                       >
                         {['India', 'United States', 'United Kingdom', 'Germany', 'UAE', 'Other'].map((c) => (
@@ -817,6 +851,34 @@ export const QuoteBuilder: React.FC<QuoteBuilderProps> = ({ mode }) => {
                           </option>
                         ))}
                       </select>
+                    </div>
+                    {client.country === 'India' && (
+                      <div className="flex flex-col gap-1.5">
+                        <label className="text-sm font-medium text-[#1A1A1A]">State / UT *</label>
+                        <select
+                          required
+                          value={client.state}
+                          onChange={(e) => setClient({ ...client, state: e.target.value })}
+                          className="min-h-[46px] px-3 border border-[#8C9196] rounded-xl bg-white text-sm"
+                        >
+                          <option value="">Select State / UT</option>
+                          {INDIAN_STATES_AND_UTS.map((st) => (
+                            <option key={st} value={st}>
+                              {st}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    )}
+                    <div className="flex flex-col gap-1.5">
+                      <label className="text-sm font-medium text-[#1A1A1A]">Billing address (optional)</label>
+                      <input
+                        type="text"
+                        value={client.address || ''}
+                        onChange={(e) => setClient({ ...client, address: e.target.value })}
+                        placeholder="Street, locality, city, pincode"
+                        className="min-h-[46px] px-3.5 border border-[#8C9196] rounded-xl text-sm"
+                      />
                     </div>
                     <div className="flex flex-col gap-1.5">
                       <label className="text-sm font-medium text-[#1A1A1A]">GSTIN (optional)</label>
@@ -2427,7 +2489,13 @@ export const QuoteBuilder: React.FC<QuoteBuilderProps> = ({ mode }) => {
                       <label className="text-sm font-medium text-[#1A1A1A]">Country</label>
                       <select
                         value={client.country}
-                        onChange={(e) => setClient({ ...client, country: e.target.value })}
+                        onChange={(e) =>
+                          setClient({
+                            ...client,
+                            country: e.target.value,
+                            state: e.target.value === 'India' ? client.state : '',
+                          })
+                        }
                         className="min-h-[46px] px-3 border border-[#8C9196] rounded-xl bg-white text-sm"
                       >
                         {['India', 'United States', 'United Kingdom', 'Germany', 'UAE', 'Other'].map((c) => (
@@ -2436,6 +2504,34 @@ export const QuoteBuilder: React.FC<QuoteBuilderProps> = ({ mode }) => {
                           </option>
                         ))}
                       </select>
+                    </div>
+                    {client.country === 'India' && (
+                      <div className="flex flex-col gap-1.5">
+                        <label className="text-sm font-medium text-[#1A1A1A]">State / UT *</label>
+                        <select
+                          required
+                          value={client.state}
+                          onChange={(e) => setClient({ ...client, state: e.target.value })}
+                          className="min-h-[46px] px-3 border border-[#8C9196] rounded-xl bg-white text-sm"
+                        >
+                          <option value="">Select State / UT</option>
+                          {INDIAN_STATES_AND_UTS.map((st) => (
+                            <option key={st} value={st}>
+                              {st}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    )}
+                    <div className="flex flex-col gap-1.5">
+                      <label className="text-sm font-medium text-[#1A1A1A]">Billing address (optional)</label>
+                      <input
+                        type="text"
+                        value={client.address || ''}
+                        onChange={(e) => setClient({ ...client, address: e.target.value })}
+                        placeholder="Street, locality, city, pincode"
+                        className="min-h-[46px] px-3.5 border border-[#8C9196] rounded-xl text-sm"
+                      />
                     </div>
                     <div className="flex flex-col gap-1.5">
                       <label className="text-sm font-medium text-[#1A1A1A]">GSTIN (optional)</label>

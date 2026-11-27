@@ -50,7 +50,13 @@ export async function POST(req: NextRequest) {
       }
 
       clearLoginAttempts(ip);
-      const token = await createSessionToken(user);
+      let token: string;
+      try {
+        token = await createSessionToken(user);
+      } catch (err: unknown) {
+        console.error('[quote-auth] Session secret error:', err);
+        return NextResponse.json({ ok: false, error: 'Team login is not configured' }, { status: 500 });
+      }
 
       const res = NextResponse.json({ ok: true, user: { name: user.name, email: user.email } });
       res.cookies.set({

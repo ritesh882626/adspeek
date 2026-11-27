@@ -64,6 +64,17 @@ describe('AdsPeek Quote Builder — Auth & Security Module', () => {
     expect(verified).toBeNull();
   });
 
+  it('throws in production when SESSION_SECRET is missing or shorter than 32 chars', async () => {
+    process.env.NODE_ENV = 'production';
+    delete process.env.SESSION_SECRET;
+    const user = { email: testEmail, name: 'Alex Sharma' };
+
+    await expect(createSessionToken(user)).rejects.toThrow('SESSION_SECRET is missing or too short');
+
+    process.env.SESSION_SECRET = 'short-secret';
+    await expect(createSessionToken(user)).rejects.toThrow('SESSION_SECRET is missing or too short');
+  });
+
   it('rate limits failed login attempts after 5 failures', () => {
     const testIp = '192.168.1.100';
     clearLoginAttempts(testIp);
