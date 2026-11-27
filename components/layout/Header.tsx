@@ -47,12 +47,12 @@ export const Header: React.FC<HeaderProps> = () => {
 
         {/* Right Action buttons */}
         <div className="flex items-center gap-3">
-          {/* "Book a call" on Desktop & Tablet (640px and up) */}
+          {/* "Get a quote" on Desktop & Tablet (640px and up) */}
           <Link
-            href="/contact"
+            href="/quote"
             className="hidden sm:inline-flex items-center justify-center px-5 py-2.5 text-[15px] font-semibold bg-forest text-white hover:bg-[#154d3b] transition-colors min-h-[44px]"
           >
-            Book a call
+            Get a quote
           </Link>
 
           {/* Menu button on Mobile & Tablet (<1024px) */}

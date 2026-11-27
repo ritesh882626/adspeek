@@ -30,6 +30,10 @@ yarn-error.log*
 # vercel
 .vercel
 
+# quote system reference files
+quote-system/
+DEPLOY-PROMPT.md
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts

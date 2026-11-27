@@ -51,14 +51,14 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen, onClose, links }
             {link.label}
           </Link>
         ))}
-        {/* On mobile (<640px), Book a call button is inside the menu */}
+        {/* On mobile (<640px), Get a quote button is inside the menu */}
         <div className="pt-6 pb-2 sm:hidden">
           <Link
-            href="/contact"
+            href="/quote"
             onClick={onClose}
             className="flex items-center justify-center w-full px-6 py-4 bg-forest text-white text-[16px] font-semibold min-h-[44px] hover:bg-[#154d3b] transition-colors"
           >
-            Book a call
+            Get a quote
           </Link>
         </div>
       </nav>

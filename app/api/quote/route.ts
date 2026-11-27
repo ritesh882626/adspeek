@@ -1,0 +1,235 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { z } from 'zod';
+import { buildLines, Selection } from '@/lib/quote/pricing';
+import { verifySessionToken, COOKIE_NAME } from '@/lib/quote/auth';
+
+const submissionSchema = z.object({
+  selection: z.object({
+    cart: z.record(z.boolean()).default({}),
+    plan: z.enum(['launch', 'growth', 'scale']).nullable().optional(),
+    design: z.enum(['theme', 'premium', 'custom']).nullable().optional(),
+    batches: z.number().default(1),
+    collections: z.number().default(1),
+    tools: z.record(z.boolean()).default({}),
+    installs: z.number().default(0),
+    sx: z.record(z.boolean()).default({}),
+    startPoint: z.enum(['new', 'redesign', 'migrate']).default('new'),
+    enterprise: z.boolean().default(false),
+    goal: z.string().default('leads'),
+    tier: z.enum(['starter', 'growth', 'scale']).default('starter'),
+    creative: z.enum(['none', 'lite', 'standard', 'pro']).default('none'),
+    bundles: z.record(z.boolean()).default({}),
+    autos: z.record(z.boolean()).default({}),
+    monitor: z.boolean().default(false),
+    web: z.enum(['landing', 'business', 'corporate']).nullable().optional(),
+    extraPages: z.number().default(0),
+    webAdd: z
+      .object({
+        tracking: z.boolean().optional(),
+        maint: z.boolean().optional(),
+      })
+      .default({}),
+    appType: z.string().default('mvp'),
+    appTier: z.enum(['essential', 'standard', 'advanced']).default('standard'),
+    support: z.boolean().default(false),
+    gst: z.enum(['0', '9', '18']).default('18'),
+    currency: z.enum(['INR', 'USD', 'EUR']).default('INR'),
+    discount: z.number().min(0).max(100).default(0),
+    note: z.string().default(''),
+  }),
+  client: z.object({
+    name: z.string().min(2, 'Name must be at least 2 characters'),
+    business: z.string().optional().default(''),
+    email: z.string().email('Valid email is required'),
+    whatsapp: z.string().min(5, 'Valid phone / WhatsApp is required'),
+    country: z.string().default('India'),
+    gstin: z.string().optional().default(''),
+    source: z.string().optional().default(''),
+    startTiming: z.string().optional().default(''),
+    website: z.string().optional().default(''),
+    notes: z.string().optional().default(''),
+    hp: z.string().optional().default(''), // honeypot
+  }),
+  mode: z.enum(['customer', 'team']).default('customer'),
+});
+
+// Simple rate limiter: max 5 quotes per IP per hour for customer submissions
+const clientQuoteRateLimit = new Map<string, { count: number; resetAt: number }>();
+
+function checkQuoteRateLimit(ip: string): boolean {
+  const now = Date.now();
+  const entry = clientQuoteRateLimit.get(ip);
+  if (!entry || entry.resetAt < now) {
+    clientQuoteRateLimit.set(ip, { count: 1, resetAt: now + 3600 * 1000 });
+    return true;
+  }
+  if (entry.count >= 5) {
+    return false;
+  }
+  entry.count += 1;
+  return true;
+}
+
+function getClientIp(req: NextRequest): string {
+  const forwarded = req.headers.get('x-forwarded-for');
+  if (forwarded) return forwarded.split(',')[0].trim();
+  const realIp = req.headers.get('x-real-ip');
+  if (realIp) return realIp.trim();
+  return '127.0.0.1';
+}
+
+export async function POST(req: NextRequest) {
+  try {
+    const raw = await req.json().catch(() => null);
+    if (!raw) {
+      return NextResponse.json({ ok: false, error: 'Invalid JSON request' }, { status: 400 });
+    }
+
+    const parseResult = submissionSchema.safeParse(raw);
+    if (!parseResult.success) {
+      const errorMsg = parseResult.error.errors.map((e) => e.message).join(', ');
+      return NextResponse.json({ ok: false, error: errorMsg || 'Validation failed' }, { status: 400 });
+    }
+
+    const { selection, client, mode } = parseResult.data;
+
+    // 1. Bot Trap
+    if (client.hp && client.hp.trim().length > 0) {
+      // Pretend success
+      return NextResponse.json({ ok: true, quoteNo: `Q-${Date.now().toString().slice(-6)}` });
+    }
+
+    // 2. Customer rate limiting
+    const ip = getClientIp(req);
+    if (mode === 'customer') {
+      if (!checkQuoteRateLimit(ip)) {
+        return NextResponse.json(
+          { ok: false, error: 'Rate limit reached. Please contact us on WhatsApp (+91 87962 79223).' },
+          { status: 429 }
+        );
+      }
+    }
+
+    // 3. Discount security verification
+    if (mode === 'customer' && selection.discount > 0) {
+      return NextResponse.json(
+        { ok: false, error: 'Customer quotes cannot apply discounts.' },
+        { status: 400 }
+      );
+    }
+
+    let createdBy = 'Customer';
+    if (mode === 'team') {
+      const token = req.cookies.get(COOKIE_NAME)?.value;
+      const rep = token ? await verifySessionToken(token) : null;
+      if (!rep) {
+        return NextResponse.json(
+          { ok: false, error: 'Unauthorised: representative session expired' },
+          { status: 401 }
+        );
+      }
+      createdBy = rep.name;
+
+      if (selection.discount > 10 && !selection.note.trim()) {
+        return NextResponse.json(
+          { ok: false, error: 'Discounts above 10% require a reason note.' },
+          { status: 400 }
+        );
+      }
+    }
+
+    // 4. Server-side reconstruction of lines (never trust client prices)
+    const lines = buildLines(selection as Selection);
+    if (lines.length === 0) {
+      return NextResponse.json(
+        { ok: false, error: 'Cannot create quote: no services selected.' },
+        { status: 400 }
+      );
+    }
+
+    // 5. Build items for Apps Script
+    const items = lines.map((l) => ({
+      service: l.service,
+      item: l.item,
+      detail: l.quote ? 'Quoted separately after a call' : l.detail,
+      billing: l.billing,
+      amount: l.quote ? 0 : l.amount,
+    }));
+
+    const appsScriptUrl = process.env.APPS_SCRIPT_URL;
+    const appsScriptToken = process.env.APPS_SCRIPT_TOKEN;
+
+    // If Apps Script is not yet configured, return mock quote ID for local/staging verification
+    if (!appsScriptUrl || !appsScriptToken) {
+      console.warn('[quote] APPS_SCRIPT_URL or APPS_SCRIPT_TOKEN not set; returning development mock quote');
+      const mockQuoteNo = `Q-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
+      return NextResponse.json({ ok: true, quoteNo: mockQuoteNo });
+    }
+
+    const payload = {
+      action: 'createQuote',
+      token: appsScriptToken,
+      client: {
+        name: client.name.trim(),
+        business: client.business.trim(),
+        email: client.email.trim(),
+        whatsapp: client.whatsapp.trim(),
+        address: '',
+        state: '',
+        country: client.country || 'India',
+        gstin: client.gstin ? client.gstin.trim() : '',
+      },
+      items,
+      opts: {
+        createdBy,
+        currency: selection.currency,
+        gst: Number(selection.gst),
+        discount: Number(selection.discount || 0),
+        discountNote: selection.note || '',
+      },
+    };
+
+    const res = await fetch(appsScriptUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload),
+      redirect: 'follow',
+      signal: AbortSignal.timeout(20000), // 20s timeout for Apps Script
+    });
+
+    if (!res.ok) {
+      console.error('[quote] Apps Script HTTP error', res.status);
+      return NextResponse.json(
+        {
+          ok: false,
+          error: 'Failed to create quote with server. Please WhatsApp us at +91 87962 79223.',
+        },
+        { status: 502 }
+      );
+    }
+
+    const data = await res.json().catch(() => ({}));
+    if (!data.ok) {
+      console.error('[quote] Apps Script returned error:', data.error);
+      return NextResponse.json(
+        {
+          ok: false,
+          error: data.error || 'Could not generate quote. Please message us on WhatsApp (+91 87962 79223).',
+        },
+        { status: 400 }
+      );
+    }
+
+    return NextResponse.json({ ok: true, quoteNo: data.quoteNo });
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : String(err);
+    console.error('[quote] Internal route error:', msg);
+    return NextResponse.json(
+      {
+        ok: false,
+        error: 'An unexpected error occurred. Please contact us on WhatsApp at +91 87962 79223.',
+      },
+      { status: 500 }
+    );
+  }
+}
