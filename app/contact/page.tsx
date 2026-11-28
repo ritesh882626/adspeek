@@ -1,38 +1,27 @@
+import React, { Suspense } from 'react';
 import type { Metadata } from 'next';
-import ContactHero from '@/components/contact/ContactHero';
-import ContactWays from '@/components/contact/ContactWays';
-import BriefForm from '@/components/contact/BriefForm';
-import Office from '@/components/contact/Office';
-import CtaBand from '@/components/sections/CtaBand';
+import { ContactClient } from '@/components/contact/v2/ContactClient';
 
 export const metadata: Metadata = {
-  title: 'Contact AdsPeek — Shopify & Growth Studio, Gurugram',
+  title: "Contact — Let's talk | adspeek",
   description:
-    'Talk to the team that will build and grow your Shopify store. Based in Sector 22, Gurugram, working with ambitious brands globally.',
+    'Tell us about your store or idea. The more you share, the more useful our first reply will be. Sector 22, Gurugram.',
   alternates: {
     canonical: '/contact',
+  },
+  openGraph: {
+    title: "Contact — Let's talk | adspeek",
+    description:
+      'Tell us about your store or idea. The more you share, the more useful our first reply will be. Sector 22, Gurugram.',
+    url: '/contact',
+    type: 'website',
   },
 };
 
 export default function ContactPage() {
   return (
-    <>
-      <ContactHero />
-      <ContactWays />
-      <BriefForm />
-      <Office />
-      <CtaBand
-        id="cta"
-        heading="Not ready to talk yet?"
-        primary={{
-          label: 'Build your package first',
-          href: '/shopify-development',
-        }}
-        secondary={{
-          label: 'WhatsApp us',
-          href: '#whatsapp',
-        }}
-      />
-    </>
+    <Suspense fallback={<div className="min-h-screen bg-paper" />}>
+      <ContactClient />
+    </Suspense>
   );
 }
