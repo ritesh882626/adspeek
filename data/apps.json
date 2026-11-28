@@ -1,0 +1,50 @@
+{
+  "_note": "Placeholder applications. Replace name, client, url, role and image with real data. Shopify stores are NOT here: they come from data/portfolio.json.",
+  "apps": [
+    {
+      "id": "app-01",
+      "name": "[App name]",
+      "client": "[Client name]",
+      "url": "[https://... \u2014 Ritesh to provide]",
+      "category": "Real-estate platform",
+      "tags": [
+        "Web app",
+        "Listings"
+      ],
+      "role": "[What adspeek built]",
+      "image": "/images/v2/work-homelo.jpg",
+      "featured": true,
+      "published": true
+    },
+    {
+      "id": "app-02",
+      "name": "[App name]",
+      "client": "[Client name]",
+      "url": "[https://... \u2014 Ritesh to provide]",
+      "category": "Wellness booking app",
+      "tags": [
+        "Web app",
+        "Bookings"
+      ],
+      "role": "[What adspeek built]",
+      "image": "/images/v2/work-yoga.jpg",
+      "featured": true,
+      "published": true
+    },
+    {
+      "id": "app-03",
+      "name": "[App name]",
+      "client": "[Client name]",
+      "url": "[https://... \u2014 Ritesh to provide]",
+      "category": "Architecture studio site",
+      "tags": [
+        "Website",
+        "CMS"
+      ],
+      "role": "[What adspeek built]",
+      "image": "/images/v2/work-architect.jpg",
+      "featured": true,
+      "published": true
+    }
+  ]
+}

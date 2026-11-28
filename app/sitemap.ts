@@ -11,6 +11,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const corePages = [
     '',
     '/shopify-development',
+    '/applications',
+    '/automation',
+    '/performance-marketing',
     '/contact',
     '/about',
     '/guides',
