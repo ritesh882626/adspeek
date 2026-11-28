@@ -5,6 +5,7 @@ import './globals.css';
 import './motion.css';
 import MetaPixel from '@/components/MetaPixel';
 import SiteShell from '@/components/layout/SiteShell';
+import MotionProvider from '@/components/motion/MotionProvider';
 
 const interTight = Inter_Tight({
   subsets: ['latin'],
@@ -76,7 +77,9 @@ export default function RootLayout({
       </head>
       <body className="font-sans bg-paper text-ink min-h-screen flex flex-col">
         <MetaPixel />
-        <SiteShell>{children}</SiteShell>
+        <MotionProvider>
+          <SiteShell>{children}</SiteShell>
+        </MotionProvider>
       </body>
     </html>
   );
