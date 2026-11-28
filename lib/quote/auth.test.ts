@@ -65,7 +65,7 @@ describe('AdsPeek Quote Builder — Auth & Security Module', () => {
   });
 
   it('throws in production when SESSION_SECRET is missing or shorter than 32 chars', async () => {
-    process.env.NODE_ENV = 'production';
+    (process.env as Record<string, string | undefined>).NODE_ENV = 'production';
     delete process.env.SESSION_SECRET;
     const user = { email: testEmail, name: 'Alex Sharma' };
 

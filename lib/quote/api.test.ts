@@ -81,7 +81,7 @@ describe('AdsPeek Quote Builder — API Validation Logic', () => {
   });
 
   it('returns 503 in production when Apps Script variables are not configured', async () => {
-    process.env.NODE_ENV = 'production';
+    (process.env as Record<string, string | undefined>).NODE_ENV = 'production';
     delete process.env.APPS_SCRIPT_URL;
     delete process.env.APPS_SCRIPT_TOKEN;
 
@@ -115,7 +115,7 @@ describe('AdsPeek Quote Builder — API Validation Logic', () => {
   });
 
   it('returns DEV- prefixed quote number outside production when Apps Script is not configured', async () => {
-    process.env.NODE_ENV = 'development';
+    (process.env as Record<string, string | undefined>).NODE_ENV = 'development';
     delete process.env.APPS_SCRIPT_URL;
     delete process.env.APPS_SCRIPT_TOKEN;
 
@@ -179,7 +179,7 @@ describe('AdsPeek Quote Builder — API Validation Logic', () => {
   });
 
   it('passes validation when Country is India and state is Haryana', async () => {
-    process.env.NODE_ENV = 'development';
+    (process.env as Record<string, string | undefined>).NODE_ENV = 'development';
     delete process.env.APPS_SCRIPT_URL;
     delete process.env.APPS_SCRIPT_TOKEN;
 
