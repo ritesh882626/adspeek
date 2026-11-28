@@ -1,21 +1,20 @@
 import type { Metadata } from 'next';
-import Hero from '@/components/home/Hero';
-import TrustStrip from '@/components/home/TrustStrip';
-import Comparison from '@/components/home/Comparison';
-import ServicesList from '@/components/home/ServicesList';
-import GrowthSystem from '@/components/home/GrowthSystem';
-import SelectedWork from '@/components/home/SelectedWork';
-import ProcessTimeline from '@/components/home/ProcessTimeline';
-import WaysToWork from '@/components/home/WaysToWork';
-import Faq from '@/components/home/Faq';
-import CtaBand from '@/components/sections/CtaBand';
 import OrganizationSchema from '@/components/seo/OrganizationSchema';
-import ViewfinderCursor from '@/components/motion/ViewfinderCursor';
+import HomeHero from '@/components/home/v2/HomeHero';
+import ClientTiles from '@/components/home/v2/ClientTiles';
+import HomeAbout from '@/components/home/v2/HomeAbout';
+import MarqueeBand from '@/components/shared/MarqueeBand';
+import HomeShopify from '@/components/home/v2/HomeShopify';
+import HomeApps from '@/components/home/v2/HomeApps';
+import HomeAutomation from '@/components/home/v2/HomeAutomation';
+import HomePerformance from '@/components/home/v2/HomePerformance';
+import HomeProcess from '@/components/home/v2/HomeProcess';
+import HomeCta from '@/components/home/v2/HomeCta';
 
 export const metadata: Metadata = {
   title: 'AdsPeek — Shopify Development & Growth Studio, Gurugram',
   description:
-    'We build high-converting Shopify stores and run the ads, automations and tracking systems that turn a launch into steady, measurable sales.',
+    'Shopify stores, web apps & growth systems that sell. Custom themes, headless builds, automations and performance ads for ambitious D2C brands.',
   alternates: {
     canonical: '/',
   },
@@ -24,38 +23,45 @@ export const metadata: Metadata = {
 export default function HomePage() {
   return (
     <>
-      <ViewfinderCursor />
       <OrganizationSchema />
-      <Hero />
-      <TrustStrip />
-      <Comparison />
-      <ServicesList />
-      <GrowthSystem />
-      <SelectedWork />
-      <ProcessTimeline />
-      <WaysToWork />
-      <Faq />
-      <CtaBand
-        id="book"
-        playful={true}
-        heading={
-          <>
-            Tell us about your brand.
-            <span className="hidden sm:inline">
-              <br />
-            </span>{' '}
-            We&apos;ll map the system.
-          </>
-        }
-        primary={{
-          label: 'Book a free strategy call',
-          href: '/contact',
-        }}
-        secondary={{
-          label: 'WhatsApp us',
-          href: '#whatsapp',
-        }}
+      {/* 1. Hero Card */}
+      <HomeHero />
+
+      {/* 2. Stores we've worked on (12 tiles) */}
+      <ClientTiles />
+
+      {/* 3. About Statement + What we do (2x2 grid) */}
+      <HomeAbout />
+
+      {/* 4. Service Marquee Band */}
+      <MarqueeBand
+        items={[
+          'Shopify development',
+          'Headless storefronts',
+          'Custom applications',
+          'Automation',
+          'Meta Ads',
+          'Google Ads',
+        ]}
       />
+
+      {/* 5. (01) Shopify Section */}
+      <HomeShopify />
+
+      {/* 6. (02) Applications Section */}
+      <HomeApps />
+
+      {/* 7. (03) Automation Section */}
+      <HomeAutomation />
+
+      {/* 8. (04) Performance Marketing Section */}
+      <HomePerformance />
+
+      {/* 9. Process (5 Steps) */}
+      <HomeProcess />
+
+      {/* 10. Marquee Big + 11. Final CTA */}
+      <HomeCta />
     </>
   );
 }

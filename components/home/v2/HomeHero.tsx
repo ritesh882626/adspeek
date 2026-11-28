@@ -1,0 +1,178 @@
+'use client';
+
+import React, { useRef } from 'react';
+import Link from 'next/link';
+import { gsap, useGSAP } from '@/lib/motion/gsap';
+import Button from '@/components/shared/Button';
+
+export const HomeHero: React.FC = () => {
+  const heroRef = useRef<HTMLDivElement>(null);
+
+  useGSAP(
+    () => {
+      const hero = heroRef.current;
+      if (!hero) return;
+
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduced) return;
+
+      const tl = gsap.timeline({ delay: 0.15 });
+
+      tl.fromTo(
+        hero.querySelector('.hero-noise'),
+        { opacity: 0 },
+        { opacity: 0.22, duration: 1, ease: 'power2.out' }
+      )
+        .fromTo(
+          hero.querySelectorAll('.hero-plus span'),
+          { rotate: 90, opacity: 0 },
+          { rotate: 0, opacity: 0.5, stagger: 0.08, duration: 0.8, ease: 'expo.out' },
+          '-=0.6'
+        )
+        .fromTo(
+          hero.querySelector('.hero-launch'),
+          { y: 40, opacity: 0 },
+          { y: 0, opacity: 1, duration: 1.1, ease: 'expo.out' },
+          '-=0.5'
+        );
+
+      // Desktop scroll parallax/scale effect on leaving hero
+      if (window.matchMedia('(min-width: 1024px)').matches) {
+        gsap.to(hero, {
+          scale: 0.96,
+          borderRadius: 40,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: hero,
+            start: 'top top',
+            end: 'bottom top',
+            scrub: true,
+          },
+        });
+      }
+    },
+    { scope: heroRef }
+  );
+
+  return (
+    <div className="px-2 sm:px-3 pt-2 sm:pt-3" id="top">
+      <section
+        ref={heroRef}
+        data-section="hero"
+        aria-label="Introduction"
+        className="relative bg-night text-white rounded-[22px] sm:rounded-[28px] min-h-0 sm:min-h-[760px] lg:min-h-[780px] p-5 sm:p-8 lg:p-11 lg:pb-11 flex flex-col justify-between overflow-hidden isolate"
+      >
+        {/* Glow & Noise overlays */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 -z-10 opacity-50 pointer-events-none"
+          style={{
+            background:
+              'radial-gradient(60% 50% at 75% 15%, rgba(200, 240, 60, 0.10), transparent 70%), radial-gradient(50% 60% at 10% 100%, rgba(255, 255, 255, 0.06), transparent 70%)',
+          }}
+        />
+        <div
+          aria-hidden="true"
+          className="hero-noise absolute inset-0 -z-10 opacity-20 mix-blend-overlay pointer-events-none"
+          style={{
+            backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")`,
+          }}
+        />
+
+        {/* Top Row: H1 & Service list */}
+        <div className="flex flex-col lg:flex-row justify-between items-start gap-8 lg:gap-10">
+          <h1
+            data-anim="split-lines"
+            className="text-[58px] sm:text-[92px] lg:text-[136px] font-semibold leading-[0.92] lg:leading-[0.9] tracking-[-0.055em] m-0"
+          >
+            Shopify stores
+            <span className="block lg:pl-[1.1em]">
+              built to <span className="serif text-accent italic font-normal">sell.</span>
+            </span>
+          </h1>
+
+          <ul
+            aria-label="What we do"
+            className="list-none m-0 p-0 grid grid-cols-1 sm:grid-cols-2 lg:flex lg:flex-col gap-3 lg:gap-2.5 text-[15px] sm:text-[16px] font-medium"
+          >
+            {[
+              { num: '01', title: 'Shopify development', href: '/shopify-development' },
+              { num: '02', title: 'Custom applications', href: '/applications' },
+              { num: '03', title: 'Automation', href: '/automation' },
+              { num: '04', title: 'Performance marketing', href: '/performance-marketing' },
+            ].map((svc) => (
+              <li key={svc.num}>
+                <Link
+                  href={svc.href}
+                  className="inline-flex items-center gap-3 text-white/80 hover:text-white transition-colors group"
+                >
+                  <span className="text-[12px] font-mono text-muted group-hover:text-accent transition-colors">
+                    {svc.num}
+                  </span>
+                  <span>{svc.title}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        {/* Middle: 4 "+" markers (hidden on mobile) */}
+        <div
+          aria-hidden="true"
+          className="hero-plus hidden sm:flex justify-between items-center py-8 lg:py-12 text-white/40 text-[18px] font-light select-none"
+        >
+          <span>+</span>
+          <span>+</span>
+          <span>+</span>
+          <span>+</span>
+        </div>
+
+        {/* Bottom Row: 3 cols -> 2 tablet -> 1 mobile */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.2fr)_auto_auto] items-end justify-between gap-8 pt-8 border-t border-white/10 lg:border-t-0">
+          {/* Statement */}
+          <p
+            data-anim="fade-up"
+            className="text-[18px] sm:text-[20px] leading-[1.35] tracking-[-0.02em] max-w-[500px] m-0"
+          >
+            <b className="font-semibold text-white">No templates dressed up as stores.</b>{' '}
+            <b className="font-semibold text-white">No vague growth promises.</b>{' '}
+            <span className="text-[#9A9F96]">Just Shopify builds, apps and ads that move real orders.</span>
+          </p>
+
+          {/* Copyright location tag: hidden tablet & mobile */}
+          <span className="hidden lg:block text-[13px] text-[#9A9F96] tracking-tight">
+            &copy; 2026 adspeek &middot; Gurugram, India
+          </span>
+
+          {/* Latest launch card */}
+          <div className="hero-launch flex items-center gap-4 bg-white/5 border border-white/10 rounded-[18px] p-2 sm:p-2.5 max-w-full sm:max-w-[340px]">
+            <div className="w-[100px] sm:w-[116px] aspect-[16/11] rounded-[10px] overflow-hidden bg-white/10 flex-shrink-0">
+              <img
+                src="/images/v2/work-nextzen.jpg"
+                alt="Latest Launch preview"
+                className="w-full h-full object-cover"
+                loading="lazy"
+              />
+            </div>
+            <div className="flex flex-col justify-between py-1 gap-2 flex-1 min-w-0">
+              <div>
+                <small className="block text-[11px] text-[#9A9F96] uppercase tracking-wider">
+                  Latest launch
+                </small>
+                <strong className="block text-[15px] font-semibold text-white truncate">
+                  [Store name]
+                </strong>
+                <p className="text-[12px] text-muted m-0 truncate">Streetwear &middot; Shopify</p>
+              </div>
+              <Button href="/work" variant="dark" className="!min-h-[36px] !text-[13px] !pl-3.5 !pr-1.5 self-start">
+                See the store
+              </Button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+};
+
+export default HomeHero;
