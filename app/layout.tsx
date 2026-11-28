@@ -1,23 +1,25 @@
 import type { Metadata } from 'next';
-import { Schibsted_Grotesk, IBM_Plex_Mono } from 'next/font/google';
+import { Inter_Tight, Instrument_Serif } from 'next/font/google';
 import Script from 'next/script';
 import './globals.css';
 import './motion.css';
 import MetaPixel from '@/components/MetaPixel';
 import SiteShell from '@/components/layout/SiteShell';
 
-const schibsted = Schibsted_Grotesk({
+const interTight = Inter_Tight({
   subsets: ['latin'],
-  weight: ['400', '500', '600', '700', '800'],
+  weight: ['300', '400', '500', '600', '700', '800'],
+  style: ['normal', 'italic'],
   display: 'swap',
   variable: '--font-sans',
 });
 
-const ibmMono = IBM_Plex_Mono({
+const instrumentSerif = Instrument_Serif({
   subsets: ['latin'],
-  weight: ['400', '500'],
+  weight: ['400'],
+  style: ['normal', 'italic'],
   display: 'swap',
-  variable: '--font-mono',
+  variable: '--font-serif',
 });
 
 export const metadata: Metadata = {
@@ -39,7 +41,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${schibsted.variable} ${ibmMono.variable}`}>
+    <html lang="en" className={`${interTight.variable} ${instrumentSerif.variable}`}>
       <head>
         {/* Hero no-flash script */}
         <script

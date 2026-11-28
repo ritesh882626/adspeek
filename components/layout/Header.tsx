@@ -1,92 +1,127 @@
 'use client';
 
-import React, { useState, useRef } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
-import Container from '../ui/Container';
-import Logo from './Logo';
-import MobileMenu from './MobileMenu';
-import { useHeaderMotion } from './useHeaderMotion';
+import { usePathname } from 'next/navigation';
+import MobileMenu, { NavLinkItem } from './MobileMenu';
+import Button from '../shared/Button';
 
-interface HeaderProps {
-  onOpenConsultation?: () => void;
-}
-
-export const Header: React.FC<HeaderProps> = () => {
+export const Header: React.FC = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const headerRef = useRef<HTMLElement>(null);
-  useHeaderMotion(headerRef, mobileMenuOpen);
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [isHidden, setIsHidden] = useState(false);
+  const lastScrollYRef = useRef(0);
+  const pathname = usePathname();
 
-  const navLinks = [
-    { label: 'Services', href: '/shopify-development' },
-    { label: 'Growth System', href: '/#system' },
+  const navLinks: NavLinkItem[] = [
+    { label: 'Shopify', sub: '(01)', href: '/shopify-development' },
+    { label: 'Apps', sub: '(02)', href: '/applications' },
+    { label: 'Automate', sub: '(03)', href: '/automation' },
+    { label: 'Ads', sub: '(04)', href: '/performance-marketing' },
     { label: 'Work', href: '/work' },
-    { label: 'Guides', href: '/guides' },
     { label: 'About', href: '/about' },
+    { label: 'Contact', href: '/contact' },
   ];
 
+  useEffect(() => {
+    const handleScroll = () => {
+      const currentScrollY = window.scrollY;
+      setIsScrolled(currentScrollY > 40);
+
+      // Hide on scroll down after 120px, show on scroll up
+      if (currentScrollY > 120 && currentScrollY > lastScrollYRef.current) {
+        setIsHidden(true);
+      } else {
+        setIsHidden(false);
+      }
+      lastScrollYRef.current = currentScrollY;
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
   return (
-    <header ref={headerRef} className="sticky top-0 z-50 w-full bg-paper border-b border-line">
-      <Container className="flex items-center justify-between h-[64px] lg:h-[80px]">
-        {/* Left: Brand Logo */}
-        <div className="flex items-center">
-          <Logo />
-        </div>
-
-        {/* Center: Desktop Nav Links (1024px and up) */}
-        <nav aria-label="Main" className="hidden lg:flex items-center gap-7">
-          {navLinks.map((link) => (
+    <>
+      <header
+        className={`sticky top-0 z-40 w-full transition-all duration-300 ${
+          isHidden ? '-translate-y-full' : 'translate-y-0'
+        } ${
+          isScrolled
+            ? 'bg-paper/85 backdrop-blur-[12px] border-b border-line shadow-[0_4px_20px_rgba(0,0,0,0.03)]'
+            : 'bg-paper/90 backdrop-blur-[8px] border-b border-transparent'
+        }`}
+      >
+        <div className="wrap flex items-center justify-between lg:grid lg:grid-cols-[1fr_auto_1fr] py-4 sm:py-5">
+          {/* Column 1: Logo */}
+          <div className="flex items-center">
             <Link
-              key={link.href}
-              href={link.href}
-              className="text-[15px] font-medium text-ink hover:text-forest transition-colors"
+              href="/"
+              className="text-[21px] font-semibold tracking-[-0.045em] text-ink no-underline select-none"
             >
-              {link.label}
+              adspeek
             </Link>
-          ))}
-        </nav>
+          </div>
 
-        {/* Right Action buttons */}
-        <div className="flex items-center gap-3">
-          {/* "Get a quote" on Desktop & Tablet (640px and up) */}
-          <Link
-            href="/quote"
-            className="hidden sm:inline-flex items-center justify-center px-5 py-2.5 text-[15px] font-semibold bg-forest text-white hover:bg-[#154d3b] transition-colors min-h-[44px]"
-          >
-            Get a quote
-          </Link>
+          {/* Column 2: Centered Navigation (>=1024px) */}
+          <nav aria-label="Main Navigation" className="hidden lg:flex items-center gap-[34px] text-[15px] font-medium">
+            {navLinks.map((link) => {
+              const isActive =
+                pathname === link.href || (link.href !== '/' && pathname.startsWith(link.href));
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className={`relative py-1 transition-colors ${
+                    isActive ? 'text-ink font-semibold' : 'text-ink/80 hover:text-ink'
+                  }`}
+                >
+                  <span>{link.label}</span>
+                  {link.sub && (
+                    <sup className="text-[10px] text-muted ml-0.5 font-normal">{link.sub}</sup>
+                  )}
+                  {isActive && (
+                    <span
+                      className="absolute bottom-0 left-0 right-0 h-[1.5px] bg-ink rounded-full"
+                      aria-hidden="true"
+                    />
+                  )}
+                </Link>
+              );
+            })}
+          </nav>
 
-          {/* Menu button on Mobile & Tablet (<1024px) */}
-          <button
-            type="button"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
-            aria-expanded={mobileMenuOpen}
-            aria-controls="mobile-navigation-menu"
-            className="lg:hidden flex items-center justify-center w-[44px] h-[44px] text-ink hover:bg-black/5 cursor-pointer"
-          >
-            {mobileMenuOpen ? (
-              <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2">
-                <line x1="4" y1="4" x2="16" y2="16" />
-                <line x1="4" y1="16" x2="16" y2="4" />
-              </svg>
-            ) : (
-              <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="2">
-                <line x1="3" y1="6" x2="19" y2="6" />
-                <line x1="3" y1="11" x2="19" y2="11" />
-                <line x1="3" y1="16" x2="19" y2="16" />
-              </svg>
-            )}
-          </button>
+          {/* Column 3: Actions (CTA button + burger) */}
+          <div className="flex items-center justify-end gap-3.5">
+            {/* Header CTA: hidden under 640px */}
+            <div className="hidden sm:block">
+              <Button href="/quote" variant="dark" className="min-h-[42px] !py-0">
+                Get a quote
+              </Button>
+            </div>
+
+            {/* Burger menu button (<1024px) */}
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(true)}
+              aria-label="Open menu"
+              aria-controls="mobile-navigation-menu"
+              aria-expanded={mobileMenuOpen}
+              className="lg:hidden w-[46px] h-[46px] rounded-full border border-line bg-card flex flex-col items-center justify-center gap-1.5 p-0 cursor-pointer transition-colors hover:border-ink"
+            >
+              <span className="block w-[18px] h-[1.5px] bg-ink" />
+              <span className="block w-[18px] h-[1.5px] bg-ink" />
+            </button>
+          </div>
         </div>
-      </Container>
+      </header>
 
-      {/* Dropdown Mobile Menu */}
       <MobileMenu
         isOpen={mobileMenuOpen}
         onClose={() => setMobileMenuOpen(false)}
         links={navLinks}
       />
-    </header>
+    </>
   );
 };
 
