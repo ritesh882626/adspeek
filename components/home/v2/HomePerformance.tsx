@@ -59,7 +59,7 @@ export const HomePerformance: React.FC = () => {
       />
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1.2fr)_minmax(0,1fr)] gap-3.5 items-stretch">
-        {/* Card 1: Creative Concepts Stack */}
+        {/* Card 1: Creative Concepts Stack with 02-studio-moodboard (U3) */}
         <div className="bg-card rounded-[20px] p-5 border border-line flex flex-col justify-between gap-4">
           <div className="flex items-center justify-between">
             <div>
@@ -69,6 +69,17 @@ export const HomePerformance: React.FC = () => {
             <span className="text-[11px] font-semibold tracking-wider uppercase bg-paper border border-line rounded-full px-2.5 py-1 text-muted">
               4 variants
             </span>
+          </div>
+
+          {/* Studio moodboard atmosphere banner (U3) */}
+          <div className="relative h-[80px] rounded-[12px] overflow-hidden bg-[#E7E9E1] shadow-inner">
+            <Image
+              src="/images/lifestyle/02-studio-moodboard.jpg"
+              alt="Creative studio moodboard with brand direction and visual references"
+              fill
+              sizes="360px"
+              className="object-cover object-center"
+            />
           </div>
 
           {/* Fanned mockups */}

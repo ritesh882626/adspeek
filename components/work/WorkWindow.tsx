@@ -51,9 +51,7 @@ export const WorkWindow: React.FC<WorkWindowProps> = ({
       ref={containerRef}
       tabIndex={0}
       aria-label={`${project.name} website preview, scrolling`}
-      className={`peek-window group border border-ink bg-white outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-        !isIntersecting ? 'paused' : ''
-      } ${className}`}
+      className={`group border border-ink bg-white outline-none focus-visible:ring-2 focus-visible:ring-accent ${className}`}
       style={
         {
           '--peek-duration': `${duration}s`,
@@ -95,7 +93,7 @@ export const WorkWindow: React.FC<WorkWindowProps> = ({
                 fill
                 quality={75}
                 sizes="(min-width: 1024px) 25vw, (min-width: 640px) 40vw, 80vw"
-                className="peek-scroll object-cover"
+                className="work-cover object-cover object-top"
                 onError={() => setImgError(true)}
               />
             </div>
@@ -108,7 +106,7 @@ export const WorkWindow: React.FC<WorkWindowProps> = ({
               fill
               quality={75}
               sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-              className="peek-scroll object-cover"
+              className="work-cover object-cover object-top"
               onError={() => setImgError(true)}
             />
           </div>

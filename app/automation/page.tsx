@@ -1,8 +1,10 @@
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import SectionHead from '@/components/shared/SectionHead';
 import Button from '@/components/shared/Button';
 import FaqAccordion from '@/components/shared/FaqAccordion';
 import CtaBand from '@/components/shared/CtaBand';
+import WorkflowCanvas from '@/components/automation/WorkflowCanvas';
 
 export const metadata: Metadata = {
   title: 'E-commerce & Shopify Automation — adspeek Gurugram',
@@ -178,64 +180,33 @@ export default function AutomationPage() {
         </p>
       </section>
 
-      {/* 3. Flow Library */}
+      {/* 3. Flow Library & Revamped Canvas (U6) */}
       <section className="wrap pb-16 sm:pb-20 lg:pb-28" id="flows" data-section="flows">
-        <div className="bg-forest text-white rounded-[22px] sm:rounded-[28px] p-6 sm:p-10 lg:p-14">
+        <div className="mb-8">
           <SectionHead
             label="(Flow library)"
             word="Pre-built flows."
             sub="tested across 100k+ monthly orders"
             description="Battle-tested automation recipes ready to integrate with your Shopify store."
-            className="!border-white/10 [&_.lbl]:!text-[#A8C2B6] [&_.sh-word]:!text-white [&_.serif]:!text-[#A8C2B6] [&_p]:!text-[#A8C2B6]"
           />
+        </div>
 
-          <div className="flex flex-col gap-3 my-8">
-            {flows.map((flow, i) => (
-              <div
-                key={i}
-                className="grid grid-cols-1 lg:grid-cols-[80px_minmax(0,1fr)_40px_minmax(0,1.1fr)_40px_minmax(0,1.1fr)] items-center bg-white/[0.06] border border-white/10 rounded-[16px] p-4 lg:px-6 lg:py-3.5 gap-3 lg:gap-0"
+        <WorkflowCanvas mode="scroll-pin" />
+
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6 mt-8 pt-8 border-t border-line">
+          <div className="flex flex-wrap gap-2">
+            {tools.map((t, idx) => (
+              <span
+                key={idx}
+                className="bg-card border border-line rounded-full px-3.5 py-1.5 text-[13px] text-ink"
               >
-                <div className="text-[12px] font-mono text-[#A8C2B6]">
-                  <span>{flow.group}</span>
-                </div>
-
-                <div className="bg-white/[0.08] rounded-full py-2.5 px-4 text-[14px] sm:text-[15px] font-medium text-white">
-                  <small className="block text-[10px] uppercase text-[#A8C2B6]">When</small>
-                  <span>{flow.when}</span>
-                </div>
-
-                <div className="hidden lg:flex justify-center text-white/40">&rarr;</div>
-
-                <div className="bg-white/[0.08] rounded-full py-2.5 px-4 text-[14px] sm:text-[15px] font-medium text-white">
-                  <small className="block text-[10px] uppercase text-[#A8C2B6]">Then</small>
-                  <span>{flow.then}</span>
-                </div>
-
-                <div className="hidden lg:flex justify-center text-white/40">&rarr;</div>
-
-                <div className="bg-accent text-ink rounded-full py-2.5 px-4 text-[14px] sm:text-[15px] font-semibold">
-                  <small className="block text-[10px] uppercase text-[#3B4A1A]">Outcome</small>
-                  <span>{flow.result}</span>
-                </div>
-              </div>
+                {t}
+              </span>
             ))}
           </div>
-
-          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6 mt-10 pt-8 border-t border-white/10">
-            <div className="flex flex-wrap gap-2">
-              {tools.map((t, idx) => (
-                <span
-                  key={idx}
-                  className="border border-white/20 rounded-full px-3.5 py-1.5 text-[13px] text-[#DCE7E1]"
-                >
-                  {t}
-                </span>
-              ))}
-            </div>
-            <Button href="/contact" variant="light" className="self-start sm:self-auto">
-              Automate my store
-            </Button>
-          </div>
+          <Button href="/contact" variant="dark" className="self-start sm:self-auto">
+            Automate my store
+          </Button>
         </div>
       </section>
 
@@ -299,19 +270,30 @@ export default function AutomationPage() {
         </div>
       </section>
 
-      {/* 5. How It's Set Up (Strip4) */}
+      {/* 5. How It's Set Up (Strip4 with U3 lifestyle atmosphere) */}
       <section className="wrap py-14 lg:py-20" data-section="process">
         <span className="lbl text-muted block mb-6">(Deployment)</span>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-6 pt-6 border-t border-ink">
-          {setupSteps.map((st, i) => (
-            <div key={i} className="pr-4">
-              <em className="block not-italic text-[13px] text-muted mb-4">{st.step}</em>
-              <strong className="block text-[20px] sm:text-[22px] font-medium tracking-tight text-ink mb-2 leading-tight">
-                {st.title}
-              </strong>
-              <span className="text-[14px] leading-relaxed text-muted block">{st.desc}</span>
-            </div>
-          ))}
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-10 items-start pt-6 border-t border-ink">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
+            {setupSteps.map((st, i) => (
+              <div key={i} className="pr-4">
+                <em className="block not-italic text-[13px] text-muted mb-4">{st.step}</em>
+                <strong className="block text-[20px] sm:text-[22px] font-medium tracking-tight text-ink mb-2 leading-tight">
+                  {st.title}
+                </strong>
+                <span className="text-[14px] leading-relaxed text-muted block">{st.desc}</span>
+              </div>
+            ))}
+          </div>
+          <div className="relative aspect-[4/3] rounded-[18px] overflow-hidden bg-[#E7E9E1] shadow-sm">
+            <Image
+              src="/images/lifestyle/09-whiteboard-planning.jpg"
+              alt="Whiteboard planning and pipeline schema mapping"
+              fill
+              sizes="(max-width: 1024px) 100vw, 360px"
+              className="object-cover"
+            />
+          </div>
         </div>
       </section>
 

@@ -1,7 +1,7 @@
 import React from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ArrowRight, CheckCircle2, Shield, Sparkles, Layers } from 'lucide-react';
+import { CheckCircle2, Shield, Sparkles, Layers } from 'lucide-react';
 import { getServices } from '@/lib/content';
 import { buildMetadata } from '@/lib/seo';
 import { Container } from '@/components/ui/Container';

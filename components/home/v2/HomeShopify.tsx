@@ -1,36 +1,70 @@
 'use client';
 
-import React from 'react';
+import React, { useRef } from 'react';
 import SectionHead from '@/components/shared/SectionHead';
 import Button from '@/components/shared/Button';
 import StoreWindowCard from '@/components/shared/StoreWindowCard';
+import { gsap, useGSAP } from '@/lib/motion/gsap';
 
 export const HomeShopify: React.FC = () => {
-  // C3: Simons, Arhan Rugs, Mi Amour, Sporting Life (B4: open live URLs in new tab)
+  const sectionRef = useRef<HTMLElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+
+  // U1: All 9 stores from data/portfolio.json with fixed cover images
   const shopifyStores = [
     {
       name: 'Simons',
       category: 'Department store · Canada',
-      imageSrc: '/portfolio/simons-desktop.jpg',
+      imageSrc: '/images/work/simons-cover.jpg',
       href: 'https://www.simons.ca/en',
     },
     {
-      name: 'Arhan Rugs',
-      category: 'Handcrafted rugs · Shopify',
-      imageSrc: '/portfolio/arhan-rugs-desktop.jpg',
-      href: 'https://arhanrugs.com/',
-    },
-    {
-      name: 'Mi Amour',
-      category: 'Fashion & lingerie · Canada',
-      imageSrc: '/portfolio/miamour-desktop.jpg',
-      href: 'https://miamour.ca/',
+      name: "Mark's",
+      category: 'Apparel & workwear · Canada',
+      imageSrc: '/images/work/marks-cover.jpg',
+      href: 'https://www.marks.com/en.html',
     },
     {
       name: 'Sporting Life',
       category: 'Sportswear & outdoor · Canada',
-      imageSrc: '/portfolio/sportinglife-desktop.jpg',
+      imageSrc: '/images/work/sportinglife-cover.jpg',
       href: 'https://www.sportinglife.ca/',
+    },
+    {
+      name: 'Yellow',
+      category: 'Footwear & fashion · Canada',
+      imageSrc: '/images/work/yellow-cover.jpg',
+      href: 'https://www.yellowshoes.com/',
+    },
+    {
+      name: 'Arhan Rugs',
+      category: 'Luxury handcrafted rugs · Shopify',
+      imageSrc: '/images/work/arhan-rugs-cover.jpg',
+      href: 'https://arhanrugs.com/',
+    },
+    {
+      name: 'HiHomes',
+      category: 'Home décor & textiles · India',
+      imageSrc: '/images/work/hihomes-cover.jpg',
+      href: 'https://www.hihomes.in/',
+    },
+    {
+      name: 'Mi Amour',
+      category: 'Fashion & lingerie · Canada',
+      imageSrc: '/images/work/miamour-cover.jpg',
+      href: 'https://miamour.ca/',
+    },
+    {
+      name: 'Reliquary House',
+      category: 'Artisanal jewellery · Headless',
+      imageSrc: '/images/work/reliquary-cover.jpg',
+      href: 'https://reliquaryhouse.com/pages/the-house',
+    },
+    {
+      name: 'Pawnourish',
+      category: 'Pet nutrition & wellness · India',
+      imageSrc: '/images/work/pawnourish-cover.jpg',
+      href: 'https://www.pawnourish.in/',
     },
   ];
 
@@ -62,8 +96,38 @@ export const HomeShopify: React.FC = () => {
     },
   ];
 
+  useGSAP(
+    () => {
+      const section = sectionRef.current;
+      const track = trackRef.current;
+      if (!section || !track) return;
+
+      const mm = gsap.matchMedia();
+
+      // Desktop pinned horizontal gallery
+      mm.add('(min-width: 1024px)', () => {
+        const amountToScroll = track.scrollWidth - track.clientWidth;
+        if (amountToScroll <= 0) return;
+
+        gsap.to(track, {
+          x: -amountToScroll,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: section,
+            start: 'top 12%',
+            end: `+=${amountToScroll * 1.15}`,
+            pin: true,
+            scrub: 0.8,
+            invalidateOnRefresh: true,
+          },
+        });
+      });
+    },
+    { scope: sectionRef }
+  );
+
   return (
-    <section className="wrap py-16 sm:py-20 lg:py-28" id="shopify" data-section="shopify">
+    <section ref={sectionRef} className="wrap py-16 sm:py-20 lg:py-28" id="shopify" data-section="shopify">
       <SectionHead
         label="(01)"
         word="Shopify."
@@ -71,44 +135,66 @@ export const HomeShopify: React.FC = () => {
         description="Most of what we do starts here. Fast, well-built stores for brands selling across India and overseas."
       />
 
-      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.1fr)] gap-10 lg:gap-14 items-start">
-        {/* Left Column: Intro, Rows, CTA */}
+      {/* Top summary row: craft overview + service rows */}
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] gap-8 lg:gap-14 items-start mb-12">
         <div>
-          <h3 className="text-[24px] sm:text-[30px] font-medium leading-[1.08] tracking-[-0.035em] mb-7">
+          <h3 className="text-[24px] sm:text-[30px] font-medium leading-[1.08] tracking-[-0.035em] mb-4">
             From a first store to a full headless rebuild.
           </h3>
-          <ul className="divide-y divide-line border-t border-line list-none m-0 p-0 mb-8">
-            {serviceRows.map((row, i) => (
-              <li
-                key={i}
-                className="flex flex-col sm:flex-row sm:items-baseline justify-between py-3.5 gap-1 sm:gap-4 text-[15px]"
-              >
-                <span className="font-semibold text-ink text-[16px] sm:text-[18px]">{row.key}</span>
-                <span className="text-muted text-[13px] sm:text-[14px] sm:text-right">{row.val}</span>
-              </li>
-            ))}
-          </ul>
+          <p className="text-[15px] sm:text-[16px] leading-[1.5] text-muted max-w-[480px] mb-6">
+            Nine live storefronts built for scale. Browse below to see real production work running on Shopify and Shopify Plus.
+          </p>
           <Button href="/shopify-development" variant="dark">
             Shopify development
           </Button>
         </div>
 
-        {/* Right Column: 2x2 Store Window Cards linking to live URLs */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-          {shopifyStores.map((store, i) => (
-            <StoreWindowCard
+        <ul className="divide-y divide-line border-t border-line list-none m-0 p-0">
+          {serviceRows.map((row, i) => (
+            <li
               key={i}
-              name={store.name}
-              category={store.category}
-              imageSrc={store.imageSrc}
-              href={store.href}
-            />
+              className="flex flex-col sm:flex-row sm:items-baseline justify-between py-3 gap-1 sm:gap-4 text-[15px]"
+            >
+              <span className="font-semibold text-ink text-[16px] sm:text-[17px]">{row.key}</span>
+              <span className="text-muted text-[13px] sm:text-[14px] sm:text-right">{row.val}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      {/* Horizontal Gallery: all 9 stores */}
+      <div className="w-full overflow-hidden my-6">
+        <div className="flex items-center justify-between mb-4 px-1">
+          <span className="lbl text-muted text-[13px]">
+            Selected storefronts ({shopifyStores.length})
+          </span>
+          <span className="text-[12px] text-muted font-mono hidden sm:inline">
+            Scroll or swipe to explore
+          </span>
+        </div>
+
+        <div
+          ref={trackRef}
+          className="flex gap-4 overflow-x-auto snap-x snap-mandatory lg:overflow-visible no-scrollbar pb-4 pt-1"
+        >
+          {shopifyStores.map((store, i) => (
+            <div
+              key={i}
+              className="w-[280px] sm:w-[340px] lg:w-[380px] flex-shrink-0 snap-start"
+            >
+              <StoreWindowCard
+                name={store.name}
+                category={store.category}
+                imageSrc={store.imageSrc}
+                href={store.href}
+              />
+            </div>
           ))}
         </div>
       </div>
 
       {/* Facts Strip */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mt-16 pt-10 border-t border-line">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mt-14 pt-10 border-t border-line">
         {facts.map((fact, i) => (
           <div key={i} className="flex flex-col gap-1.5">
             <strong className="text-[20px] sm:text-[22px] font-semibold tracking-[-0.03em] leading-snug text-ink">

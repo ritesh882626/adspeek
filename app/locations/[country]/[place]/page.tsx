@@ -2,7 +2,7 @@ import React from 'react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
-import { ArrowRight, MapPin, CheckCircle2, Shield, CreditCard, Building } from 'lucide-react';
+import { MapPin, CheckCircle2, Shield, CreditCard, Building } from 'lucide-react';
 import { getLocations, getLocation, getCountry } from '@/lib/content';
 import { buildMetadata } from '@/lib/seo';
 import { Container } from '@/components/ui/Container';

@@ -1,7 +1,7 @@
 'use client';
 
-import React from 'react';
-import Image from 'next/image';
+import React, { useRef } from 'react';
+import { gsap, ScrollTrigger, useGSAP } from '@/lib/motion/gsap';
 
 interface Brand {
   id: string;
@@ -28,8 +28,48 @@ const BRANDS: Brand[] = [
 ];
 
 export const BrandMarquee: React.FC = () => {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const marqueeRef = useRef<HTMLDivElement>(null);
+
+  useGSAP(
+    () => {
+      const marquee = marqueeRef.current;
+      if (!marquee) return;
+
+      const isDesktop = window.matchMedia('(min-width: 1024px)').matches;
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      if (!reduced) {
+        ScrollTrigger.create({
+          trigger: marquee,
+          start: 'top bottom',
+          end: 'bottom top',
+          onUpdate: (self) => {
+            // Direction flip on scroll up
+            if (self.direction === -1) {
+              marquee.style.animationDirection = 'reverse';
+            } else if (self.direction === 1) {
+              marquee.style.animationDirection = 'normal';
+            }
+
+            if (isDesktop) {
+              const v = self.getVelocity();
+              if (Math.abs(v) > 200) {
+                const skew = gsap.utils.clamp(-6, 6, v / -300);
+                gsap.to(marquee, { skewX: skew, duration: 0.4, ease: 'power2.out', overwrite: 'auto' });
+              } else {
+                gsap.to(marquee, { skewX: 0, duration: 0.5, ease: 'power2.out', overwrite: 'auto' });
+              }
+            }
+          },
+        });
+      }
+    },
+    { scope: containerRef }
+  );
+
   return (
-    <section className="w-full overflow-hidden py-10 sm:py-14 border-y border-line/60 bg-white/40 select-none">
+    <section ref={containerRef} className="w-full overflow-hidden py-10 sm:py-14 border-y border-line/60 bg-white/40 select-none">
       <div className="wrap mb-6 flex justify-between items-center">
         <span className="lbl text-muted text-[13px] font-medium tracking-tight">
           Brands and products we&apos;ve built and scaled
@@ -39,6 +79,7 @@ export const BrandMarquee: React.FC = () => {
 
       <div className="relative w-full overflow-hidden">
         <div
+          ref={marqueeRef}
           data-anim="brand-marquee"
           className="flex items-center gap-4 sm:gap-6 w-max animate-marquee hover:[animation-play-state:paused]"
         >

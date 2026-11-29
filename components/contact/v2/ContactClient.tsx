@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import Image from 'next/image';
 import { useSearchParams } from 'next/navigation';
 import { trackEvent } from '@/lib/metaPixel';
 
@@ -334,17 +335,28 @@ export function ContactClient() {
         </div>
       </section>
 
-      {/* 2. What happens next [data-section="next"] */}
+      {/* 2. What happens next with 07-client-meeting (U3) */}
       <section className="max-w-[1440px] mx-auto px-5 sm:px-7 lg:px-8 py-16 sm:py-20 lg:py-24" data-section="next">
         <span className="text-[14px] font-medium tracking-[-0.01em] text-muted">
           (What happens next)
         </span>
-        <h2
-          data-anim="split"
-          className="text-[36px] sm:text-[48px] lg:text-[64px] font-medium leading-[0.95] tracking-[-0.05em] mt-2.5 mb-12 max-w-[900px]"
-        >
-          Four steps to kick-off.
-        </h2>
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-8 items-end mt-2.5 mb-12">
+          <h2
+            data-anim="split"
+            className="text-[36px] sm:text-[48px] lg:text-[64px] font-medium leading-[0.95] tracking-[-0.05em] m-0 max-w-[700px]"
+          >
+            Four steps to kick-off.
+          </h2>
+          <div className="relative h-[110px] rounded-[16px] overflow-hidden bg-[#E7E9E1] shadow-sm">
+            <Image
+              src="/images/lifestyle/07-client-meeting.jpg"
+              alt="Client strategy and onboarding consultation"
+              fill
+              sizes="360px"
+              className="object-cover"
+            />
+          </div>
+        </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border-t border-ink" data-anim="timeline">
           <div className="pt-5.5 pr-6 border-b sm:border-b-0 pb-6 sm:pb-0">

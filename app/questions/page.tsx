@@ -1,7 +1,7 @@
 import React from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ArrowRight, HelpCircle, BookOpen, Clock } from 'lucide-react';
+import { HelpCircle, BookOpen, Clock } from 'lucide-react';
 import { getQuestions } from '@/lib/content';
 import { buildMetadata } from '@/lib/seo';
 import { Container } from '@/components/ui/Container';

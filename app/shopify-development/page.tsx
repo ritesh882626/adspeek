@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import Image from 'next/image';
 import Button from '@/components/shared/Button';
 import BigCard from '@/components/shared/BigCard';
 import FaqAccordion from '@/components/shared/FaqAccordion';
@@ -197,13 +198,24 @@ export default function ShopifyDevelopmentPage() {
         </section>
       </div>
 
-      {/* 2. Four Ways We Work (INNOVE style big rows) */}
+      {/* 2. Four Ways We Work with 03-design-desk side image (U3) */}
       <section className="wrap py-16 sm:py-20 lg:py-28" data-section="types">
-        <div className="mb-10 lg:mb-14">
-          <span className="lbl text-muted">(How we build)</span>
-          <h2 className="serif text-[36px] sm:text-[48px] lg:text-[64px] leading-[0.95] tracking-[-0.05em] font-normal text-ink mt-2 mb-0">
-            Four ways we work with <em className="text-muted">Shopify.</em>
-          </h2>
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-8 items-end mb-10 lg:mb-14">
+          <div>
+            <span className="lbl text-muted">(How we build)</span>
+            <h2 className="serif text-[36px] sm:text-[48px] lg:text-[64px] leading-[0.95] tracking-[-0.05em] font-normal text-ink mt-2 mb-0">
+              Four ways we work with <em className="text-muted">Shopify.</em>
+            </h2>
+          </div>
+          <div className="relative h-[110px] rounded-[16px] overflow-hidden bg-[#E7E9E1] shadow-sm">
+            <Image
+              src="/images/lifestyle/03-design-desk.jpg"
+              alt="Design desk with theme prototypes and responsive layouts"
+              fill
+              sizes="360px"
+              className="object-cover"
+            />
+          </div>
         </div>
 
         <div className="divide-y divide-line border-b border-line">
@@ -245,7 +257,7 @@ export default function ShopifyDevelopmentPage() {
               title={st.name}
               role={st.role}
               tag={st.platform}
-              imageSrc={st.desktop}
+              imageSrc={`/images/work/${st.id}-cover.jpg`}
               href={st.url}
             />
           ))}

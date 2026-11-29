@@ -23,7 +23,7 @@ export function WorkClient() {
   const [filter, setFilter] = useState<'all' | 'shopify' | 'apps'>('all');
   const gridRef = useRef<HTMLDivElement>(null);
 
-  // 9 Published stores from data/portfolio.json
+  // 9 Published stores from data/portfolio.json (fixed cover images U1)
   const stores: ProjectCardItem[] = (portfolioData as any[])
     .filter((s) => s.published)
     .map((s) => ({
@@ -32,7 +32,7 @@ export function WorkClient() {
       name: s.name,
       category: s.group || 'Shopify store',
       role: s.role || 'End-to-end: design, development, launch and growth',
-      image: s.cover || `/portfolio/${s.id}-desktop.jpg`,
+      image: `/images/work/${s.id}-cover.jpg`,
       url: s.url || '#',
       platform: s.platform || 'Shopify',
       tag: 'Shopify store',
@@ -47,7 +47,7 @@ export function WorkClient() {
       name: a.name,
       category: a.category || 'Application',
       role: a.role || 'End-to-end: app design, development and launch',
-      image: a.image,
+      image: `/images/apps/${a.id}.jpg`,
       url: a.url || '#',
       platform: a.platform || 'Android',
       tag: 'Application',
@@ -149,33 +149,56 @@ export function WorkClient() {
                 rel="noopener noreferrer"
                 data-kind={item.kind}
                 data-anim="card"
-                className={`bg-white rounded-[20px] p-2 text-inherit no-underline transition-all duration-300 hover:shadow-sm block ${
+                data-cursor="view"
+                className={`group bg-white rounded-[20px] p-2 text-inherit no-underline transition-all duration-300 hover:shadow-sm hover:-translate-y-1 block ${
                   isFullSpan ? 'md:col-span-2' : ''
                 }`}
               >
                 <div
                   data-anim="img-reveal"
                   className={`relative rounded-[14px] overflow-hidden bg-[#E7E9E1] w-full ${
-                    isFullSpan ? 'aspect-[16/10] md:aspect-[21/9]' : 'aspect-[16/10]'
+                    item.kind === 'apps'
+                      ? 'aspect-[16/10] flex items-center justify-center p-3'
+                      : isFullSpan
+                      ? 'aspect-[16/10] md:aspect-[21/9]'
+                      : 'aspect-[16/10]'
                   }`}
                 >
-                  <Image
-                    src={item.image}
-                    alt={`${item.name} — screenshot`}
-                    fill
-                    sizes={isFullSpan ? '100vw' : '(max-width: 768px) 100vw, 50vw'}
-                    className="object-cover transition-transform duration-700 ease-out hover:scale-[1.03]"
-                    loading="lazy"
-                  />
+                  {item.kind === 'apps' ? (
+                    <div className="relative aspect-[9/19.5] h-full rounded-[14px] overflow-hidden bg-[#22251F] border border-[#2A2D27] shadow-lg">
+                      <Image
+                        src={item.image}
+                        alt={`${item.name} — interface`}
+                        fill
+                        sizes="(max-width: 768px) 180px, 240px"
+                        className="work-cover object-cover object-top"
+                        loading="lazy"
+                      />
+                      <div className="absolute top-1.5 left-1/2 -translate-x-1/2 w-8 h-2 bg-black/60 rounded-full z-10 pointer-events-none" />
+                    </div>
+                  ) : (
+                    <Image
+                      src={item.image}
+                      alt={`${item.name} — storefront`}
+                      fill
+                      sizes={isFullSpan ? '100vw' : '(max-width: 768px) 100vw, 50vw'}
+                      className="work-cover object-cover object-top"
+                      loading="lazy"
+                    />
+                  )}
                   <span className="absolute left-3 bottom-3 bg-white text-ink rounded-full px-3 py-1.5 text-[12px] font-semibold shadow-sm z-10 pointer-events-none">
                     {item.tag}
                   </span>
                 </div>
                 <div className="flex flex-col sm:flex-row justify-between sm:items-baseline gap-1 sm:gap-3 pt-3.5 px-2.5 pb-1.5 text-[13px] text-muted">
                   <span>
-                    <b className="text-ink font-semibold text-[15px] tracking-[-0.02em]">
-                      {item.name}
-                    </b>{' '}
+                    <strong className="relative inline-block text-ink font-semibold text-[15px] tracking-[-0.02em]">
+                      <span className="relative z-10">{item.name}</span>
+                      <span
+                        aria-hidden="true"
+                        className="absolute bottom-0 left-0 w-full h-[1.5px] bg-ink scale-x-0 origin-left transition-transform duration-300 ease-out group-hover:scale-x-100"
+                      />
+                    </strong>{' '}
                     · {item.category}
                   </span>
                   <span className="text-left sm:text-right truncate max-w-[340px]">

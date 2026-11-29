@@ -115,30 +115,13 @@ html.js-motion [data-anim="card"] {
   }
 }
 
-/* Auto-scrolling portfolio windows */
-@keyframes peekScroll {
-  0%, 8% {
-    object-position: 50% 0%;
-  }
-  92%, 100% {
-    object-position: 50% 100%;
-  }
+/* Work Card static image hover scale (U1) */
+.work-cover {
+  transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
 }
-
-.peek-scroll {
-  animation: peekScroll var(--peek-duration, 14s) ease-in-out infinite alternate;
-}
-
-.peek-window:hover .peek-scroll,
-.peek-window:focus-within .peek-scroll,
-.peek-window.paused .peek-scroll {
-  animation-play-state: paused;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .peek-scroll {
-    animation: none;
-  }
+.group:hover .work-cover,
+.work-card:hover .work-cover {
+  transform: scale(1.04);
 }
 
 /* Infinite Brand Marquee */

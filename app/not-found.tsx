@@ -1,6 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
-import { ArrowRight, Home, Layers, MapPin, HelpCircle, Briefcase } from 'lucide-react';
+import { Home, Layers, MapPin, HelpCircle, Briefcase } from 'lucide-react';
 import { Container } from '@/components/ui/Container';
 
 export default function NotFound() {
@@ -54,7 +54,6 @@ export default function NotFound() {
                       <Icon className="w-4 h-4 text-[#0C5A48]" />
                       <span>{hub.label}</span>
                     </span>
-                    <ArrowRight className="w-3.5 h-3.5 text-gray-400 group-hover:translate-x-1 transition-transform" />
                   </Link>
                 );
               })}

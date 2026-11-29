@@ -2,7 +2,7 @@ import React from 'react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
-import { ArrowRight, CheckCircle2, Clock, UserCheck, ShieldCheck, Sparkles } from 'lucide-react';
+import { CheckCircle2, Clock, UserCheck, ShieldCheck, Sparkles } from 'lucide-react';
 import { getQuestions, getQuestion } from '@/lib/content';
 import { buildMetadata } from '@/lib/seo';
 import { getArticleSchema } from '@/lib/schema';

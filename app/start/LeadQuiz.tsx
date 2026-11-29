@@ -581,7 +581,7 @@ export function LeadQuiz() {
                 data-start
                 onClick={() => showStep(1, true)}
               >
-                Get my free store plan →
+                Get my free store plan
               </button>
             </div>
 
@@ -648,7 +648,7 @@ export function LeadQuiz() {
                 data-start
                 onClick={() => showStep(1, true)}
               >
-                Get my free store plan →
+                Get my free store plan
               </button>
             </div>
 
@@ -954,7 +954,7 @@ export function LeadQuiz() {
 
             <button className="cta" id="submit" type="submit" disabled={isSubmitting}>
               <span id="submit-text">
-                {isSubmitting ? 'Saving…' : 'Get my store plan on WhatsApp →'}
+                {isSubmitting ? 'Saving…' : 'Get my store plan on WhatsApp'}
               </span>
             </button>
           </form>

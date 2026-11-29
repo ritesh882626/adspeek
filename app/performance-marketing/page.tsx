@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import SectionHead from '@/components/shared/SectionHead';
 import Button from '@/components/shared/Button';
 import FaqAccordion from '@/components/shared/FaqAccordion';
@@ -195,7 +196,7 @@ export default function PerformanceMarketingPage() {
           description="We master Meta for visual demand generation and Google for high-intent capture."
         />
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_1fr_320px] gap-4 items-stretch">
           {/* Meta Card */}
           <div className="bg-card rounded-[24px] p-8 sm:p-10 border border-line flex flex-col justify-between gap-8 min-h-[360px]">
             <div>
@@ -243,16 +244,44 @@ export default function PerformanceMarketingPage() {
               </li>
             </ul>
           </div>
+
+          {/* Strategy Presentation Side Image (U3) */}
+          <div className="relative rounded-[24px] overflow-hidden bg-[#E7E9E1] border border-line min-h-[240px] lg:min-h-0">
+            <Image
+              src="/images/lifestyle/04-strategy-presentation.jpg"
+              alt="Strategy presentation of multi-channel conversion architecture"
+              fill
+              sizes="(max-width: 1024px) 100vw, 320px"
+              className="object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent flex items-end p-4">
+              <span className="text-[12px] text-white font-medium">
+                Multi-channel attribution &amp; strategy review
+              </span>
+            </div>
+          </div>
         </div>
       </section>
 
       {/* 3. Creative Testing */}
       <section className="wrap pb-16 sm:pb-20 lg:pb-28" id="creative" data-section="creative">
-        <div className="mb-10 lg:mb-14">
-          <span className="lbl text-muted">(Creative lab)</span>
-          <h2 className="serif text-[36px] sm:text-[48px] lg:text-[64px] leading-[0.95] tracking-[-0.05em] font-normal text-ink mt-2 mb-0">
-            Creative testing that <em className="text-muted">scales.</em>
-          </h2>
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-8 items-end mb-10 lg:mb-14">
+          <div>
+            <span className="lbl text-muted">(Creative lab)</span>
+            <h2 className="serif text-[36px] sm:text-[48px] lg:text-[64px] leading-[0.95] tracking-[-0.05em] font-normal text-ink mt-2 mb-0">
+              Creative testing that <em className="text-muted">scales.</em>
+            </h2>
+          </div>
+          {/* Creative lab header image: 02-studio-moodboard (U3) */}
+          <div className="relative h-[90px] rounded-[16px] overflow-hidden bg-[#E7E9E1] border border-line shadow-sm">
+            <Image
+              src="/images/lifestyle/02-studio-moodboard.jpg"
+              alt="Design studio moodboard and ad visual concepts"
+              fill
+              sizes="360px"
+              className="object-cover"
+            />
+          </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -266,14 +295,15 @@ export default function PerformanceMarketingPage() {
               }`}
             >
               <div className="relative aspect-[4/5] rounded-[14px] overflow-hidden bg-[#EFEEE9] mb-3">
-                <img
+                <Image
                   src={t.image}
                   alt={t.title}
-                  className="w-full h-full object-cover"
-                  loading="lazy"
+                  fill
+                  sizes="(max-width: 768px) 100vw, 33vw"
+                  className="object-cover"
                 />
                 {t.isWinner && (
-                  <span className="absolute top-3 left-3 bg-accent text-ink rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-wider">
+                  <span className="absolute top-3 left-3 bg-accent text-ink rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-wider z-10">
                     Winner &middot; Scaling
                   </span>
                 )}
@@ -293,6 +323,34 @@ export default function PerformanceMarketingPage() {
               </div>
             </div>
           ))}
+
+          {/* Video / Audio Hook Accent Card with 08-audio-session (U3) */}
+          <div className="bg-card rounded-[20px] p-3 border border-line flex flex-col justify-between">
+            <div className="relative aspect-[4/5] rounded-[14px] overflow-hidden bg-[#EFEEE9] mb-3">
+              <Image
+                src="/images/lifestyle/08-audio-session.jpg"
+                alt="Sound studio audio engineering and voiceover hook testing"
+                fill
+                sizes="(max-width: 768px) 100vw, 33vw"
+                className="object-cover"
+              />
+              <span className="absolute top-3 left-3 bg-night text-white rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-wider z-10">
+                Audio Hook Lab
+              </span>
+            </div>
+            <div className="px-2 pb-2">
+              <div className="flex justify-between items-center text-[14px] mb-1.5">
+                <span className="font-semibold text-ink">3-Second Audio Hooks</span>
+                <span className="font-mono text-muted text-[13px]">Sound-On Ads</span>
+              </div>
+              <p className="text-[13px] text-muted m-0 italic mb-3">
+                Paced voiceovers, licensed audio cues and rhythm matching for Reels &amp; TikTok.
+              </p>
+              <div className="h-1.5 rounded-full bg-[#E4E5DF] overflow-hidden">
+                <span className="block h-full rounded-full bg-accent" style={{ width: '88%' }} />
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 

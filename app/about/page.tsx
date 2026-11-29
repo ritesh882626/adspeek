@@ -51,8 +51,8 @@ export default function AboutPage() {
             className="relative rounded-[24px] overflow-hidden bg-[#E7E9E1] min-h-[360px] sm:min-h-[440px] lg:min-h-[620px] w-full"
           >
             <Image
-              src="/images/v2/brand-card.jpg"
-              alt="adspeek card held in hand"
+              src="/images/lifestyle/05-team-laptops.jpg"
+              alt="Design and engineering team collaborating across storefront layouts"
               fill
               sizes="(max-width: 1024px) 100vw, 40vw"
               className="object-cover"
@@ -161,21 +161,98 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* 5. Studio [data-section="studio"] */}
+      {/* 5. Inside the work — drifting atmosphere photos 02–09 (U3) */}
+      <section className="w-full overflow-hidden py-14 lg:py-20 bg-white/40 border-y border-line/60 select-none">
+        <div className="max-w-[1440px] mx-auto px-5 sm:px-7 lg:px-8 mb-6 flex justify-between items-center">
+          <span className="lbl text-muted text-[13px] font-medium tracking-tight">
+            Inside the studio &amp; field work
+          </span>
+          <span className="text-[12px] text-muted font-mono">Atmosphere</span>
+        </div>
+
+        <div className="relative w-full overflow-hidden">
+          <div className="flex items-center gap-4 sm:gap-6 w-max animate-marquee hover:[animation-play-state:paused]">
+            {/* First loop */}
+            <div className="flex items-center gap-4 sm:gap-6">
+              {[
+                { id: '02', src: '/images/lifestyle/02-studio-moodboard.jpg', alt: 'Studio moodboard' },
+                { id: '03', src: '/images/lifestyle/03-design-desk.jpg', alt: 'Design desk' },
+                { id: '04', src: '/images/lifestyle/04-strategy-presentation.jpg', alt: 'Strategy presentation' },
+                { id: '05', src: '/images/lifestyle/05-team-laptops.jpg', alt: 'Team collaboration' },
+                { id: '06', src: '/images/lifestyle/06-dev-night.jpg', alt: 'Engineering sprint' },
+                { id: '07', src: '/images/lifestyle/07-client-meeting.jpg', alt: 'Client consultation' },
+                { id: '08', src: '/images/lifestyle/08-audio-session.jpg', alt: 'Sound and voiceover studio' },
+                { id: '09', src: '/images/lifestyle/09-whiteboard-planning.jpg', alt: 'Architecture planning' },
+              ].map((photo) => (
+                <div
+                  key={photo.id}
+                  className="w-[240px] sm:w-[340px] lg:w-[420px] h-[200px] sm:h-[260px] lg:h-[320px] rounded-[16px] overflow-hidden relative flex-shrink-0 bg-[#E7E9E1] shadow-sm"
+                >
+                  <Image
+                    src={photo.src}
+                    alt={photo.alt}
+                    fill
+                    sizes="(max-width: 640px) 240px, 420px"
+                    className="object-cover"
+                  />
+                </div>
+              ))}
+            </div>
+
+            {/* Seamless duplicate loop for continuous drift */}
+            <div aria-hidden="true" className="flex items-center gap-4 sm:gap-6">
+              {[
+                { id: 'dup-02', src: '/images/lifestyle/02-studio-moodboard.jpg', alt: 'Studio moodboard' },
+                { id: 'dup-03', src: '/images/lifestyle/03-design-desk.jpg', alt: 'Design desk' },
+                { id: 'dup-04', src: '/images/lifestyle/04-strategy-presentation.jpg', alt: 'Strategy presentation' },
+                { id: 'dup-05', src: '/images/lifestyle/05-team-laptops.jpg', alt: 'Team collaboration' },
+                { id: 'dup-06', src: '/images/lifestyle/06-dev-night.jpg', alt: 'Engineering sprint' },
+                { id: 'dup-07', src: '/images/lifestyle/07-client-meeting.jpg', alt: 'Client consultation' },
+                { id: 'dup-08', src: '/images/lifestyle/08-audio-session.jpg', alt: 'Sound and voiceover studio' },
+                { id: 'dup-09', src: '/images/lifestyle/09-whiteboard-planning.jpg', alt: 'Architecture planning' },
+              ].map((photo) => (
+                <div
+                  key={photo.id}
+                  className="w-[240px] sm:w-[340px] lg:w-[420px] h-[200px] sm:h-[260px] lg:h-[320px] rounded-[16px] overflow-hidden relative flex-shrink-0 bg-[#E7E9E1] shadow-sm"
+                >
+                  <Image
+                    src={photo.src}
+                    alt={photo.alt}
+                    fill
+                    sizes="(max-width: 640px) 240px, 420px"
+                    className="object-cover"
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 6. Studio [data-section="studio"] */}
       <section className="max-w-[1440px] mx-auto px-5 sm:px-7 lg:px-8 py-16 sm:py-20 lg:py-24" data-section="studio">
         <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] gap-3">
-          <div className="bg-ink text-white rounded-[24px] p-7 sm:p-9 flex flex-col justify-between gap-10 min-h-[420px]">
+          <div className="bg-ink text-white rounded-[24px] p-7 sm:p-9 flex flex-col justify-between gap-8 min-h-[420px]">
             <div>
               <span className="text-[14px] font-medium tracking-[-0.01em] text-[#9A9F96]">
                 (Studio)
               </span>
-              <h3 className="text-[36px] sm:text-[48px] font-medium tracking-[-0.05em] leading-none mt-3.5 mb-0">
+              <h3 className="text-[36px] sm:text-[48px] font-medium tracking-[-0.05em] leading-none mt-3.5 mb-4">
                 Come say hi in Gurugram.
               </h3>
+              <div className="relative h-[120px] rounded-[16px] overflow-hidden bg-white/10 mb-2">
+                <Image
+                  src="/images/lifestyle/07-client-meeting.jpg"
+                  alt="Client consultation session at our Gurugram studio"
+                  fill
+                  sizes="400px"
+                  className="object-cover"
+                />
+              </div>
             </div>
             <p className="text-[#B8BCB3] text-[16px] leading-[1.6] m-0">
               Sector 22, Gurugram<br />
-              Haryana, India<br />
+              Haryana, India 122015<br />
               <br />
               support@adspeek.in<br />
               +91 87962 79223

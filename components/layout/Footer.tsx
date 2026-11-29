@@ -1,10 +1,86 @@
-import React from 'react';
+'use client';
+
+import React, { useRef } from 'react';
 import Link from 'next/link';
 import Button from '../shared/Button';
+import { gsap, useGSAP } from '@/lib/motion/gsap';
 
 export const Footer: React.FC = () => {
+  const footerRef = useRef<HTMLElement>(null);
+  const wordmarkRef = useRef<HTMLDivElement>(null);
+
+  useGSAP(
+    () => {
+      const footer = footerRef.current;
+      const wordmark = wordmarkRef.current;
+      if (!footer || !wordmark) return;
+
+      const chars = wordmark.querySelectorAll<HTMLElement>('.footer-char');
+      if (chars.length === 0) return;
+
+      const mm = gsap.matchMedia();
+
+      // All screen sizes: chars scrubbed rise yPercent 100 -> 0 from top 90% to bottom bottom
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        gsap.fromTo(
+          chars,
+          { yPercent: 100, opacity: 0.3 },
+          {
+            yPercent: 0,
+            opacity: 1,
+            stagger: 0.06,
+            ease: 'power2.out',
+            scrollTrigger: {
+              trigger: footer,
+              start: 'top 90%',
+              end: 'bottom bottom',
+              scrub: 0.8,
+            },
+          }
+        );
+      });
+
+      // Desktop: proximity lift y:-14 on chars near cursor
+      mm.add('(min-width: 1024px)', () => {
+        const handleMouseMove = (e: MouseEvent) => {
+          const rect = wordmark.getBoundingClientRect();
+          const mouseX = e.clientX;
+
+          chars.forEach((char) => {
+            const charRect = char.getBoundingClientRect();
+            const charCenter = charRect.left + charRect.width / 2;
+            const distance = Math.abs(mouseX - charCenter);
+            const maxDistance = 240;
+
+            if (distance < maxDistance) {
+              const intensity = (1 - distance / maxDistance) ** 2;
+              gsap.to(char, { y: -14 * intensity, duration: 0.25, ease: 'power2.out', overwrite: 'auto' });
+            } else {
+              gsap.to(char, { y: 0, duration: 0.4, ease: 'power2.out', overwrite: 'auto' });
+            }
+          });
+        };
+
+        const handleMouseLeave = () => {
+          chars.forEach((char) => {
+            gsap.to(char, { y: 0, duration: 0.4, ease: 'power2.out', overwrite: 'auto' });
+          });
+        };
+
+        wordmark.addEventListener('mousemove', handleMouseMove);
+        wordmark.addEventListener('mouseleave', handleMouseLeave);
+
+        return () => {
+          wordmark.removeEventListener('mousemove', handleMouseMove);
+          wordmark.removeEventListener('mouseleave', handleMouseLeave);
+        };
+      });
+    },
+    { scope: footerRef }
+  );
+
   return (
-    <footer className="relative bg-night text-white pt-11 overflow-hidden">
+    <footer ref={footerRef} className="relative bg-night text-white pt-11 overflow-hidden">
       <div className="wrap">
         {/* Top bar with tagline & ghost CTA */}
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6 sm:gap-8 pb-11 border-b border-white/10">
@@ -109,12 +185,17 @@ export const Footer: React.FC = () => {
           </div>
         </div>
 
-        {/* Giant full-width responsive adspeek wordmark */}
+        {/* Giant full-width responsive adspeek wordmark with U4 scrubbed rise & proximity lift */}
         <div
+          ref={wordmarkRef}
           aria-hidden="true"
-          className="select-none pointer-events-none text-white font-semibold tracking-[-0.065em] leading-[0.82] mx-[-4px] pb-[7vw] text-[calc((100vw-40px)/3.62)] sm:text-[calc((100vw-64px)/3.62)]"
+          className="select-none text-white font-semibold tracking-[-0.065em] leading-[0.82] mx-[-4px] pb-[7vw] text-[calc((100vw-40px)/3.62)] sm:text-[calc((100vw-64px)/3.62)] flex justify-between cursor-default"
         >
-          adspeek
+          {['a', 'd', 's', 'p', 'e', 'e', 'k'].map((char, index) => (
+            <span key={index} className="footer-char inline-block transition-colors hover:text-accent">
+              {char}
+            </span>
+          ))}
         </div>
       </div>
     </footer>
