@@ -24,6 +24,18 @@ export const FaqAccordion: React.FC<FaqAccordionProps> = ({ items, className = '
     if (!qText || !answerContainer) return;
 
     if (details.open) {
+      // Close other open details so only one item is open at a time
+      if (containerRef.current) {
+        const allDetails = containerRef.current.querySelectorAll('details');
+        allDetails.forEach((d) => {
+          if (d !== details && d.open) {
+            d.open = false;
+            const otherQ = d.querySelector<HTMLElement>('summary span:first-child');
+            if (otherQ) gsap.to(otherQ, { x: 0, duration: 0.25, ease: 'power2.out' });
+          }
+        });
+      }
+
       // Question text shifts x: 8
       gsap.to(qText, { x: 8, duration: 0.3, ease: 'power2.out' });
 

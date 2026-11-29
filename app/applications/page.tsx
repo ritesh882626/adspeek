@@ -4,6 +4,8 @@ import SectionHead from '@/components/shared/SectionHead';
 import Button from '@/components/shared/Button';
 import FaqAccordion from '@/components/shared/FaqAccordion';
 import CtaBand from '@/components/shared/CtaBand';
+import ApplicationsHeroPhones from '@/components/applications/v2/ApplicationsHeroPhones';
+import ShippedAppsGallery from '@/components/applications/v2/ShippedAppsGallery';
 import { getApps } from '@/lib/apps';
 
 export const metadata: Metadata = {
@@ -107,36 +109,7 @@ export default function ApplicationsPage() {
           </div>
 
           {/* Right Hero: Real Phone-framed app screenshots */}
-          <div className="grid grid-cols-3 gap-3">
-            {heroApps.map((app) => (
-              <a
-                key={app.id}
-                href={app.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group flex flex-col bg-[#1A1D18] rounded-[20px] p-2 border border-[#2A2D27] hover:border-accent/40 transition-all no-underline text-inherit"
-              >
-                <div className="relative aspect-[9/19.5] rounded-[18px] overflow-hidden bg-[#22251F] border border-[#2A2D27]">
-                  <Image
-                    src={app.image}
-                    alt={app.name}
-                    fill
-                    sizes="20vw"
-                    className="work-cover object-cover object-top"
-                  />
-                  <div className="absolute top-2 left-1/2 -translate-x-1/2 w-10 h-2 bg-black/60 rounded-full z-10 pointer-events-none" />
-                </div>
-                <div className="pt-2 px-1">
-                  <strong className="block text-[13px] font-semibold text-white truncate">
-                    {app.name}
-                  </strong>
-                  <span className="block text-[11px] text-[#8E9389] truncate">
-                    {app.category}
-                  </span>
-                </div>
-              </a>
-            ))}
-          </div>
+          <ApplicationsHeroPhones apps={heroApps} />
         </section>
       </div>
 
@@ -149,7 +122,7 @@ export default function ApplicationsPage() {
           description="Bespoke software engineered for performance, security and maintainability."
         />
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+        <div data-anim="stagger" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
           {typeCards.map((card) => (
             <div
               key={card.num}
@@ -192,51 +165,7 @@ export default function ApplicationsPage() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
-          {allApps.map((app) => (
-            <a
-              key={app.id}
-              href={app.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              data-cursor="view"
-              className="group bg-white rounded-[22px] p-3 border border-line hover:border-ink/40 hover:-translate-y-1 transition-all duration-300 no-underline text-inherit flex flex-col justify-between"
-            >
-              <div className="relative aspect-[9/19.5] rounded-[18px] overflow-hidden bg-[#22251F] border border-[#2A2D27] mb-3">
-                <Image
-                  src={app.image}
-                  alt={app.name}
-                  fill
-                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 240px"
-                  className="work-cover object-cover object-top"
-                />
-                <div className="absolute top-2 left-1/2 -translate-x-1/2 w-10 h-2 bg-black/60 rounded-full z-10 pointer-events-none" />
-                <span className="absolute left-2.5 bottom-2.5 bg-white text-ink rounded-full px-2.5 py-0.5 text-[10px] font-semibold shadow-sm z-10">
-                  {app.platform}
-                </span>
-              </div>
-              <div className="px-1 pb-1">
-                <div className="flex justify-between items-baseline gap-2">
-                  <strong className="relative inline-block text-[15px] font-semibold text-ink truncate">
-                    <span className="relative z-10">{app.name}</span>
-                    <span
-                      aria-hidden="true"
-                      className="absolute bottom-0 left-0 w-full h-[1.5px] bg-ink scale-x-0 origin-left transition-transform duration-300 ease-out group-hover:scale-x-100"
-                    />
-                  </strong>
-                  <span className="text-[11px] text-muted flex-none">Google Play</span>
-                </div>
-                <p className="text-[12px] text-muted mt-1 mb-2 line-clamp-2">
-                  {app.description || app.category}
-                </p>
-                <div className="pt-2 border-t border-line/60 flex justify-between items-center text-[12px] text-muted">
-                  <span className="truncate">{app.role}</span>
-                  <span className="text-ink font-semibold group-hover:underline flex-none ml-2">View</span>
-                </div>
-              </div>
-            </a>
-          ))}
-        </div>
+        <ShippedAppsGallery apps={allApps} />
       </section>
 
       {/* 4. How We Build with 06-dev-night image (U3) */}
@@ -246,7 +175,7 @@ export default function ApplicationsPage() {
           <h2 className="text-[36px] sm:text-[48px] lg:text-[64px] font-medium leading-[0.95] tracking-[-0.05em] m-0 max-w-[700px]">
             Four stages from schema to scale.
           </h2>
-          <div className="relative h-[110px] rounded-[16px] overflow-hidden bg-[#E7E9E1] shadow-sm">
+          <div data-anim="img-reveal" className="relative h-[110px] rounded-[16px] overflow-hidden bg-[#E7E9E1] shadow-sm">
             <Image
               src="/images/lifestyle/06-dev-night.jpg"
               alt="Late-night engineering and code hardening sprint"
@@ -257,7 +186,7 @@ export default function ApplicationsPage() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border-t border-ink">
+        <div data-anim="stagger" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border-t border-ink">
           <div className="pt-5 pr-6 pb-6 lg:pb-0 border-b sm:border-b-0">
             <em className="block not-italic text-[13px] text-muted mb-7 font-mono">01 / ARCHITECTURE</em>
             <strong className="block text-[22px] font-medium leading-[1.1] tracking-tight text-ink">

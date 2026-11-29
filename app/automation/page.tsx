@@ -5,6 +5,8 @@ import Button from '@/components/shared/Button';
 import FaqAccordion from '@/components/shared/FaqAccordion';
 import CtaBand from '@/components/shared/CtaBand';
 import WorkflowCanvas from '@/components/automation/WorkflowCanvas';
+import AutomationHeroPills from '@/components/automation/v2/AutomationHeroPills';
+import WhatsAppConversationPhone from '@/components/automation/v2/WhatsAppConversationPhone';
 
 export const metadata: Metadata = {
   title: 'E-commerce & Shopify Automation — adspeek Gurugram',
@@ -145,25 +147,7 @@ export default function AutomationPage() {
           </div>
 
           {/* Right Hero Vertical Flow Mock */}
-          <div className="bg-white/[0.06] border border-white/10 rounded-[20px] p-6 flex flex-col gap-4 shadow-2xl">
-            <span className="text-[12px] font-mono text-[#A8C2B6] block">LIVE AUTOMATION SEQUENCE</span>
-            <div className="flex flex-col gap-3">
-              <div className="bg-white/10 rounded-full px-5 py-3 text-[15px] font-medium text-white flex justify-between items-center">
-                <span>When: COD order placed</span>
-                <span className="text-accent text-[11px] font-mono uppercase">Trigger</span>
-              </div>
-              <div className="w-[1.5px] h-4 bg-white/30 ml-8" />
-              <div className="bg-white/10 rounded-full px-5 py-3 text-[15px] font-medium text-white flex justify-between items-center">
-                <span>Then: WhatsApp interactive prompt</span>
-                <span className="text-[#A8C2B6] text-[11px] font-mono uppercase">Action</span>
-              </div>
-              <div className="w-[1.5px] h-4 bg-white/30 ml-8" />
-              <div className="bg-accent text-ink rounded-full px-5 py-3 text-[15px] font-semibold flex justify-between items-center">
-                <span>Result: Unconfirmed orders held</span>
-                <span className="text-[#3B4A1A] text-[11px] font-mono uppercase">Saved RTO</span>
-              </div>
-            </div>
-          </div>
+          <AutomationHeroPills />
         </section>
       </div>
 
@@ -194,7 +178,7 @@ export default function AutomationPage() {
         <WorkflowCanvas mode="scroll-pin" />
 
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6 mt-8 pt-8 border-t border-line">
-          <div className="flex flex-wrap gap-2">
+          <div data-anim="stagger" className="flex flex-wrap gap-2">
             {tools.map((t, idx) => (
               <span
                 key={idx}
@@ -218,7 +202,7 @@ export default function AutomationPage() {
             <h2 className="serif text-[36px] sm:text-[48px] lg:text-[64px] leading-[0.95] tracking-[-0.05em] font-normal text-ink mt-2 mb-6">
               Frictionless, branded <em className="text-muted">WhatsApp messaging.</em>
             </h2>
-            <ul className="divide-y divide-line border-y border-line list-none m-0 p-0 text-[17px]">
+            <ul data-anim="stagger" className="divide-y divide-line border-y border-line list-none m-0 p-0 text-[17px]">
               <li className="py-4 flex items-center gap-3 font-medium text-ink">
                 <span className="w-2 h-2 rounded-full bg-forest block flex-shrink-0" />
                 <span>Interactive quick-reply buttons (Confirm / Cancel in 1 tap)</span>
@@ -235,38 +219,7 @@ export default function AutomationPage() {
           </div>
 
           {/* WhatsApp Phone Mock */}
-          <div className="w-full max-w-[340px] mx-auto bg-night rounded-[40px] p-3 shadow-2xl border border-line">
-            <div className="bg-[#ECE5DD] rounded-[30px] overflow-hidden text-ink text-[13px]">
-              <div className="bg-forest text-white p-3.5 flex items-center gap-2.5">
-                <div className="w-7 h-7 rounded-full bg-accent flex-shrink-0" />
-                <div>
-                  <b className="block text-[13px] leading-tight">Your Store</b>
-                  <small className="block text-[10px] text-[#A8C2B6] leading-tight">Official Account</small>
-                </div>
-              </div>
-              <div className="p-3.5 flex flex-col gap-2 min-h-[320px]">
-                <div className="bg-white rounded-lg p-3 max-w-[85%] shadow-sm self-start">
-                  <p className="m-0 leading-snug">
-                    Hi Ritesh! 👋 Thanks for your order #10842 for ₹3,499.
-                    <br />
-                    <br />
-                    Please confirm your COD order so we can dispatch it today:
-                  </p>
-                  <div className="mt-2.5 flex flex-col gap-1.5">
-                    <span className="bg-[#F4F4F0] rounded py-1.5 text-center text-[#0F7A5A] font-semibold text-[12px] block">
-                      Confirm order ✅
-                    </span>
-                    <span className="bg-[#F4F4F0] rounded py-1.5 text-center text-[#9A9F96] font-medium text-[12px] block">
-                      Cancel order
-                    </span>
-                  </div>
-                </div>
-                <div className="bg-[#D9FDD3] rounded-lg p-2.5 max-w-[70%] shadow-sm self-end">
-                  <p className="m-0 text-[12px]">Confirmed! Thank you 😊</p>
-                </div>
-              </div>
-            </div>
-          </div>
+          <WhatsAppConversationPhone />
         </div>
       </section>
 
@@ -274,10 +227,10 @@ export default function AutomationPage() {
       <section className="wrap py-14 lg:py-20" data-section="process">
         <span className="lbl text-muted block mb-6">(Deployment)</span>
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-10 items-start pt-6 border-t border-ink">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
+          <div data-anim="stagger" className="grid grid-cols-1 sm:grid-cols-2 gap-8">
             {setupSteps.map((st, i) => (
               <div key={i} className="pr-4">
-                <em className="block not-italic text-[13px] text-muted mb-4">{st.step}</em>
+                <em className="lbl block not-italic text-[13px] text-muted mb-4">{st.step}</em>
                 <strong className="block text-[20px] sm:text-[22px] font-medium tracking-tight text-ink mb-2 leading-tight">
                   {st.title}
                 </strong>
@@ -285,7 +238,7 @@ export default function AutomationPage() {
               </div>
             ))}
           </div>
-          <div className="relative aspect-[4/3] rounded-[18px] overflow-hidden bg-[#E7E9E1] shadow-sm">
+          <div data-anim="img-reveal" className="relative aspect-[4/3] rounded-[18px] overflow-hidden bg-[#E7E9E1] shadow-sm">
             <Image
               src="/images/lifestyle/09-whiteboard-planning.jpg"
               alt="Whiteboard planning and pipeline schema mapping"

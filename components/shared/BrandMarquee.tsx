@@ -40,6 +40,60 @@ export const BrandMarquee: React.FC = () => {
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
       if (!reduced) {
+        // Mobile touch swipe acceleration
+        if (!isDesktop) {
+          let touchStartX = 0;
+          let lastTouchX = 0;
+          let touchTime = 0;
+
+          marquee.addEventListener(
+            'touchstart',
+            (e) => {
+              touchStartX = e.touches[0].clientX;
+              lastTouchX = touchStartX;
+              touchTime = Date.now();
+            },
+            { passive: true }
+          );
+
+          marquee.addEventListener(
+            'touchmove',
+            (e) => {
+              lastTouchX = e.touches[0].clientX;
+            },
+            { passive: true }
+          );
+
+          marquee.addEventListener(
+            'touchend',
+            () => {
+              const dt = Math.max(Date.now() - touchTime, 1);
+              const dx = lastTouchX - touchStartX;
+              const velocity = Math.abs(dx / dt);
+              if (velocity > 0.3) {
+                const boost = Math.min(velocity * 2.5, 3);
+                gsap.to(marquee, {
+                  playbackRate: boost,
+                  duration: 0.2,
+                  onUpdate: () => {
+                    marquee.style.animationDuration = `${32 / boost}s`;
+                  },
+                  onComplete: () => {
+                    gsap.to(marquee, {
+                      duration: 0.8,
+                      ease: 'power2.out',
+                      onComplete: () => {
+                        marquee.style.animationDuration = '';
+                      },
+                    });
+                  },
+                });
+              }
+            },
+            { passive: true }
+          );
+        }
+
         ScrollTrigger.create({
           trigger: marquee,
           start: 'top bottom',

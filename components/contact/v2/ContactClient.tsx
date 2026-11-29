@@ -315,15 +315,23 @@ export function ContactClient() {
                   type="submit"
                   disabled={isSubmitting}
                   data-anim="magnetic"
-                  className="inline-flex items-center gap-2.5 min-h-[46px] pl-5 pr-2 rounded-full bg-ink text-white font-semibold text-[15px] justify-self-start border-0 cursor-pointer disabled:opacity-60 transition-opacity"
+                  className={`inline-flex items-center gap-2.5 min-h-[46px] rounded-full bg-ink text-white font-semibold text-[15px] justify-self-start border-0 cursor-pointer disabled:opacity-80 transition-all duration-300 ${
+                    isSubmitting ? 'w-[46px] !p-0 justify-center' : 'pl-5 pr-2'
+                  }`}
                 >
-                  <span>{isSubmitting ? 'Sending...' : 'Send message'}</span>
-                  <span
-                    aria-hidden="true"
-                    className="w-[30px] h-[30px] rounded-full bg-accent flex items-center justify-center relative flex-none"
-                  >
-                    <span className="w-2 h-2 rounded-full bg-ink" />
-                  </span>
+                  {isSubmitting ? (
+                    <span className="w-5 h-5 border-2 border-white/20 border-t-accent rounded-full animate-spin" />
+                  ) : (
+                    <>
+                      <span>Send message</span>
+                      <span
+                        aria-hidden="true"
+                        className="w-[30px] h-[30px] rounded-full bg-accent flex items-center justify-center relative flex-none"
+                      >
+                        <span className="w-2 h-2 rounded-full bg-ink" />
+                      </span>
+                    </>
+                  )}
                 </button>
 
                 <small className="text-[13px] text-muted block">
@@ -347,7 +355,7 @@ export function ContactClient() {
           >
             Four steps to kick-off.
           </h2>
-          <div className="relative h-[110px] rounded-[16px] overflow-hidden bg-[#E7E9E1] shadow-sm">
+          <div data-anim="img-reveal" className="relative h-[110px] rounded-[16px] overflow-hidden bg-[#E7E9E1] shadow-sm">
             <Image
               src="/images/lifestyle/07-client-meeting.jpg"
               alt="Client strategy and onboarding consultation"

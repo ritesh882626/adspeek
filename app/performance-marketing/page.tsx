@@ -4,6 +4,8 @@ import SectionHead from '@/components/shared/SectionHead';
 import Button from '@/components/shared/Button';
 import FaqAccordion from '@/components/shared/FaqAccordion';
 import CtaBand from '@/components/shared/CtaBand';
+import PerformanceResultsCard from '@/components/performance/v2/PerformanceResultsCard';
+import PerformanceCreativeLab from '@/components/performance/v2/PerformanceCreativeLab';
 
 export const metadata: Metadata = {
   title: 'Performance Marketing & Meta Ads for Shopify — adspeek Gurugram',
@@ -145,45 +147,7 @@ export default function PerformanceMarketingPage() {
           </div>
 
           {/* Right Hero Results Preview */}
-          <div className="bg-ink rounded-[20px] p-6 border border-white/10 shadow-2xl flex flex-col justify-between gap-6">
-            <header className="flex justify-between items-center text-[13px] text-[#8E9389]">
-              <b className="text-white font-medium">Purchases from ads</b>
-              <span>Pawnourish &middot; Meta ads</span>
-            </header>
-
-            <div className="relative h-[180px] border-b border-[#2A2D27]">
-              <svg viewBox="0 0 400 200" preserveAspectRatio="none" className="w-full h-full" aria-hidden="true">
-                <path
-                  d="M0,180 C40,176 60,160 100,150 S160,140 200,112 S270,90 300,70 S360,40 400,22"
-                  fill="none"
-                  stroke="var(--accent, #C8F03C)"
-                  strokeWidth="2.5"
-                />
-                <path
-                  d="M0,190 C60,186 120,178 200,170 S320,160 400,150"
-                  fill="none"
-                  stroke="#3A3E36"
-                  strokeWidth="2"
-                  strokeDasharray="5 6"
-                />
-              </svg>
-            </div>
-
-            <div className="grid grid-cols-3 gap-2">
-              <div>
-                <b className="block text-[24px] font-semibold text-white">7.6&times;</b>
-                <small className="block text-[11px] text-[#8E9389]">ROAS</small>
-              </div>
-              <div>
-                <b className="block text-[24px] font-semibold text-white">1.5&times;</b>
-                <small className="block text-[11px] text-[#8E9389]">Lower CPO</small>
-              </div>
-              <div>
-                <b className="block text-[24px] font-semibold text-accent">500+</b>
-                <small className="block text-[11px] text-[#8E9389]">Orders scaled</small>
-              </div>
-            </div>
-          </div>
+          <PerformanceResultsCard />
         </section>
       </div>
 
@@ -196,12 +160,12 @@ export default function PerformanceMarketingPage() {
           description="We master Meta for visual demand generation and Google for high-intent capture."
         />
 
-        <div className="grid grid-cols-1 lg:grid-cols-[1fr_1fr_320px] gap-4 items-stretch">
+        <div data-anim="stagger" className="grid grid-cols-1 lg:grid-cols-[1fr_1fr_320px] gap-4 items-stretch">
           {/* Meta Card */}
           <div className="bg-card rounded-[24px] p-8 sm:p-10 border border-line flex flex-col justify-between gap-8 min-h-[360px]">
             <div>
               <span className="text-[13px] font-mono text-muted block mb-3">01 / DEMAND GENERATION</span>
-              <h3 className="text-[44px] sm:text-[60px] font-semibold tracking-[-0.05em] text-ink m-0 leading-none">
+              <h3 data-anim="split-chars" className="text-[44px] sm:text-[60px] font-semibold tracking-[-0.05em] text-ink m-0 leading-none">
                 Meta Ads.
               </h3>
             </div>
@@ -225,7 +189,7 @@ export default function PerformanceMarketingPage() {
           <div className="bg-ink text-white rounded-[24px] p-8 sm:p-10 border border-white/10 flex flex-col justify-between gap-8 min-h-[360px]">
             <div>
               <span className="text-[13px] font-mono text-[#9A9F96] block mb-3">02 / HIGH-INTENT CAPTURE</span>
-              <h3 className="text-[44px] sm:text-[60px] font-semibold tracking-[-0.05em] text-white m-0 leading-none">
+              <h3 data-anim="split-chars" className="text-[44px] sm:text-[60px] font-semibold tracking-[-0.05em] text-white m-0 leading-none">
                 Google Ads.
               </h3>
             </div>
@@ -246,7 +210,7 @@ export default function PerformanceMarketingPage() {
           </div>
 
           {/* Strategy Presentation Side Image (U3) */}
-          <div className="relative rounded-[24px] overflow-hidden bg-[#E7E9E1] border border-line min-h-[240px] lg:min-h-0">
+          <div data-anim="img-reveal" className="relative rounded-[24px] overflow-hidden bg-[#E7E9E1] border border-line min-h-[240px] lg:min-h-0">
             <Image
               src="/images/lifestyle/04-strategy-presentation.jpg"
               alt="Strategy presentation of multi-channel conversion architecture"
@@ -273,7 +237,7 @@ export default function PerformanceMarketingPage() {
             </h2>
           </div>
           {/* Creative lab header image: 02-studio-moodboard (U3) */}
-          <div className="relative h-[90px] rounded-[16px] overflow-hidden bg-[#E7E9E1] border border-line shadow-sm">
+          <div data-anim="img-reveal" className="relative h-[90px] rounded-[16px] overflow-hidden bg-[#E7E9E1] border border-line shadow-sm">
             <Image
               src="/images/lifestyle/02-studio-moodboard.jpg"
               alt="Design studio moodboard and ad visual concepts"
@@ -284,74 +248,7 @@ export default function PerformanceMarketingPage() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {creativeTests.map((t, idx) => (
-            <div
-              key={idx}
-              className={`bg-card rounded-[20px] p-3 border transition-all ${
-                t.isWinner
-                  ? 'border-ink shadow-md relative ring-2 ring-accent'
-                  : 'border-line'
-              }`}
-            >
-              <div className="relative aspect-[4/5] rounded-[14px] overflow-hidden bg-[#EFEEE9] mb-3">
-                <Image
-                  src={t.image}
-                  alt={t.title}
-                  fill
-                  sizes="(max-width: 768px) 100vw, 33vw"
-                  className="object-cover"
-                />
-                {t.isWinner && (
-                  <span className="absolute top-3 left-3 bg-accent text-ink rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-wider z-10">
-                    Winner &middot; Scaling
-                  </span>
-                )}
-              </div>
-              <div className="px-2 pb-2">
-                <div className="flex justify-between items-center text-[14px] mb-1.5">
-                  <span className="font-semibold text-ink">{t.title}</span>
-                  <span className="font-mono text-muted text-[13px]">{t.roas}</span>
-                </div>
-                <p className="text-[13px] text-muted m-0 line-clamp-2 italic mb-3">{t.hook}</p>
-                <div className="h-1.5 rounded-full bg-[#E4E5DF] overflow-hidden">
-                  <span
-                    className={`block h-full rounded-full ${t.isWinner ? 'bg-accent' : 'bg-ink'}`}
-                    style={{ width: t.percent }}
-                  />
-                </div>
-              </div>
-            </div>
-          ))}
-
-          {/* Video / Audio Hook Accent Card with 08-audio-session (U3) */}
-          <div className="bg-card rounded-[20px] p-3 border border-line flex flex-col justify-between">
-            <div className="relative aspect-[4/5] rounded-[14px] overflow-hidden bg-[#EFEEE9] mb-3">
-              <Image
-                src="/images/lifestyle/08-audio-session.jpg"
-                alt="Sound studio audio engineering and voiceover hook testing"
-                fill
-                sizes="(max-width: 768px) 100vw, 33vw"
-                className="object-cover"
-              />
-              <span className="absolute top-3 left-3 bg-night text-white rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-wider z-10">
-                Audio Hook Lab
-              </span>
-            </div>
-            <div className="px-2 pb-2">
-              <div className="flex justify-between items-center text-[14px] mb-1.5">
-                <span className="font-semibold text-ink">3-Second Audio Hooks</span>
-                <span className="font-mono text-muted text-[13px]">Sound-On Ads</span>
-              </div>
-              <p className="text-[13px] text-muted m-0 italic mb-3">
-                Paced voiceovers, licensed audio cues and rhythm matching for Reels &amp; TikTok.
-              </p>
-              <div className="h-1.5 rounded-full bg-[#E4E5DF] overflow-hidden">
-                <span className="block h-full rounded-full bg-accent" style={{ width: '88%' }} />
-              </div>
-            </div>
-          </div>
-        </div>
+        <PerformanceCreativeLab items={creativeTests} />
       </section>
 
       {/* 4. Tracking First */}
@@ -363,7 +260,7 @@ export default function PerformanceMarketingPage() {
           description="Without 100% accurate conversion attribution, machine learning algorithms bid on the wrong users."
         />
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-8 lg:gap-12">
+        <div data-anim="stagger" className="grid grid-cols-1 sm:grid-cols-2 gap-8 lg:gap-12">
           {trackingChecks.map((item, idx) => (
             <div key={idx} className="flex gap-4 items-start pt-6 border-t border-line">
               <span className="w-5 h-5 rounded-full bg-accent flex items-center justify-center text-ink text-[12px] font-bold flex-shrink-0 mt-1">
@@ -385,10 +282,10 @@ export default function PerformanceMarketingPage() {
       {/* 5. Process (Strip4) */}
       <section className="wrap py-14 lg:py-20" data-section="process">
         <span className="lbl text-muted block mb-6">(Campaign execution)</span>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-6 pt-6 border-t border-ink">
+        <div data-anim="stagger" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-6 pt-6 border-t border-ink">
           {processSteps.map((st, i) => (
             <div key={i} className="pr-4">
-              <em className="block not-italic text-[13px] text-muted mb-4">{st.step}</em>
+              <em className="lbl block not-italic text-[13px] text-muted mb-4">{st.step}</em>
               <strong className="block text-[20px] sm:text-[22px] font-medium tracking-tight text-ink mb-2 leading-tight">
                 {st.title}
               </strong>

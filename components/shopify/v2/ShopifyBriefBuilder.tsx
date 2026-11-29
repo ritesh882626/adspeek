@@ -1,8 +1,9 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import Button from '@/components/shared/Button';
+import { gsap, ScrollTrigger, useGSAP } from '@/lib/motion/gsap';
 
 export interface BriefState {
   type: string;
@@ -14,6 +15,9 @@ export interface BriefState {
 
 export const ShopifyBriefBuilder: React.FC = () => {
   const router = useRouter();
+  const builderRef = useRef<HTMLDivElement>(null);
+  const mobileBarRef = useRef<HTMLDivElement>(null);
+  const countRef = useRef<HTMLSpanElement>(null);
 
   const [brief, setBrief] = useState<BriefState>({
     type: 'New store build',
@@ -22,6 +26,63 @@ export const ShopifyBriefBuilder: React.FC = () => {
     integrations: ['Payment gateways', 'Shipping & logistics'],
     automations: ['Abandoned cart recovery', 'COD confirmation'],
   });
+
+  const totalSelected =
+    1 + 1 + brief.pages.length + brief.integrations.length + brief.automations.length;
+  const prevCount = useRef(totalSelected);
+
+  React.useEffect(() => {
+    if (countRef.current && prevCount.current !== totalSelected) {
+      gsap.fromTo(countRef.current, { y: -10, opacity: 0 }, { y: 0, opacity: 1, duration: 0.25, ease: 'back.out(2)' });
+      prevCount.current = totalSelected;
+    }
+  }, [totalSelected]);
+
+  useGSAP(
+    () => {
+      const builder = builderRef.current;
+      const bar = mobileBarRef.current;
+      if (!builder) return;
+
+      const mm = gsap.matchMedia();
+
+      // Mobile: steps stagger in + sticky bar slides in/out on viewport enter/leave
+      mm.add('(max-width: 1023px)', () => {
+        const stepCards = builder.querySelectorAll<HTMLElement>('.brief-step');
+        if (stepCards.length > 0) {
+          gsap.fromTo(
+            stepCards,
+            { y: 20, opacity: 0 },
+            {
+              y: 0,
+              opacity: 1,
+              duration: 0.6,
+              stagger: 0.08,
+              ease: 'power3.out',
+              scrollTrigger: {
+                trigger: builder,
+                start: 'top 85%',
+                once: true,
+              },
+            }
+          );
+        }
+
+        if (bar) {
+          ScrollTrigger.create({
+            trigger: builder,
+            start: 'top 80%',
+            end: 'bottom 20%',
+            onEnter: () => gsap.to(bar, { yPercent: 0, duration: 0.35, ease: 'power3.out' }),
+            onLeave: () => gsap.to(bar, { yPercent: 120, duration: 0.3, ease: 'power2.in' }),
+            onEnterBack: () => gsap.to(bar, { yPercent: 0, duration: 0.35, ease: 'power3.out' }),
+            onLeaveBack: () => gsap.to(bar, { yPercent: 120, duration: 0.3, ease: 'power2.in' }),
+          });
+        }
+      });
+    },
+    { scope: builderRef }
+  );
 
   const types = [
     { title: 'New store build', desc: 'From first design to first sale on OS 2.0' },
@@ -81,15 +142,12 @@ export const ShopifyBriefBuilder: React.FC = () => {
     router.push(`/contact?brief=${encoded}`);
   };
 
-  const totalSelected =
-    1 + 1 + brief.pages.length + brief.integrations.length + brief.automations.length;
-
   return (
-    <div className="relative grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_360px] gap-8 items-start">
+    <div ref={builderRef} className="relative grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_360px] gap-8 items-start">
       {/* 5 Steps Left Column */}
       <div className="flex flex-col gap-3.5">
         {/* Step 1 */}
-        <div className="bg-white rounded-[20px] p-6 sm:p-7 border border-line">
+        <div className="brief-step bg-white rounded-[20px] p-6 sm:p-7 border border-line">
           <header className="flex justify-between items-baseline gap-4 mb-4">
             <h3 className="text-[22px] sm:text-[24px] font-medium tracking-tight text-ink m-0">
               1. What are we building?
@@ -121,7 +179,7 @@ export const ShopifyBriefBuilder: React.FC = () => {
         </div>
 
         {/* Step 2 */}
-        <div className="bg-white rounded-[20px] p-6 sm:p-7 border border-line">
+        <div className="brief-step bg-white rounded-[20px] p-6 sm:p-7 border border-line">
           <header className="flex justify-between items-baseline gap-4 mb-4">
             <h3 className="text-[22px] sm:text-[24px] font-medium tracking-tight text-ink m-0">
               2. Catalogue size
@@ -155,7 +213,7 @@ export const ShopifyBriefBuilder: React.FC = () => {
         </div>
 
         {/* Step 3 */}
-        <div className="bg-white rounded-[20px] p-6 sm:p-7 border border-line">
+        <div className="brief-step bg-white rounded-[20px] p-6 sm:p-7 border border-line">
           <header className="flex justify-between items-baseline gap-4 mb-4">
             <h3 className="text-[22px] sm:text-[24px] font-medium tracking-tight text-ink m-0">
               3. Store pages
@@ -189,7 +247,7 @@ export const ShopifyBriefBuilder: React.FC = () => {
         </div>
 
         {/* Step 4 */}
-        <div className="bg-white rounded-[20px] p-6 sm:p-7 border border-line">
+        <div className="brief-step bg-white rounded-[20px] p-6 sm:p-7 border border-line">
           <header className="flex justify-between items-baseline gap-4 mb-4">
             <h3 className="text-[22px] sm:text-[24px] font-medium tracking-tight text-ink m-0">
               4. Key integrations
@@ -223,7 +281,7 @@ export const ShopifyBriefBuilder: React.FC = () => {
         </div>
 
         {/* Step 5 */}
-        <div className="bg-white rounded-[20px] p-6 sm:p-7 border border-line">
+        <div className="brief-step bg-white rounded-[20px] p-6 sm:p-7 border border-line">
           <header className="flex justify-between items-baseline gap-4 mb-4">
             <h3 className="text-[22px] sm:text-[24px] font-medium tracking-tight text-ink m-0">
               5. Automated flows
@@ -294,10 +352,18 @@ export const ShopifyBriefBuilder: React.FC = () => {
       </div>
 
       {/* Mobile Sticky Bar */}
-      <div className="lg:hidden fixed bottom-4 left-4 right-4 z-40 bg-ink text-white rounded-full p-2 pl-5 flex items-center justify-between shadow-2xl border border-white/20">
-        <span className="text-[14px] font-medium">{totalSelected} items selected</span>
-        <Button onClick={handleSendBrief} variant="light" className="!min-h-[40px] !text-[13px] !pl-3.5 !pr-1.5">
-          Send brief
+      <div
+        ref={mobileBarRef}
+        className="lg:hidden fixed bottom-4 left-4 right-4 z-40 bg-ink text-white rounded-full p-2 pl-5 pr-2 flex items-center justify-between shadow-2xl border border-white/20 translate-y-[120%]"
+      >
+        <span className="text-[14px] font-medium flex items-center gap-1.5 overflow-hidden">
+          <span ref={countRef} className="inline-block tabular-nums font-semibold text-accent">
+            {totalSelected}
+          </span>
+          <span>selected</span>
+        </span>
+        <Button onClick={handleSendBrief} variant="light" className="!min-h-[40px] !text-[13px] !px-4">
+          Send my brief
         </Button>
       </div>
     </div>

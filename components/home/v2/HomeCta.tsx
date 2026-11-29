@@ -17,20 +17,41 @@ export const HomeCta: React.FC = () => {
 
       const path = section.querySelector('.cta-draw-path path');
       if (path) {
-        gsap.fromTo(
-          path,
-          { drawSVG: '0%' },
-          {
-            drawSVG: '100%',
-            duration: 1.1,
-            ease: 'power2.out',
-            scrollTrigger: {
-              trigger: section,
-              start: 'top 75%',
-              once: true,
-            },
-          }
-        );
+        const mm = gsap.matchMedia();
+
+        mm.add('(max-width: 1023px)', () => {
+          gsap.fromTo(
+            path,
+            { drawSVG: '0%' },
+            {
+              drawSVG: '100%',
+              duration: 0.5,
+              ease: 'power2.out',
+              scrollTrigger: {
+                trigger: section,
+                start: 'top 88%',
+                once: true,
+              },
+            }
+          );
+        });
+
+        mm.add('(min-width: 1024px)', () => {
+          gsap.fromTo(
+            path,
+            { drawSVG: '0%' },
+            {
+              drawSVG: '100%',
+              duration: 1.1,
+              ease: 'power2.out',
+              scrollTrigger: {
+                trigger: section,
+                start: 'top 75%',
+                once: true,
+              },
+            }
+          );
+        });
       }
     },
     { scope: ctaSectionRef }

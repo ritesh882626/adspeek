@@ -240,7 +240,7 @@ export default function AboutPage() {
               <h3 className="text-[36px] sm:text-[48px] font-medium tracking-[-0.05em] leading-none mt-3.5 mb-4">
                 Come say hi in Gurugram.
               </h3>
-              <div className="relative h-[120px] rounded-[16px] overflow-hidden bg-white/10 mb-2">
+              <div data-anim="img-reveal" className="relative h-[120px] rounded-[16px] overflow-hidden bg-white/10 mb-2">
                 <Image
                   src="/images/lifestyle/07-client-meeting.jpg"
                   alt="Client consultation session at our Gurugram studio"

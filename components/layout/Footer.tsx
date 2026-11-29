@@ -20,8 +20,8 @@ export const Footer: React.FC = () => {
 
       const mm = gsap.matchMedia();
 
-      // All screen sizes: chars scrubbed rise yPercent 100 -> 0 from top 90% to bottom bottom
-      mm.add('(prefers-reduced-motion: no-preference)', () => {
+      // Desktop: scrubbed rise + cursor proximity lift
+      mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
         gsap.fromTo(
           chars,
           { yPercent: 100, opacity: 0.3 },
@@ -38,12 +38,8 @@ export const Footer: React.FC = () => {
             },
           }
         );
-      });
 
-      // Desktop: proximity lift y:-14 on chars near cursor
-      mm.add('(min-width: 1024px)', () => {
         const handleMouseMove = (e: MouseEvent) => {
-          const rect = wordmark.getBoundingClientRect();
           const mouseX = e.clientX;
 
           chars.forEach((char) => {
@@ -74,6 +70,46 @@ export const Footer: React.FC = () => {
           wordmark.removeEventListener('mousemove', handleMouseMove);
           wordmark.removeEventListener('mouseleave', handleMouseLeave);
         };
+      });
+
+      // Mobile and tablet: letters rise once on enter (0.8s, stagger 0.04, no scrub)
+      mm.add('(max-width: 1023px) and (prefers-reduced-motion: no-preference)', () => {
+        gsap.fromTo(
+          chars,
+          { yPercent: 100, opacity: 0 },
+          {
+            yPercent: 0,
+            opacity: 1,
+            duration: 0.8,
+            stagger: 0.04,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: wordmark,
+              start: 'top 88%',
+              once: true,
+            },
+          }
+        );
+
+        const cols = footer.querySelectorAll<HTMLElement>('.footer-col');
+        if (cols.length > 0) {
+          gsap.fromTo(
+            cols,
+            { y: 20, opacity: 0 },
+            {
+              y: 0,
+              opacity: 1,
+              duration: 0.7,
+              stagger: 0.05,
+              ease: 'power3.out',
+              scrollTrigger: {
+                trigger: cols[0],
+                start: 'top 88%',
+                once: true,
+              },
+            }
+          );
+        }
       });
     },
     { scope: footerRef }

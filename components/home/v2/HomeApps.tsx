@@ -65,6 +65,74 @@ export const HomeApps: React.FC = () => {
 
       const mm = gsap.matchMedia();
 
+      // Mobile & Tablet: phones rise in sequence with rotation, centred phone glow ring
+      mm.add('(max-width: 1023px)', () => {
+        const phoneCards = phones.querySelectorAll<HTMLElement>('.phone-card');
+        const phoneRotations = [-3, -1.5, 0, 1.5, 3];
+
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: phones,
+            start: 'top 88%',
+            once: true,
+          },
+        });
+
+        phoneCards.forEach((card, idx) => {
+          tl.fromTo(
+            card,
+            { y: 40, rotation: phoneRotations[idx] || 0, opacity: 0 },
+            { y: 0, rotation: 0, opacity: 1, duration: 0.65, ease: 'power3.out' },
+            idx * 0.1
+          );
+
+          const caption = card.querySelector('.phone-caption');
+          if (caption) {
+            tl.fromTo(
+              caption,
+              { opacity: 0 },
+              { opacity: 1, duration: 0.4, ease: 'power2.out' },
+              idx * 0.1 + 0.2
+            );
+          }
+        });
+
+        // Center detection on swipe scroll: soft accent glow ring
+        let ticking = false;
+        const onScroll = () => {
+          if (!ticking) {
+            requestAnimationFrame(() => {
+              const trackCenter = phones.getBoundingClientRect().left + phones.clientWidth / 2;
+
+              phoneCards.forEach((card) => {
+                const rect = card.getBoundingClientRect();
+                const cardCenter = rect.left + rect.width / 2;
+                const diff = Math.abs(trackCenter - cardCenter);
+                const glow = card.querySelector<HTMLElement>('.phone-glow');
+
+                if (glow) {
+                  if (diff < rect.width * 0.6) {
+                    const factor = 1 - diff / (rect.width * 0.6);
+                    glow.style.opacity = `${factor}`;
+                  } else {
+                    glow.style.opacity = '0';
+                  }
+                }
+              });
+              ticking = false;
+            });
+            ticking = true;
+          }
+        };
+
+        phones.addEventListener('scroll', onScroll, { passive: true });
+        onScroll();
+
+        return () => {
+          phones.removeEventListener('scroll', onScroll);
+        };
+      });
+
       // Desktop: fan out on scroll scrub
       mm.add('(min-width: 1024px)', () => {
         const phoneCards = phones.querySelectorAll('.phone-card');
@@ -161,6 +229,11 @@ export const HomeApps: React.FC = () => {
               >
                 {/* Phone frame: 9:19.5 aspect ratio */}
                 <div className="relative aspect-[9/19.5] rounded-[18px] overflow-hidden bg-[#22251F] border border-[#2A2D27] shadow-xl">
+                  {/* Soft accent glow ring for mobile active phone */}
+                  <div
+                    aria-hidden="true"
+                    className="phone-glow absolute inset-0 rounded-[18px] ring-2 ring-accent/70 shadow-[0_0_24px_rgba(200,240,60,0.3)] opacity-0 pointer-events-none z-20 transition-opacity duration-200"
+                  />
                   <Image
                     src={app.image}
                     alt={`${app.name} app interface`}
@@ -172,7 +245,7 @@ export const HomeApps: React.FC = () => {
                   <div className="absolute top-2 left-1/2 -translate-x-1/2 w-12 h-2.5 bg-black/60 rounded-full backdrop-blur-sm pointer-events-none z-10" />
                 </div>
 
-                <div className="pt-3 pb-1 px-1">
+                <div className="phone-caption pt-3 pb-1 px-1">
                   <strong className="relative inline-block text-[14px] sm:text-[15px] font-semibold text-white tracking-[-0.02em] truncate w-full">
                     <span className="relative z-10 truncate block">{app.name}</span>
                     <span

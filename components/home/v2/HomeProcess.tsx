@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import Image from 'next/image';
+import { gsap, ScrollTrigger, useGSAP } from '@/lib/motion/gsap';
 
 interface ProcessStep {
   step: string;
@@ -12,7 +13,9 @@ interface ProcessStep {
 }
 
 export const HomeProcess: React.FC = () => {
+  const sectionRef = useRef<HTMLElement>(null);
   const [activeStep, setActiveStep] = useState<string | null>(null);
+  const [activeMobileStep, setActiveMobileStep] = useState<number>(0);
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
 
   const steps: ProcessStep[] = [
@@ -53,6 +56,30 @@ export const HomeProcess: React.FC = () => {
     },
   ];
 
+  useGSAP(
+    () => {
+      const section = sectionRef.current;
+      if (!section) return;
+
+      const mm = gsap.matchMedia();
+
+      // Mobile center activation of step rows
+      mm.add('(max-width: 1023px)', () => {
+        const rows = section.querySelectorAll<HTMLElement>('.process-row');
+        rows.forEach((row, i) => {
+          ScrollTrigger.create({
+            trigger: row,
+            start: 'top 55%',
+            end: 'bottom 45%',
+            onEnter: () => setActiveMobileStep(i),
+            onEnterBack: () => setActiveMobileStep(i),
+          });
+        });
+      });
+    },
+    { scope: sectionRef }
+  );
+
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
     const relX = (e.clientX - rect.left) / rect.width - 0.5;
@@ -61,7 +88,7 @@ export const HomeProcess: React.FC = () => {
   };
 
   return (
-    <section className="bg-white py-16 sm:py-20 lg:py-28" data-section="process">
+    <section ref={sectionRef} className="bg-white py-16 sm:py-20 lg:py-28" data-section="process">
       <div className="wrap">
         {/* Intro */}
         <div className="grid grid-cols-1 lg:grid-cols-[200px_minmax(0,1fr)] gap-4 lg:gap-8 mb-16 lg:mb-20">
@@ -78,8 +105,9 @@ export const HomeProcess: React.FC = () => {
 
         {/* 5 Big Steps with lifestyle hover images on all steps */}
         <div className="divide-y divide-line border-b border-line">
-          {steps.map((st) => {
+          {steps.map((st, i) => {
             const isHovered = activeStep === st.step;
+            const isCurrentMobile = activeMobileStep === i;
 
             return (
               <div
@@ -87,7 +115,7 @@ export const HomeProcess: React.FC = () => {
                 onMouseEnter={() => setActiveStep(st.step)}
                 onMouseLeave={() => setActiveStep(null)}
                 onMouseMove={handleMouseMove}
-                className="group relative grid grid-cols-1 sm:grid-cols-[140px_minmax(0,1fr)] lg:grid-cols-[200px_minmax(0,1fr)_300px] gap-2 sm:gap-6 lg:gap-8 items-start py-8 lg:py-10 border-t border-line transition-colors duration-300 hover:bg-[#FAF9F5]"
+                className="process-row group relative grid grid-cols-1 sm:grid-cols-[140px_minmax(0,1fr)] lg:grid-cols-[200px_minmax(0,1fr)_300px] gap-2 sm:gap-6 lg:gap-8 items-start py-8 lg:py-10 border-t border-line transition-colors duration-300 hover:bg-[#FAF9F5]"
               >
                 <div className="flex items-center sm:flex-col sm:items-start justify-between sm:justify-start gap-3">
                   <span className="lbl text-muted pt-1 transition-colors group-hover:text-ink">
@@ -104,10 +132,31 @@ export const HomeProcess: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="relative flex items-center lg:pl-[12%]">
-                  <h3 className="text-[44px] sm:text-[64px] lg:text-[92px] leading-[0.92] tracking-[-0.055em] font-medium text-ink m-0 transition-transform duration-300 group-hover:translate-x-2">
+                <div className="relative flex flex-col justify-center lg:pl-[12%]">
+                  <h3
+                    className={`text-[44px] sm:text-[64px] lg:text-[92px] leading-[0.92] tracking-[-0.055em] font-medium text-ink m-0 transition-all duration-300 group-hover:translate-x-2 ${
+                      isCurrentMobile ? 'opacity-100' : 'opacity-40 lg:opacity-100'
+                    }`}
+                  >
                     {st.title}
                   </h3>
+
+                  {/* Mobile 16:10 expanded image when row reaches screen center */}
+                  <div
+                    className={`lg:hidden overflow-hidden transition-all duration-400 ease-out ${
+                      isCurrentMobile ? 'max-h-[220px] opacity-100 mt-4' : 'max-h-0 opacity-0'
+                    }`}
+                  >
+                    <div className="relative aspect-[16/10] w-full max-w-[340px] rounded-[14px] overflow-hidden border border-line shadow-md">
+                      <Image
+                        src={st.image}
+                        alt={st.alt}
+                        fill
+                        sizes="340px"
+                        className="object-cover"
+                      />
+                    </div>
+                  </div>
 
                   {/* Floating atmosphere image for all 5 steps (desktop hover) */}
                   <div

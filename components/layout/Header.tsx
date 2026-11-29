@@ -27,10 +27,10 @@ export const Header: React.FC = () => {
   useEffect(() => {
     const handleScroll = () => {
       const currentScrollY = window.scrollY;
-      setIsScrolled(currentScrollY > 40);
+      setIsScrolled(currentScrollY > 24);
 
-      // Hide on scroll down after 120px, show on scroll up
-      if (currentScrollY > 120 && currentScrollY > lastScrollYRef.current) {
+      // Hide on scroll down after 80px, show on scroll up
+      if (currentScrollY > 80 && currentScrollY > lastScrollYRef.current) {
         setIsHidden(true);
       } else {
         setIsHidden(false);
@@ -55,7 +55,7 @@ export const Header: React.FC = () => {
       >
         <div className="wrap flex items-center justify-between lg:grid lg:grid-cols-[1fr_auto_1fr] py-4 sm:py-5">
           {/* Column 1: Logo */}
-          <div className="flex items-center">
+          <div className="flex items-center transition-opacity duration-400 ease-out">
             <Link
               href="/"
               className="text-[21px] font-semibold tracking-[-0.045em] text-ink no-underline select-none"

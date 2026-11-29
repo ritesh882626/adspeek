@@ -27,19 +27,67 @@ export const HomePerformance: React.FC = () => {
   useGSAP(
     () => {
       if (!containerRef.current) return;
-      const path = containerRef.current.querySelector<SVGPathElement>('.perf-accent-path');
-      if (path) {
-        gsap.from(path, {
-          strokeDashoffset: 1000,
-          strokeDasharray: 1000,
-          duration: 1.6,
-          ease: 'power3.out',
-          scrollTrigger: {
-            trigger: containerRef.current,
-            start: 'top 75%',
-          },
-        });
-      }
+      const mm = gsap.matchMedia();
+
+      // Mobile & Tablet: deal mockups + line draw 0.9s + count up
+      mm.add('(max-width: 1023px)', () => {
+        const mockups = containerRef.current?.querySelectorAll<HTMLElement>('.mockup-card');
+        if (mockups && mockups.length > 0) {
+          gsap.fromTo(
+            mockups,
+            { x: 0, rotate: 0, opacity: 0.5, scale: 0.85 },
+            {
+              x: (i) => [-36, -12, 12, 36][i] || 0,
+              rotate: (i) => [-6, -2, 2, 6][i] || 0,
+              opacity: 1,
+              scale: 0.92,
+              duration: 0.6,
+              stagger: 0.1,
+              ease: 'power3.out',
+              scrollTrigger: {
+                trigger: mockups[0],
+                start: 'top 88%',
+                once: true,
+              },
+            }
+          );
+        }
+
+        const path = containerRef.current?.querySelector<SVGPathElement>('.perf-accent-path');
+        if (path) {
+          gsap.fromTo(
+            path,
+            { strokeDashoffset: 1000, strokeDasharray: 1000 },
+            {
+              strokeDashoffset: 0,
+              duration: 0.9,
+              ease: 'power3.out',
+              scrollTrigger: {
+                trigger: path,
+                start: 'top 88%',
+                once: true,
+              },
+            }
+          );
+        }
+      });
+
+      // Desktop: line draw 1.6s
+      mm.add('(min-width: 1024px)', () => {
+        const path = containerRef.current?.querySelector<SVGPathElement>('.perf-accent-path');
+        if (path) {
+          gsap.from(path, {
+            strokeDashoffset: 1000,
+            strokeDasharray: 1000,
+            duration: 1.6,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: containerRef.current,
+              start: 'top 75%',
+            },
+          });
+        }
+      });
     },
     { scope: containerRef }
   );
@@ -99,7 +147,7 @@ export const HomePerformance: React.FC = () => {
                     transform: `translateX(${off.x}px) rotate(${off.rotate}deg)`,
                     zIndex: off.z,
                   }}
-                  className="absolute w-[110px] sm:w-[125px] aspect-[9/16] rounded-[16px] overflow-hidden bg-night shadow-xl border border-white/10 transition-transform duration-300 hover:scale-105 hover:!z-20 cursor-pointer"
+                  className="mockup-card absolute w-[110px] sm:w-[125px] aspect-[9/16] rounded-[16px] overflow-hidden bg-night shadow-xl border border-white/10 transition-transform duration-300 hover:scale-105 hover:!z-20 cursor-pointer"
                 >
                   <Image
                     src={c.image}

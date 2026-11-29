@@ -1,9 +1,10 @@
 'use client';
 
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import Image from 'next/image';
 import { CtaBand } from '@/components/shared/CtaBand';
 import { BrandMarquee } from '@/components/shared/BrandMarquee';
+import { gsap, Flip, useGSAP } from '@/lib/motion/gsap';
 import portfolioData from '@/data/portfolio.json';
 import appsData from '@/data/apps.json';
 
@@ -21,7 +22,10 @@ interface ProjectCardItem {
 
 export function WorkClient() {
   const [filter, setFilter] = useState<'all' | 'shopify' | 'apps'>('all');
+  const sectionRef = useRef<HTMLDivElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
+  const countRef = useRef<HTMLSpanElement>(null);
+  const chipsRef = useRef<HTMLDivElement>(null);
 
   // 9 Published stores from data/portfolio.json (fixed cover images U1)
   const stores: ProjectCardItem[] = (portfolioData as any[])
@@ -55,17 +59,74 @@ export function WorkClient() {
 
   const allProjects = [...stores, ...apps];
 
+  useGSAP(
+    () => {
+      // Counter roll up to 14
+      const counterObj = { count: 0 };
+      gsap.to(counterObj, {
+        count: allProjects.length,
+        duration: 0.9,
+        ease: 'power3.out',
+        onUpdate: () => {
+          if (countRef.current) {
+            countRef.current.textContent = `(${Math.round(counterObj.count)})`;
+          }
+        },
+      });
+
+      // Filter chips rise with stagger 0.05
+      if (chipsRef.current) {
+        const chips = chipsRef.current.querySelectorAll('button');
+        gsap.fromTo(
+          chips,
+          { y: 16, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.5, stagger: 0.05, ease: 'power3.out' }
+        );
+      }
+    },
+    { scope: sectionRef }
+  );
+
+  const handleFilterChange = (newFilter: 'all' | 'shopify' | 'apps') => {
+    if (newFilter === filter) return;
+    if (gridRef.current) {
+      const cards = gridRef.current.querySelectorAll('.work-card');
+      const state = Flip.getState(cards);
+      setFilter(newFilter);
+
+      requestAnimationFrame(() => {
+        if (!gridRef.current) return;
+        const newCards = gridRef.current.querySelectorAll('.work-card');
+        Flip.from(state, {
+          duration: 0.5,
+          ease: 'power3.inOut',
+          stagger: 0.03,
+          onEnter: (elements) =>
+            gsap.fromTo(
+              elements,
+              { opacity: 0, scale: 0.95 },
+              { opacity: 1, scale: 1, duration: 0.4 }
+            ),
+          onLeave: (elements) =>
+            gsap.to(elements, { opacity: 0, scale: 0.95, duration: 0.3 }),
+        });
+      });
+    } else {
+      setFilter(newFilter);
+    }
+  };
+
   const filteredItems = allProjects.filter((item) => {
     if (filter === 'all') return true;
     return item.kind === filter;
   });
 
   return (
-    <div className="bg-paper text-ink">
+    <div ref={sectionRef} className="bg-paper text-ink">
       {/* 1. Header, filters and grid */}
       <section className="max-w-[1440px] mx-auto px-5 sm:px-7 lg:px-8 pt-14 pb-16 lg:pb-24">
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_auto_1fr] gap-5 lg:gap-10 items-center mb-10 lg:mb-16">
-          <span className="lbl text-muted font-medium text-[14px] tracking-[-0.01em] self-start lg:pt-5.5">
+          <span ref={countRef} className="lbl text-muted font-medium text-[14px] tracking-[-0.01em] self-start lg:pt-5.5 tabular-nums">
             ({allProjects.length})
           </span>
           <div>
@@ -85,10 +146,10 @@ export function WorkClient() {
         </div>
 
         {/* Filter pills */}
-        <div className="flex gap-2 flex-wrap mb-7" role="radiogroup" aria-label="Filter projects">
+        <div ref={chipsRef} className="flex gap-2 flex-wrap mb-7" role="radiogroup" aria-label="Filter projects">
           <button
             type="button"
-            onClick={() => setFilter('all')}
+            onClick={() => handleFilterChange('all')}
             className={`inline-flex items-center gap-2 min-h-[46px] px-5 rounded-full border text-[15px] font-medium transition-colors cursor-pointer ${
               filter === 'all'
                 ? 'bg-ink text-white border-ink'
@@ -103,7 +164,7 @@ export function WorkClient() {
 
           <button
             type="button"
-            onClick={() => setFilter('shopify')}
+            onClick={() => handleFilterChange('shopify')}
             className={`inline-flex items-center gap-2 min-h-[46px] px-5 rounded-full border text-[15px] font-medium transition-colors cursor-pointer ${
               filter === 'shopify'
                 ? 'bg-ink text-white border-ink'
@@ -118,7 +179,7 @@ export function WorkClient() {
 
           <button
             type="button"
-            onClick={() => setFilter('apps')}
+            onClick={() => handleFilterChange('apps')}
             className={`inline-flex items-center gap-2 min-h-[46px] px-5 rounded-full border text-[15px] font-medium transition-colors cursor-pointer ${
               filter === 'apps'
                 ? 'bg-ink text-white border-ink'
@@ -150,7 +211,7 @@ export function WorkClient() {
                 data-kind={item.kind}
                 data-anim="card"
                 data-cursor="view"
-                className={`group bg-white rounded-[20px] p-2 text-inherit no-underline transition-all duration-300 hover:shadow-sm hover:-translate-y-1 block ${
+                className={`work-card group bg-white rounded-[20px] p-2 text-inherit no-underline transition-all duration-300 hover:shadow-sm hover:-translate-y-1 block ${
                   isFullSpan ? 'md:col-span-2' : ''
                 }`}
               >

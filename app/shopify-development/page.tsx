@@ -6,6 +6,7 @@ import BigCard from '@/components/shared/BigCard';
 import FaqAccordion from '@/components/shared/FaqAccordion';
 import CtaBand from '@/components/shared/CtaBand';
 import ShopifyBriefBuilder from '@/components/shopify/v2/ShopifyBriefBuilder';
+import ShopifyWorkGallery from '@/components/shopify/v2/ShopifyWorkGallery';
 import portfolioData from '@/data/portfolio.json';
 
 export const metadata: Metadata = {
@@ -160,14 +161,20 @@ export default function ShopifyDevelopmentPage() {
           {/* Right Hero Collage & Fact Tiles */}
           <div className="flex flex-col justify-between gap-6">
             <div className="relative h-[280px] sm:h-[340px] lg:h-[380px] rounded-[18px] overflow-hidden bg-white/5 border border-white/10 shadow-2xl p-3">
-              <div className="absolute left-0 top-[6%] w-[78%] aspect-[16/10] rounded-[12px] overflow-hidden shadow-2xl z-10 border border-white/10">
+              <div
+                data-anim="img-reveal"
+                className="absolute left-0 top-[6%] w-[78%] aspect-[16/10] rounded-[12px] overflow-hidden shadow-2xl z-10 border border-white/10"
+              >
                 <img
                   src="/portfolio/stance-desktop.jpg"
                   alt="Stance storefront preview"
                   className="w-full h-full object-cover"
                 />
               </div>
-              <div className="absolute right-2 bottom-[4%] w-[62%] aspect-[16/10] rounded-[12px] overflow-hidden shadow-2xl z-20 border-[4px] border-night">
+              <div
+                data-anim="img-reveal"
+                className="absolute right-2 bottom-[4%] w-[62%] aspect-[16/10] rounded-[12px] overflow-hidden shadow-2xl z-20 border-[4px] border-night"
+              >
                 <img
                   src="/portfolio/miamour-desktop.jpg"
                   alt="Mi Amour storefront preview"
@@ -176,7 +183,7 @@ export default function ShopifyDevelopmentPage() {
               </div>
             </div>
 
-            <ul className="list-none m-0 p-0 grid grid-cols-1 sm:grid-cols-2 gap-2 text-[14px]">
+            <ul data-anim="stagger" className="list-none m-0 p-0 grid grid-cols-1 sm:grid-cols-2 gap-2 text-[14px]">
               <li className="bg-white/[0.06] border border-white/10 rounded-[14px] p-4">
                 <b className="block text-[17px] font-medium tracking-tight text-white mb-1">
                   2.4&times; faster
@@ -207,7 +214,7 @@ export default function ShopifyDevelopmentPage() {
               Four ways we work with <em className="text-muted">Shopify.</em>
             </h2>
           </div>
-          <div className="relative h-[110px] rounded-[16px] overflow-hidden bg-[#E7E9E1] shadow-sm">
+          <div data-anim="img-reveal" className="relative h-[110px] rounded-[16px] overflow-hidden bg-[#E7E9E1] shadow-sm">
             <Image
               src="/images/lifestyle/03-design-desk.jpg"
               alt="Design desk with theme prototypes and responsive layouts"
@@ -218,14 +225,17 @@ export default function ShopifyDevelopmentPage() {
           </div>
         </div>
 
-        <div className="divide-y divide-line border-b border-line">
+        <div data-anim="stagger" className="divide-y divide-line border-b border-line">
           {waysWeWork.map((way) => (
             <div
               key={way.num}
               className="grid grid-cols-1 sm:grid-cols-[120px_minmax(0,1fr)] lg:grid-cols-[200px_minmax(0,1fr)_320px] gap-2 sm:gap-6 lg:gap-8 items-start py-8 lg:py-10 border-t border-line group"
             >
               <span className="lbl text-muted pt-1">{way.num}</span>
-              <h3 className="text-[36px] sm:text-[56px] lg:text-[76px] leading-[0.92] tracking-[-0.055em] font-medium text-ink m-0 group-hover:text-forest transition-colors">
+              <h3
+                data-anim="split-lines"
+                className="text-[36px] sm:text-[56px] lg:text-[76px] leading-[0.92] tracking-[-0.055em] font-medium text-ink m-0 group-hover:text-forest transition-colors"
+              >
                 {way.title}
               </h3>
               <p className="text-[15px] sm:text-[16px] leading-[1.5] text-muted m-0 sm:col-start-2 lg:col-start-3 pt-2">
@@ -250,18 +260,7 @@ export default function ShopifyDevelopmentPage() {
           </Button>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {publishedStores.map((st) => (
-            <BigCard
-              key={st.id}
-              title={st.name}
-              role={st.role}
-              tag={st.platform}
-              imageSrc={`/images/work/${st.id}-cover.jpg`}
-              href={st.url}
-            />
-          ))}
-        </div>
+        <ShopifyWorkGallery stores={publishedStores} />
       </section>
 
       {/* 4. Build Your Store (Interactive Brief Builder) */}
@@ -283,7 +282,7 @@ export default function ShopifyDevelopmentPage() {
       {/* 5. Every Store Includes (Strip4) */}
       <section className="wrap py-14 lg:py-20" data-section="included">
         <span className="lbl text-muted block mb-6">(Standards)</span>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-6 pt-6 border-t border-ink">
+        <div data-anim="stagger" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-6 pt-6 border-t border-ink">
           {includes.map((inc, i) => (
             <div key={i} className="pr-4">
               <strong className="block text-[20px] sm:text-[22px] font-medium tracking-tight text-ink mb-2 leading-tight">
@@ -298,10 +297,10 @@ export default function ShopifyDevelopmentPage() {
       {/* 6. From Brief to First Order (Strip4) */}
       <section className="wrap py-14 lg:py-20" data-section="process">
         <span className="lbl text-muted block mb-6">(Execution)</span>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-6 pt-6 border-t border-ink">
+        <div data-anim="stagger" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-6 pt-6 border-t border-ink">
           {steps.map((st, i) => (
             <div key={i} className="pr-4">
-              <em className="block not-italic text-[13px] text-muted mb-4">{st.step}</em>
+              <em className="lbl block not-italic text-[13px] text-muted mb-4">{st.step}</em>
               <strong className="block text-[20px] sm:text-[22px] font-medium tracking-tight text-ink mb-2 leading-tight">
                 {st.title}
               </strong>

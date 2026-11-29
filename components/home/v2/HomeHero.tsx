@@ -17,71 +17,146 @@ export const HomeHero: React.FC = () => {
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (reduced) return;
 
-      const tl = gsap.timeline({ delay: 0.15 });
+      const mm = gsap.matchMedia();
 
-      tl.fromTo(
-        hero.querySelector('.hero-noise'),
-        { opacity: 0 },
-        { opacity: 0.22, duration: 1, ease: 'power2.out' }
-      )
-        .fromTo(
-          hero.querySelectorAll('.hero-plus span'),
-          { rotate: 90, opacity: 0 },
-          { rotate: 0, opacity: 0.5, stagger: 0.08, duration: 0.8, ease: 'expo.out' },
-          '-=0.6'
-        )
-        .fromTo(
-          hero.querySelector('.hero-launch'),
-          { y: 40, opacity: 0 },
-          { y: 0, opacity: 1, duration: 1.1, ease: 'expo.out' },
-          '-=0.5'
-        );
+      // Mobile & Tablet timeline (Section 3: Home Hero <= 1.1s)
+      mm.add('(max-width: 1023px)', () => {
+        const tl = gsap.timeline({ delay: 0.1 });
 
-      // U4: Home hero H1 masked lines slide up, "sell." clip-wipe + 6px accent underline draw & fade
-      const h1 = hero.querySelector('h1');
-      if (h1) {
-        (SplitText as any).create(h1, {
-          type: 'lines',
-          mask: 'lines',
-          autoSplit: true,
-          linesClass: 'line-child',
-          onSplit(self: any) {
-            tl.from(
-              self.lines,
-              {
-                yPercent: 110,
-                duration: 1.2,
-                stagger: 0.08,
-                ease: 'expo.out',
-              },
-              0.1
+        tl.fromTo(hero, { opacity: 0 }, { opacity: 1, duration: 0.4, ease: 'power2.out' });
+
+        const h1 = hero.querySelector('h1');
+        if (h1) {
+          (SplitText as any).create(h1, {
+            type: 'lines',
+            mask: 'lines',
+            autoSplit: true,
+            linesClass: 'line-child',
+            onSplit(self: any) {
+              tl.from(
+                self.lines,
+                { yPercent: 100, duration: 0.7, stagger: 0.07, ease: 'power3.out' },
+                0.2
+              );
+            },
+          });
+
+          const sellWord = h1.querySelector('.hero-sell');
+          const underline = hero.querySelector('.hero-underline');
+
+          if (sellWord) {
+            tl.fromTo(
+              sellWord,
+              { clipPath: 'inset(0% 100% 0% 0%)' },
+              { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.5, ease: 'power2.out' },
+              0.45
             );
-          },
-        });
+          }
 
-        const sellWord = h1.querySelector('.hero-sell');
-        const underline = hero.querySelector('.hero-underline');
+          if (underline) {
+            tl.fromTo(
+              underline,
+              { scaleX: 0, opacity: 1 },
+              { scaleX: 1, duration: 0.4, ease: 'power3.out' },
+              0.6
+            ).to(underline, { opacity: 0, duration: 0.5, ease: 'power1.out' }, '+=0.2');
+          }
+        }
 
-        if (sellWord) {
+        const svcRows = hero.querySelectorAll('ul li');
+        if (svcRows.length > 0) {
           tl.fromTo(
-            sellWord,
-            { clipPath: 'inset(0% 100% 0% 0%)' },
-            { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.8, ease: 'power2.out' },
-            0.5
+            svcRows,
+            { y: 16, opacity: 0 },
+            { y: 0, opacity: 1, duration: 0.5, stagger: 0.05, ease: 'power3.out' },
+            0.55
           );
         }
 
-        if (underline) {
+        const launchCard = hero.querySelector('.hero-launch');
+        if (launchCard) {
           tl.fromTo(
-            underline,
-            { scaleX: 0, opacity: 1 },
-            { scaleX: 1, duration: 0.6, ease: 'expo.out' },
+            launchCard,
+            { y: 20, opacity: 0 },
+            { y: 0, opacity: 1, duration: 0.6, ease: 'power3.out' },
             0.7
-          ).to(underline, { opacity: 0, duration: 0.8, ease: 'power1.out' }, '+=0.3');
+          );
+          const launchImg = launchCard.querySelector('img');
+          if (launchImg) {
+            gsap.fromTo(
+              launchImg,
+              { scale: 1.06 },
+              { scale: 1, duration: 4, ease: 'power1.out' }
+            );
+          }
         }
+      });
 
-        // Desktop scroll scrub: H1 moves yPercent: -20 and letter-spacing tightens
-        if (window.matchMedia('(min-width: 1024px)').matches) {
+      // Desktop timeline (M1, M4, U4)
+      mm.add('(min-width: 1024px)', () => {
+        const tl = gsap.timeline({ delay: 0.15 });
+
+        tl.fromTo(
+          hero.querySelector('.hero-noise'),
+          { opacity: 0 },
+          { opacity: 0.22, duration: 1, ease: 'power2.out' }
+        )
+          .fromTo(
+            hero.querySelectorAll('.hero-plus span'),
+            { rotate: 90, opacity: 0 },
+            { rotate: 0, opacity: 0.5, stagger: 0.08, duration: 0.8, ease: 'expo.out' },
+            '-=0.6'
+          )
+          .fromTo(
+            hero.querySelector('.hero-launch'),
+            { y: 40, opacity: 0 },
+            { y: 0, opacity: 1, duration: 1.1, ease: 'expo.out' },
+            '-=0.5'
+          );
+
+        const h1 = hero.querySelector('h1');
+        if (h1) {
+          (SplitText as any).create(h1, {
+            type: 'lines',
+            mask: 'lines',
+            autoSplit: true,
+            linesClass: 'line-child',
+            onSplit(self: any) {
+              tl.from(
+                self.lines,
+                {
+                  yPercent: 110,
+                  duration: 1.2,
+                  stagger: 0.08,
+                  ease: 'expo.out',
+                },
+                0.1
+              );
+            },
+          });
+
+          const sellWord = h1.querySelector('.hero-sell');
+          const underline = hero.querySelector('.hero-underline');
+
+          if (sellWord) {
+            tl.fromTo(
+              sellWord,
+              { clipPath: 'inset(0% 100% 0% 0%)' },
+              { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.8, ease: 'power2.out' },
+              0.5
+            );
+          }
+
+          if (underline) {
+            tl.fromTo(
+              underline,
+              { scaleX: 0, opacity: 1 },
+              { scaleX: 1, duration: 0.6, ease: 'expo.out' },
+              0.7
+            ).to(underline, { opacity: 0, duration: 0.8, ease: 'power1.out' }, '+=0.3');
+          }
+
+          // Desktop scroll scrub: H1 moves yPercent: -20 and letter-spacing tightens
           gsap.to(h1, {
             yPercent: -20,
             letterSpacing: '-0.065em',
@@ -94,10 +169,8 @@ export const HomeHero: React.FC = () => {
             },
           });
         }
-      }
 
-      // Desktop scroll scale & radius
-      if (window.matchMedia('(min-width: 1024px)').matches) {
+        // Desktop scroll scale & radius
         gsap.to(hero, {
           scale: 0.94,
           borderRadius: 40,
@@ -109,7 +182,7 @@ export const HomeHero: React.FC = () => {
             scrub: true,
           },
         });
-      }
+      });
     },
     { scope: heroRef }
   );

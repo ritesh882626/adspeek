@@ -33,13 +33,13 @@ export const CtaBand: React.FC<CtaBandProps> = ({
           <div className="lbl text-[#9A9F96] mb-3 text-[14px] font-medium tracking-[-0.01em]">
             {label}
           </div>
-          <h2 className="serif text-[52px] sm:text-[72px] lg:text-[96px] leading-[0.95] tracking-[-0.04em] font-normal my-5 max-w-[900px] mx-auto text-white">
+          <h2 data-anim="split-lines" className="serif text-[52px] sm:text-[72px] lg:text-[96px] leading-[0.95] tracking-[-0.04em] font-normal my-5 max-w-[900px] mx-auto text-white">
             {heading}
           </h2>
           <p className="text-[15px] sm:text-[16px] leading-[1.5] text-[#9A9F96] max-w-[540px] mx-auto mb-9">
             {description}
           </p>
-          <div className="flex justify-center items-center gap-3 flex-wrap">
+          <div data-anim="stagger" className="flex justify-center items-center gap-3 flex-wrap">
             <Button href={primaryButtonHref} variant="light">
               {primaryButtonText}
             </Button>

@@ -136,6 +136,7 @@ export const WorkflowCanvas: React.FC<WorkflowCanvasProps> = ({
   className = '',
 }) => {
   const [activeTab, setActiveTab] = useState(0);
+  const [replayKey, setReplayKey] = useState(0);
   const [activeNodeIndex, setActiveNodeIndex] = useState(4);
   const [progress, setProgress] = useState(100);
   const [tickerText, setTickerText] = useState(WORKFLOW_FLOWS[0].tickerSteps[4]);
@@ -178,12 +179,15 @@ export const WorkflowCanvas: React.FC<WorkflowCanvasProps> = ({
           setIsCompleted(true);
           setProgress(100);
 
-          // Hold completed state, then advance to next tab
-          timer = setTimeout(() => {
-            if (!isHoveredRef.current) {
-              setActiveTab((prev) => (prev + 1) % WORKFLOW_FLOWS.length);
-            }
-          }, 2400);
+          // Hold completed state, then advance to next tab (desktop only; mobile preserves battery)
+          const isDesktop = typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches;
+          if (isDesktop) {
+            timer = setTimeout(() => {
+              if (!isHoveredRef.current) {
+                setActiveTab((prev) => (prev + 1) % WORKFLOW_FLOWS.length);
+              }
+            }, 2400);
+          }
         }
       }, 950);
 
@@ -195,7 +199,7 @@ export const WorkflowCanvas: React.FC<WorkflowCanvasProps> = ({
       if (cleanup) cleanup();
       clearTimeout(timer);
     };
-  }, [activeTab]);
+  }, [activeTab, replayKey]);
 
   return (
     <div
@@ -274,7 +278,8 @@ export const WorkflowCanvas: React.FC<WorkflowCanvasProps> = ({
         {/* Right Column: Workflow Canvas */}
         <div
           ref={canvasRef}
-          className="flex flex-col justify-between bg-black/20 rounded-[22px] border border-white/10 p-5 sm:p-7 lg:p-9 min-h-[360px] lg:min-h-[460px] relative overflow-hidden"
+          onClick={() => isCompleted && setReplayKey((k) => k + 1)}
+          className="flex flex-col justify-between bg-black/20 rounded-[22px] border border-white/10 p-5 sm:p-7 lg:p-9 min-h-[360px] lg:min-h-[460px] relative overflow-hidden cursor-pointer"
         >
           {/* Header of Canvas: Active flow title & result badge */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-6 border-b border-white/10">

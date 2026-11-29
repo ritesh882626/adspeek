@@ -3,9 +3,51 @@
 import React, { useRef } from 'react';
 import Link from 'next/link';
 import Button from '@/components/shared/Button';
+import { gsap, useGSAP } from '@/lib/motion/gsap';
 
 export const HomeAbout: React.FC = () => {
   const sectionRef = useRef<HTMLElement>(null);
+
+  useGSAP(
+    () => {
+      const section = sectionRef.current;
+      if (!section) return;
+
+      const mm = gsap.matchMedia();
+
+      mm.add('(max-width: 1023px)', () => {
+        const rules = section.querySelectorAll<HTMLElement>('.wwd-rule');
+        const items = section.querySelectorAll<HTMLElement>('.wwd-content');
+
+        rules.forEach((rule, idx) => {
+          const item = items[idx];
+          const tl = gsap.timeline({
+            scrollTrigger: {
+              trigger: rule,
+              start: 'top 88%',
+              once: true,
+            },
+          });
+
+          tl.fromTo(
+            rule,
+            { scaleX: 0 },
+            { scaleX: 1, duration: 0.4, ease: 'power2.out' }
+          );
+
+          if (item) {
+            tl.fromTo(
+              item,
+              { y: 16, opacity: 0 },
+              { y: 0, opacity: 1, duration: 0.5, ease: 'power3.out' },
+              '-=0.1'
+            );
+          }
+        });
+      });
+    },
+    { scope: sectionRef }
+  );
 
   return (
     <section ref={sectionRef} className="wrap py-16 sm:py-20 lg:py-28" data-section="about">
@@ -72,19 +114,25 @@ export const HomeAbout: React.FC = () => {
             <Link
               key={item.num}
               href={item.href}
-              className={`group block p-6 sm:p-8 lg:p-10 transition-colors hover:bg-white/50 ${
+              className={`group relative block p-6 sm:p-8 lg:p-10 transition-colors hover:bg-white/50 ${
                 idx >= 2 ? 'sm:border-t sm:border-line' : ''
               }`}
             >
-              <h3 className="flex items-baseline gap-3 text-[22px] sm:text-[26px] font-medium tracking-tight text-ink group-hover:text-forest transition-colors m-0">
-                <span className="text-[13px] font-mono text-muted group-hover:text-accent transition-colors">
-                  {item.num}
-                </span>
-                <span>{item.title}</span>
-              </h3>
-              <p className="text-[15px] sm:text-[16px] text-muted leading-relaxed mt-2.5 mb-0 max-w-[420px]">
-                {item.desc}
-              </p>
+              <div
+                aria-hidden="true"
+                className="wwd-rule lg:hidden absolute top-0 left-0 w-full h-[1px] bg-line origin-left"
+              />
+              <div className="wwd-content">
+                <h3 className="flex items-baseline gap-3 text-[22px] sm:text-[26px] font-medium tracking-tight text-ink group-hover:text-forest transition-colors m-0">
+                  <span className="text-[13px] font-mono text-muted group-hover:text-accent transition-colors">
+                    {item.num}
+                  </span>
+                  <span>{item.title}</span>
+                </h3>
+                <p className="text-[15px] sm:text-[16px] text-muted leading-relaxed mt-2.5 mb-0 max-w-[420px]">
+                  {item.desc}
+                </p>
+              </div>
             </Link>
           ))}
         </div>

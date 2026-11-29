@@ -10,6 +10,8 @@ export const HomeShopify: React.FC = () => {
   const sectionRef = useRef<HTMLElement>(null);
   const pinRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
+  const progressBarRef = useRef<HTMLDivElement>(null);
+  const counterRef = useRef<HTMLSpanElement>(null);
 
   // U1: All 9 stores from data/portfolio.json with fixed cover images
   const shopifyStores = [
@@ -125,6 +127,110 @@ export const HomeShopify: React.FC = () => {
           },
         });
       });
+
+      // Mobile & Tablet swipe gallery with centered scaling, progress line, and counter
+      mm.add('(max-width: 1023px)', () => {
+        let ticking = false;
+        const cards = track.querySelectorAll<HTMLElement>('.snap-start');
+
+        const onScroll = () => {
+          if (!ticking) {
+            requestAnimationFrame(() => {
+              const scrollLeft = track.scrollLeft;
+              const maxScroll = track.scrollWidth - track.clientWidth;
+              const ratio = maxScroll > 0 ? scrollLeft / maxScroll : 0;
+
+              if (progressBarRef.current) {
+                progressBarRef.current.style.transform = `scaleX(${Math.max(0.11, ratio)})`;
+              }
+
+              const trackCenter = track.getBoundingClientRect().left + track.clientWidth / 2;
+              let closestIdx = 0;
+              let minDiff = Infinity;
+
+              cards.forEach((card, idx) => {
+                const rect = card.getBoundingClientRect();
+                const cardCenter = rect.left + rect.width / 2;
+                const diff = Math.abs(trackCenter - cardCenter);
+                if (diff < minDiff) {
+                  minDiff = diff;
+                  closestIdx = idx;
+                }
+
+                if (diff < rect.width * 0.7) {
+                  const factor = Math.max(0, 1 - diff / (rect.width * 0.7));
+                  const scale = 0.94 + 0.06 * factor;
+                  const opacity = 0.6 + 0.4 * factor;
+                  card.style.transform = `scale(${scale})`;
+                  card.style.opacity = `${opacity}`;
+                } else {
+                  card.style.transform = 'scale(0.94)';
+                  card.style.opacity = '0.6';
+                }
+              });
+
+              if (counterRef.current) {
+                counterRef.current.textContent = `${closestIdx + 1} / ${cards.length}`;
+              }
+
+              ticking = false;
+            });
+            ticking = true;
+          }
+        };
+
+        track.addEventListener('scroll', onScroll, { passive: true });
+        onScroll();
+
+        // Service rows: keys slide 16px, values fade (stagger 0.04)
+        const rows = sectionRef.current?.querySelectorAll<HTMLElement>('.service-row');
+        if (rows && rows.length > 0) {
+          gsap.fromTo(
+            rows,
+            { x: -16, opacity: 0 },
+            {
+              x: 0,
+              opacity: 1,
+              duration: 0.6,
+              stagger: 0.04,
+              ease: 'power3.out',
+              scrollTrigger: {
+                trigger: rows[0],
+                start: 'top 88%',
+                once: true,
+              },
+            }
+          );
+        }
+
+        // Facts strip: rule draws, items rise
+        const factsStrip = sectionRef.current?.querySelector<HTMLElement>('.facts-strip');
+        if (factsStrip) {
+          const factItems = factsStrip.querySelectorAll('.fact-item');
+          const tl = gsap.timeline({
+            scrollTrigger: {
+              trigger: factsStrip,
+              start: 'top 88%',
+              once: true,
+            },
+          });
+
+          tl.fromTo(
+            factsStrip,
+            { borderTopColor: 'transparent' },
+            { borderTopColor: 'var(--line, #E5E7EB)', duration: 0.6, ease: 'power2.out' }
+          ).fromTo(
+            factItems,
+            { y: 16, opacity: 0 },
+            { y: 0, opacity: 1, duration: 0.6, stagger: 0.05, ease: 'power3.out' },
+            '-=0.3'
+          );
+        }
+
+        return () => {
+          track.removeEventListener('scroll', onScroll);
+        };
+      });
     },
     { scope: sectionRef }
   );
@@ -156,7 +262,7 @@ export const HomeShopify: React.FC = () => {
           {serviceRows.map((row, i) => (
             <li
               key={i}
-              className="flex flex-col sm:flex-row sm:items-baseline justify-between py-3 gap-1 sm:gap-4 text-[15px]"
+              className="service-row flex flex-col sm:flex-row sm:items-baseline justify-between py-3 gap-1 sm:gap-4 text-[15px]"
             >
               <span className="font-semibold text-ink text-[16px] sm:text-[17px]">{row.key}</span>
               <span className="text-muted text-[13px] sm:text-[14px] sm:text-right">{row.val}</span>
@@ -194,12 +300,26 @@ export const HomeShopify: React.FC = () => {
             </div>
           ))}
         </div>
+
+        {/* Mobile progress line and counter (Section 3: Shopify Gallery) */}
+        <div className="lg:hidden flex items-center justify-between gap-4 mt-3 px-1">
+          <div className="flex-1 h-[2px] bg-line rounded-full overflow-hidden">
+            <div
+              ref={progressBarRef}
+              className="h-full bg-ink origin-left transition-transform duration-100"
+              style={{ transform: 'scaleX(0.11)' }}
+            />
+          </div>
+          <span ref={counterRef} className="text-[12px] font-mono text-muted flex-shrink-0">
+            1 / {shopifyStores.length}
+          </span>
+        </div>
       </div>
 
       {/* Facts Strip */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mt-14 pt-10 border-t border-line">
+      <div className="facts-strip grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mt-14 pt-10 border-t border-line">
         {facts.map((fact, i) => (
-          <div key={i} className="flex flex-col gap-1.5">
+          <div key={i} className="fact-item flex flex-col gap-1.5">
             <strong className="text-[20px] sm:text-[22px] font-semibold tracking-[-0.03em] leading-snug text-ink">
               {fact.title}
             </strong>

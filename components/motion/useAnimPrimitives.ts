@@ -34,8 +34,34 @@ export function useAnimPrimitives(scopeRef: RefObject<HTMLElement | null>) {
         },
         (context) => {
           const isDesktop = context.conditions?.desktop;
+          const isTablet = context.conditions?.tablet;
+          const isMobile = context.conditions?.mobile;
+          const isHandheld = isMobile || isTablet;
 
-          // 1. split-lines: lines masked, yPercent: 110 -> 0, stagger 0.08, 1.2s (M1, M4)
+          const baseDuration = isMobile ? 0.7 : isTablet ? 0.8 : 1.1;
+          const baseEase = isHandheld ? 'power3.out' : 'expo.out';
+          const triggerStart = isHandheld ? 'top 88%' : 'top 85%';
+          const moveDist = isHandheld ? 20 : 28;
+
+          // Touch feedback on buttons, cards, chips, and tabs on handheld devices
+          if (isHandheld) {
+            const touchTargets = el.querySelectorAll<HTMLElement>(
+              'button, .btn, .card, [data-anim="card"], .chip, [role="tab"], .store-window-card'
+            );
+            touchTargets.forEach((target) => {
+              target.addEventListener('pointerdown', () => {
+                gsap.to(target, { scale: 0.97, duration: 0.12, ease: 'power2.out' });
+              });
+              const release = () => {
+                gsap.to(target, { scale: 1, duration: 0.2, ease: 'back.out(2)' });
+              };
+              target.addEventListener('pointerup', release);
+              target.addEventListener('pointercancel', release);
+              target.addEventListener('pointerleave', release);
+            });
+          }
+
+          // 1. split-lines: lines masked, yPercent: 100 -> 0, stagger
           const splitLines = el.querySelectorAll<HTMLElement>('[data-anim="split-lines"]');
           splitLines.forEach((target) => {
             (SplitText as any).create(target, {
@@ -45,13 +71,13 @@ export function useAnimPrimitives(scopeRef: RefObject<HTMLElement | null>) {
               linesClass: 'line-child',
               onSplit(self: any) {
                 return gsap.from(self.lines, {
-                  yPercent: 110,
-                  duration: 1.2,
-                  stagger: 0.08,
-                  ease: 'expo.out',
+                  yPercent: 100,
+                  duration: baseDuration,
+                  stagger: isHandheld ? 0.05 : 0.08,
+                  ease: baseEase,
                   scrollTrigger: {
                     trigger: target,
-                    start: 'top 85%',
+                    start: triggerStart,
                     once: true,
                   },
                 });
@@ -59,8 +85,8 @@ export function useAnimPrimitives(scopeRef: RefObject<HTMLElement | null>) {
             });
           });
 
-          // 2. split-chars: chars masked, yPercent: 110 -> 0, rotate: 8 -> 0, skewX: -8 -> 0, stagger 0.03, scrubbed top 85% -> 45%
-          // Desktop: as the section scrolls past, word drifts xPercent: 0 -> -4
+          // 2. split-chars: giant section words
+          // Mobile: chars rise on enter without scrub or drift. Desktop: scrubbed + drift
           const splitChars = el.querySelectorAll<HTMLElement>('[data-anim="split-chars"]');
           splitChars.forEach((target) => {
             target.style.overflow = 'hidden';
@@ -68,26 +94,45 @@ export function useAnimPrimitives(scopeRef: RefObject<HTMLElement | null>) {
               type: 'chars',
               charsClass: 'char-child inline-block origin-bottom-left will-change-transform',
             });
-            gsap.fromTo(
-              split.chars,
-              { yPercent: 110, rotate: 8, skewX: -8, opacity: 0 },
-              {
-                yPercent: 0,
-                rotate: 0,
-                skewX: 0,
-                opacity: 1,
-                stagger: 0.03,
-                ease: 'power2.out',
-                scrollTrigger: {
-                  trigger: target,
-                  start: 'top 85%',
-                  end: 'top 45%',
-                  scrub: 0.8,
-                },
-              }
-            );
 
-            if (isDesktop) {
+            if (isHandheld) {
+              gsap.fromTo(
+                split.chars,
+                { yPercent: 100, rotate: 6, opacity: 0 },
+                {
+                  yPercent: 0,
+                  rotate: 0,
+                  opacity: 1,
+                  duration: baseDuration,
+                  stagger: 0.025,
+                  ease: baseEase,
+                  scrollTrigger: {
+                    trigger: target,
+                    start: triggerStart,
+                    once: true,
+                  },
+                }
+              );
+            } else {
+              gsap.fromTo(
+                split.chars,
+                { yPercent: 110, rotate: 8, skewX: -8, opacity: 0 },
+                {
+                  yPercent: 0,
+                  rotate: 0,
+                  skewX: 0,
+                  opacity: 1,
+                  stagger: 0.03,
+                  ease: 'power2.out',
+                  scrollTrigger: {
+                    trigger: target,
+                    start: 'top 85%',
+                    end: 'top 45%',
+                    scrub: 0.8,
+                  },
+                }
+              );
+
               gsap.to(target, {
                 xPercent: -4,
                 ease: 'none',
@@ -101,8 +146,7 @@ export function useAnimPrimitives(scopeRef: RefObject<HTMLElement | null>) {
             }
           });
 
-          // 3. split: words masked, yPercent: 100 -> 0, stagger 0.05
-          // Serif italic part slides in from x: -20 0.15s later and fades from muted to its color
+          // 3. split: section H2s with masked words and serif italic entrance
           const splitWords = el.querySelectorAll<HTMLElement>('[data-anim="split"]');
           splitWords.forEach((target) => {
             const serifItalic = target.querySelector<HTMLElement>('.serif, em, i');
@@ -115,34 +159,34 @@ export function useAnimPrimitives(scopeRef: RefObject<HTMLElement | null>) {
             const tl = gsap.timeline({
               scrollTrigger: {
                 trigger: target,
-                start: 'top 85%',
+                start: triggerStart,
                 once: true,
               },
             });
 
             tl.from(split.words, {
-              yPercent: 100,
+              yPercent: isHandheld ? 100 : 100,
               opacity: 0,
-              duration: 1.1,
-              stagger: 0.05,
-              ease: 'expo.out',
+              duration: baseDuration,
+              stagger: isHandheld ? 0.04 : 0.05,
+              ease: baseEase,
             });
 
             if (serifItalic) {
               tl.from(
                 serifItalic,
                 {
-                  x: -20,
+                  x: isHandheld ? -14 : -20,
                   opacity: 0.35,
-                  duration: 0.9,
+                  duration: baseDuration * 0.8,
                   ease: 'power2.out',
                 },
-                '+=0.15'
+                '+=0.1'
               );
             }
           });
 
-          // 4. words: reading highlight scrub from --dim to --ink (or white on dark) with 2px sweeping underline
+          // 4. words: reading highlight scrub from --dim to --ink
           const readingWords = el.querySelectorAll<HTMLElement>('[data-anim="words"]');
           readingWords.forEach((target) => {
             const isDark = Boolean(
@@ -156,96 +200,94 @@ export function useAnimPrimitives(scopeRef: RefObject<HTMLElement | null>) {
               wordsClass: 'reading-word inline-block transition-colors',
             });
 
+            const wordsToAnimate = isHandheld ? split.words.slice(0, 40) : split.words;
+
             const tl = gsap.timeline({
               scrollTrigger: {
                 trigger: target,
-                start: 'top 75%',
-                end: 'bottom 45%',
-                scrub: 0.6,
+                start: isHandheld ? 'top 75%' : 'top 75%',
+                end: isHandheld ? 'bottom 40%' : 'bottom 45%',
+                scrub: isHandheld ? 0.3 : 0.6,
               },
             });
 
             tl.fromTo(
-              split.words,
+              wordsToAnimate,
               { color: dimColor },
               {
                 color: activeColor,
-                stagger: 0.03,
+                stagger: isHandheld ? 0.02 : 0.03,
                 ease: 'none',
               }
             );
 
-            // 2px sweeping underline along the bottom of the statement
-            const line = document.createElement('div');
-            line.className = 'reading-underline absolute bottom-0 left-0 h-[2px] w-full origin-left pointer-events-none';
-            line.style.backgroundColor = isDark ? '#C8F03C' : 'var(--ink, #111410)';
-            target.style.position = 'relative';
-            target.appendChild(line);
+            if (!isHandheld) {
+              const line = document.createElement('div');
+              line.className = 'reading-underline absolute bottom-0 left-0 h-[2px] w-full origin-left pointer-events-none';
+              line.style.backgroundColor = isDark ? '#C8F03C' : 'var(--ink, #111410)';
+              target.style.position = 'relative';
+              target.appendChild(line);
 
-            tl.fromTo(
-              line,
-              { scaleX: 0 },
-              { scaleX: 1, ease: 'none' },
-              0
-            );
+              tl.fromTo(line, { scaleX: 0 }, { scaleX: 1, ease: 'none' }, 0);
+            }
           });
 
-          // 5. fade-up: y: 24, opacity: 0 -> 1, 0.9s
+          // 5. fade-up: y move + opacity
           const fadeUps = el.querySelectorAll<HTMLElement>('[data-anim="fade-up"]');
           fadeUps.forEach((target) => {
             gsap.fromTo(
               target,
-              { y: 24, opacity: 0 },
+              { y: moveDist, opacity: 0 },
               {
                 y: 0,
                 opacity: 1,
-                duration: 0.9,
-                ease: 'expo.out',
+                duration: baseDuration,
+                ease: baseEase,
                 scrollTrigger: {
                   trigger: target,
-                  start: 'top 85%',
+                  start: triggerStart,
                   once: true,
                 },
               }
             );
           });
 
-          // 6. stagger: direct children y: 30, opacity: 0 -> 1, stagger 0.06
+          // 6. stagger: direct children
           const staggers = el.querySelectorAll<HTMLElement>('[data-anim="stagger"]');
           staggers.forEach((target) => {
             const children = Array.from(target.children);
             gsap.fromTo(
               children,
-              { y: 30, opacity: 0 },
+              { y: moveDist, opacity: 0 },
               {
                 y: 0,
                 opacity: 1,
-                duration: 1.0,
-                stagger: 0.06,
-                ease: 'expo.out',
+                duration: baseDuration,
+                stagger: isHandheld ? 0.05 : 0.06,
+                ease: baseEase,
                 scrollTrigger: {
                   trigger: target,
-                  start: 'top 85%',
+                  start: triggerStart,
                   once: true,
                 },
               }
             );
           });
 
-          // 7. card: stagger + 3D tilt with quickTo on desktop
+          // 7. card: stagger + 3D tilt with quickTo on desktop only
           const cards = el.querySelectorAll<HTMLElement>('[data-anim="card"]');
           cards.forEach((card) => {
             gsap.fromTo(
               card,
-              { y: 30, opacity: 0 },
+              { y: moveDist, opacity: 0 },
               {
                 y: 0,
                 opacity: 1,
-                duration: 1.0,
-                ease: 'expo.out',
+                duration: baseDuration,
+                ease: baseEase,
                 scrollTrigger: {
                   trigger: card,
-                  start: 'top 85%',
+                  start: triggerStart,
                   once: true,
                 },
               }
@@ -271,14 +313,14 @@ export function useAnimPrimitives(scopeRef: RefObject<HTMLElement | null>) {
             }
           });
 
-          // 8. img-reveal: clip-path inset(100% 0 0 0) -> inset(0% 0 0 0), inner img scale 1.25 -> 1
+          // 8. img-reveal: clip-path inset(100% 0 0 0) -> inset(0), inner img scale
           const imgReveals = el.querySelectorAll<HTMLElement>('[data-anim="img-reveal"]');
           imgReveals.forEach((target) => {
             const innerImg = target.querySelector('img');
             const tl = gsap.timeline({
               scrollTrigger: {
                 trigger: target,
-                start: 'top 85%',
+                start: triggerStart,
                 once: true,
               },
             });
@@ -286,11 +328,16 @@ export function useAnimPrimitives(scopeRef: RefObject<HTMLElement | null>) {
             tl.fromTo(
               target,
               { clipPath: 'inset(100% 0% 0% 0%)' },
-              { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.3, ease: 'expo.out' }
+              { clipPath: 'inset(0% 0% 0% 0%)', duration: baseDuration, ease: baseEase }
             );
 
             if (innerImg) {
-              tl.fromTo(innerImg, { scale: 1.25 }, { scale: 1, duration: 1.3, ease: 'expo.out' }, 0);
+              tl.fromTo(
+                innerImg,
+                { scale: isHandheld ? 1.12 : 1.25 },
+                { scale: 1, duration: baseDuration, ease: baseEase },
+                0
+              );
               if (isDesktop) {
                 gsap.fromTo(
                   innerImg,
@@ -310,7 +357,7 @@ export function useAnimPrimitives(scopeRef: RefObject<HTMLElement | null>) {
             }
           });
 
-          // 9. count: Numbers (7.6x, 1.5x, 500+, 12 hours, counts) count up with snap, then scale 1.06 -> 1 settle
+          // 9. count: Numbers (7.6x, 1.5x, 500+, 12 hours, counts)
           const counts = el.querySelectorAll<HTMLElement>('[data-anim="count"], .stat-num');
           counts.forEach((target) => {
             const b = target.querySelector('b') || target;
@@ -326,11 +373,11 @@ export function useAnimPrimitives(scopeRef: RefObject<HTMLElement | null>) {
 
             gsap.to(obj, {
               val: finalVal,
-              duration: 1.6,
+              duration: isHandheld ? 1.2 : 1.6,
               ease: 'power2.out',
               scrollTrigger: {
                 trigger: target,
-                start: 'top 85%',
+                start: triggerStart,
                 once: true,
               },
               onUpdate: () => {
@@ -359,9 +406,9 @@ export function useAnimPrimitives(scopeRef: RefObject<HTMLElement | null>) {
                 scrambleText: {
                   text: originalText,
                   chars: 'lowerCase',
-                  speed: 0.8,
+                  speed: isHandheld ? 0.6 : 0.8,
                 },
-                duration: 0.8,
+                duration: isHandheld ? 0.6 : 0.8,
                 ease: 'none',
                 overwrite: 'auto',
               });
@@ -369,7 +416,7 @@ export function useAnimPrimitives(scopeRef: RefObject<HTMLElement | null>) {
 
             ScrollTrigger.create({
               trigger: lbl,
-              start: 'top 90%',
+              start: isHandheld ? 'top 92%' : 'top 90%',
               once: true,
               onEnter: () => runScramble(),
             });
