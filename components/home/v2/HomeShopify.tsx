@@ -236,7 +236,7 @@ export const HomeShopify: React.FC = () => {
   );
 
   return (
-    <section ref={sectionRef} className="wrap py-16 sm:py-20 lg:py-28" id="shopify" data-section="shopify">
+    <section ref={sectionRef} className="wrap py-16 sm:py-20 lg:py-28 overflow-x-clip" id="shopify" data-section="shopify">
       <SectionHead
         label="(01)"
         word="Shopify."
@@ -271,8 +271,8 @@ export const HomeShopify: React.FC = () => {
         </ul>
       </div>
 
-      {/* Horizontal Gallery: all 9 stores */}
-      <div ref={pinRef} className="w-full my-6 flex flex-col justify-center">
+      {/* Horizontal Gallery: all 9 stores wrapped with overflow-x-clip for pin */}
+      <div ref={pinRef} className="w-full my-6 flex flex-col justify-center overflow-x-clip">
         <div className="flex items-center justify-between mb-4 px-1">
           <span className="lbl text-muted text-[13px]">
             Selected storefronts ({shopifyStores.length})

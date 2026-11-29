@@ -30,13 +30,13 @@ export const SectionHead: React.FC<SectionHeadProps> = ({
   return (
     <div
       data-anim="section-head"
-      className={`grid grid-cols-1 lg:grid-cols-[140px_1fr_340px] items-start gap-4 lg:gap-8 pb-10 lg:pb-14 border-b ${borderClass} mb-10 lg:mb-16 ${className}`}
+      className={`grid grid-cols-1 lg:grid-cols-1 xl:grid-cols-[140px_minmax(0,1fr)_340px] items-start gap-4 lg:gap-8 pb-10 lg:pb-14 border-b ${borderClass} mb-10 lg:mb-16 ${className}`}
     >
       <span className={`lbl font-medium text-[14px] tracking-[-0.01em] ${labelColor}`}>{label}</span>
-      <div>
+      <div className="min-w-0">
         <h2
           data-anim="split-chars"
-          className={`text-[64px] sm:text-[120px] lg:text-[168px] leading-[0.86] tracking-[-0.065em] font-semibold ${headingColor} m-0`}
+          className={`text-[clamp(64px,11.5vw,168px)] leading-[0.9] tracking-[-0.04em] font-semibold ${headingColor} m-0 break-words`}
         >
           {word}
         </h2>
@@ -46,7 +46,7 @@ export const SectionHead: React.FC<SectionHeadProps> = ({
           </div>
         )}
       </div>
-      <p className={`text-[15px] sm:text-[16px] leading-[1.5] ${descColor} m-0 lg:pt-6 max-w-[520px]`}>
+      <p className={`text-[15px] sm:text-[16px] leading-[1.5] ${descColor} m-0 xl:pt-6 max-w-[520px]`}>
         {description}
       </p>
     </div>

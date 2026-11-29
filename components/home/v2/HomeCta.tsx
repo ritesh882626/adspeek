@@ -113,7 +113,7 @@ export const HomeCta: React.FC = () => {
           {/* Right Column: Lifestyle CTA Image (U2) */}
           <div
             data-anim="img-reveal"
-            className="relative aspect-[4/3] lg:aspect-auto min-h-[340px] lg:min-h-[520px] rounded-[20px] overflow-hidden bg-line shadow-sm"
+            className="relative w-full aspect-[4/5] sm:aspect-[4/3] lg:aspect-auto lg:min-h-[520px] rounded-[20px] overflow-hidden bg-line shadow-sm"
           >
             <Image
               src="/images/lifestyle/01-camera-shoot.jpg"
