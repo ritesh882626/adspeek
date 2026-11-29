@@ -244,7 +244,7 @@ export const HomeHero: React.FC = () => {
               <li key={svc.num}>
                 <Link
                   href={svc.href}
-                  className="inline-flex items-center gap-3 text-white/80 hover:text-white transition-colors group"
+                  className="inline-flex items-center gap-3 text-white/80 hover:text-white transition-colors group py-2.5 min-h-[44px]"
                 >
                   <span className="text-[12px] font-mono text-muted group-hover:text-accent transition-colors">
                     {svc.num}
@@ -298,7 +298,7 @@ export const HomeHero: React.FC = () => {
             </div>
             <div className="flex flex-col justify-between py-1 gap-2 flex-1 min-w-0">
               <div>
-                <small className="block text-[11px] text-[#9A9F96] uppercase tracking-wider">
+                <small className="block text-[12px] text-[#9A9F96] uppercase tracking-wider">
                   Latest launch
                 </small>
                 <strong className="block text-[15px] font-semibold text-white truncate">

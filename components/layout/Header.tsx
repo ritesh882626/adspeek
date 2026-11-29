@@ -42,6 +42,8 @@ export const Header: React.FC = () => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  if (pathname?.startsWith('/quote')) return null;
+
   return (
     <>
       <header
@@ -58,7 +60,7 @@ export const Header: React.FC = () => {
           <div className="flex items-center transition-opacity duration-400 ease-out">
             <Link
               href="/"
-              className="text-[21px] font-semibold tracking-[-0.045em] text-ink no-underline select-none"
+              className="text-[21px] font-semibold tracking-[-0.045em] text-ink no-underline select-none py-2.5 -my-2.5 inline-block"
             >
               adspeek
             </Link>
@@ -69,7 +71,8 @@ export const Header: React.FC = () => {
             {navLinks.map((link) => {
               const isActive =
                 pathname === link.href || (link.href !== '/' && pathname.startsWith(link.href));
-              return (
+
+  return (
                 <Link
                   key={link.href}
                   href={link.href}

@@ -1,8 +1,8 @@
 import React from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import Section from '../ui/Section';
 import Eyebrow from '../ui/Eyebrow';
-import WorkWindow from '../work/WorkWindow';
 import { PROJECTS, GROUP_LABELS, Project } from '@/data/portfolio';
 
 interface RelatedWorkProps {
@@ -17,7 +17,6 @@ export const RelatedWork: React.FC<RelatedWorkProps> = ({
   limit = 6,
 }) => {
   const displayProjects: Project[] = PROJECTS.slice(0, limit);
-  const durations = [14, 16, 18, 15, 17, 19];
 
   return (
     <Section
@@ -49,20 +48,22 @@ export const RelatedWork: React.FC<RelatedWorkProps> = ({
 
       {/* Desktop & Tablet Grid (640px and up) */}
       <div className="hidden sm:grid sm:grid-cols-2 lg:grid-cols-3 gap-8 w-full">
-        {displayProjects.map((project, index) => {
-          const duration = durations[index % durations.length];
+        {displayProjects.map((project) => {
           return (
             <div
               key={project.id}
               className="flex flex-col justify-between text-ink"
             >
               <div>
-                <WorkWindow
-                  project={project}
-                  view="desktop"
-                  duration={duration}
-                  className="w-full mb-4"
-                />
+                <div className="relative aspect-[16/10] w-full rounded-[12px] overflow-hidden bg-[#E7E9E1] mb-4">
+                  <Image
+                    src={`/images/work/${project.id}-cover.jpg`}
+                    alt={project.name}
+                    fill
+                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                    className="object-cover"
+                  />
+                </div>
                 <div className="flex justify-between items-center font-mono text-[12px] uppercase tracking-[0.04em] text-muted mb-2">
                   <span>{GROUP_LABELS[project.group]}</span>
                   <span>{project.platform}</span>
@@ -98,20 +99,22 @@ export const RelatedWork: React.FC<RelatedWorkProps> = ({
 
       {/* Mobile Horizontal Swipe Row (below 640px) */}
       <div className="sm:hidden -mx-5 px-5 flex overflow-x-auto snap-x snap-mandatory gap-4 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
-        {displayProjects.map((project, index) => {
-          const duration = durations[index % durations.length];
+        {displayProjects.map((project) => {
           return (
             <div
               key={project.id}
               className="flex-none w-[82vw] snap-start flex flex-col justify-between text-ink"
             >
               <div>
-                <WorkWindow
-                  project={project}
-                  view="desktop"
-                  duration={duration}
-                  className="w-full mb-4"
-                />
+                <div className="relative aspect-[16/10] w-full rounded-[12px] overflow-hidden bg-[#E7E9E1] mb-4">
+                  <Image
+                    src={`/images/work/${project.id}-cover.jpg`}
+                    alt={project.name}
+                    fill
+                    sizes="82vw"
+                    className="object-cover"
+                  />
+                </div>
                 <div className="flex justify-between items-center font-mono text-[12px] uppercase tracking-[0.04em] text-muted mb-2">
                   <span>{GROUP_LABELS[project.group]}</span>
                   <span>{project.platform}</span>

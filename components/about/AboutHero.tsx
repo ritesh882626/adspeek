@@ -30,7 +30,7 @@ export const AboutHero: React.FC = () => {
       </h1>
 
       <p className="text-[17px] sm:text-[18px] lg:text-[20px] leading-[1.5] text-body max-w-[620px] mt-7 mb-0">
-        AdsPeek is a Shopify and growth studio in Gurugram. We build stores for D2C brands, then run the ads and automations that make them sell.
+        adspeek is a Shopify and growth studio in Gurugram. We build stores for D2C brands, then run the ads and automations that make them sell.
       </p>
     </Section>
   );

@@ -31,7 +31,7 @@ export const QuoteHeader: React.FC<QuoteHeaderProps> = ({
 }) => {
   return (
     <header className="sticky top-0 z-40 bg-white border-b border-[#E3E3E3] flex-none">
-      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-4 flex-wrap">
+      <div className="max-w-[1200px] mx-auto px-5 sm:px-8 lg:px-12 py-3.5 flex items-center justify-between gap-4 flex-wrap">
         {/* Brand & Team Badge */}
         <div className="flex items-center gap-2.5">
           <Link href="/" className="text-[22px] font-bold tracking-tight text-[#1A1A1A] hover:opacity-90">

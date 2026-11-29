@@ -572,7 +572,7 @@ export const QuoteBuilder: React.FC<QuoteBuilderProps> = ({ mode }) => {
 
                 {/* Team card */}
                 <div className="bg-white border border-[#E3E3E3] rounded-2xl p-6 sm:p-7 flex flex-col gap-3 shadow-sm">
-                  <h2 className="m-0 text-xl font-semibold text-[#1A1A1A]">AdsPeek team</h2>
+                  <h2 className="m-0 text-xl font-semibold text-[#1A1A1A]">adspeek team</h2>
                   <p className="m-0 text-sm text-[#5C5F62] flex-grow">
                     Sign in to create and send a quote for a client.
                   </p>
@@ -608,7 +608,7 @@ export const QuoteBuilder: React.FC<QuoteBuilderProps> = ({ mode }) => {
                     Team sign in
                   </h1>
                   <p className="m-0 text-sm text-[#5C5F62]">
-                    For AdsPeek representatives creating quotes for clients.
+                    For adspeek representatives creating quotes for clients.
                   </p>
                 </div>
 
@@ -2651,7 +2651,7 @@ export const QuoteBuilder: React.FC<QuoteBuilderProps> = ({ mode }) => {
               <div className="flex flex-wrap gap-3">
                 <a
                   href={`https://wa.me/918796279223?text=${encodeURIComponent(
-                    `Hi AdsPeek, I received Quote #${quoteResult.quoteNo} and would like to proceed!`
+                    `Hi adspeek, I received Quote #${quoteResult.quoteNo} and would like to proceed!`
                   )}`}
                   target="_blank"
                   rel="noopener noreferrer"

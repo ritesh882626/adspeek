@@ -72,7 +72,7 @@ export const AutomationHeroPills: React.FC = () => {
           className="bg-white/10 rounded-full px-5 py-3 text-[15px] font-medium text-white flex justify-between items-center"
         >
           <span>When: COD order placed</span>
-          <span className="text-accent text-[11px] font-mono uppercase">Trigger</span>
+          <span className="text-accent text-[12px] font-mono uppercase">Trigger</span>
         </div>
         <div ref={wire1Ref} className="w-[1.5px] h-4 bg-white/30 ml-8 origin-top" />
         <div
@@ -80,7 +80,7 @@ export const AutomationHeroPills: React.FC = () => {
           className="bg-white/10 rounded-full px-5 py-3 text-[15px] font-medium text-white flex justify-between items-center"
         >
           <span>Then: WhatsApp interactive prompt</span>
-          <span className="text-[#A8C2B6] text-[11px] font-mono uppercase">Action</span>
+          <span className="text-[#A8C2B6] text-[12px] font-mono uppercase">Action</span>
         </div>
         <div ref={wire2Ref} className="w-[1.5px] h-4 bg-white/30 ml-8 origin-top" />
         <div
@@ -88,7 +88,7 @@ export const AutomationHeroPills: React.FC = () => {
           className="bg-accent text-ink rounded-full px-5 py-3 text-[15px] font-semibold flex justify-between items-center"
         >
           <span>Result: Unconfirmed orders held</span>
-          <span className="text-[#3B4A1A] text-[11px] font-mono uppercase">Saved RTO</span>
+          <span className="text-[#3B4A1A] text-[12px] font-mono uppercase">RTO check</span>
         </div>
       </div>
     </div>

@@ -28,7 +28,7 @@ export const Story: React.FC = () => {
 
         {/* Text: Desktop right (60%), Mobile first */}
         <div className="w-full lg:w-[62%] min-w-0 flex flex-col">
-          <Eyebrow>Why AdsPeek exists</Eyebrow>
+          <Eyebrow>Why adspeek exists</Eyebrow>
           <h2 className="text-[32px] sm:text-[40px] lg:text-[48px] font-extrabold leading-[1.04] tracking-[-0.03em] text-ink m-0 mb-8">
             Too many good stores
             <span className="hidden sm:inline">
@@ -42,7 +42,7 @@ export const Story: React.FC = () => {
               [Your story in 2–3 short paragraphs: what you saw while selling ads and building stores — brands paying for a beautiful store, then being handed over with no traffic, no follow-up and no tracking.]
             </p>
             <p className="m-0">
-              [Why you started AdsPeek to fix that: one team that builds the store and stays on to grow it.]
+              [Why you started adspeek to fix that: one team that builds the store and stays on to grow it.]
             </p>
             <p className="m-0">
               [Where you are today: the brands you work with, in India and abroad.]

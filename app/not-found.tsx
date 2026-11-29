@@ -39,7 +39,7 @@ export default function NotFound() {
 
           <div className="pt-12 border-t border-gray-200/80">
             <span className="text-xs font-mono text-gray-500 uppercase tracking-wider block mb-4">
-              Explore AdsPeek Hubs
+              Explore adspeek Hubs
             </span>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-md mx-auto">
               {hubs.map((hub) => {

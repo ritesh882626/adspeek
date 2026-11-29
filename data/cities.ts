@@ -32,7 +32,7 @@ export const CITIES: Record<string, City> = {
   gurugram: {
     slug: 'gurugram',
     name: 'Gurugram',
-    seoTitle: 'Shopify Development Company in Gurugram | AdsPeek',
+    seoTitle: 'Shopify Development Company in Gurugram | adspeek',
     metaDescription:
       'Shopify store design, development and growth for Gurugram brands. Meet us at our Sector 22 office. Custom packages, Indian payments and COD set up, ads and automation after launch.',
     h1Lead: 'Shopify development company in',
@@ -78,7 +78,7 @@ export const CITIES: Record<string, City> = {
   delhi: {
     slug: 'delhi',
     name: 'Delhi',
-    seoTitle: 'Shopify Development Company in Delhi | AdsPeek',
+    seoTitle: 'Shopify Development Company in Delhi | adspeek',
     metaDescription:
       'Shopify stores for Delhi brands and wholesalers going direct to consumer. Catalogue setup, COD and Indian payments, ads and automation. Meet us in Gurugram or online.',
     h1Lead: 'Shopify development company in',
@@ -89,7 +89,7 @@ export const CITIES: Record<string, City> = {
     meetings: 'At our Gurugram office, at yours, or online',
     storesBuilt: '50+ across NCR',
     quote: 'Within 24 hours',
-    whyLocalHeading: 'Why AdsPeek for Delhi',
+    whyLocalHeading: 'Why adspeek for Delhi',
     whyLocal: [
       { title: 'From wholesale to your own brand', text: 'Many Delhi businesses already make or trade great products. We turn that catalogue into a branded store with retail pricing, size guides and product photography that sells.' },
       { title: 'Big catalogues, handled', text: 'Hundreds of SKUs with sizes and colours? We structure products, variants and collections so customers can actually find things — and so your team can manage them.' },
@@ -123,7 +123,7 @@ export const CITIES: Record<string, City> = {
   noida: {
     slug: 'noida',
     name: 'Noida',
-    seoTitle: 'Shopify Development Company in Noida | AdsPeek',
+    seoTitle: 'Shopify Development Company in Noida | adspeek',
     metaDescription:
       'Shopify stores for Noida brands and apparel exporters launching their own label — in India and overseas. Multi-currency, catalogue setup, ads and automation.',
     h1Lead: 'Shopify development company in',
@@ -134,7 +134,7 @@ export const CITIES: Record<string, City> = {
     meetings: 'At our Gurugram office, at yours by arrangement, or online',
     storesBuilt: '50+ across NCR',
     quote: 'Within 24 hours',
-    whyLocalHeading: 'Why AdsPeek for Noida',
+    whyLocalHeading: 'Why adspeek for Noida',
     whyLocal: [
       { title: 'Exporter to brand', text: 'You already make to international standards. We help you present that quality to end customers — brand story, product pages, fabric and fit details.' },
       { title: 'Sell in India and abroad', text: 'Multi-currency pricing, international shipping rules and duties messaging for overseas buyers, alongside UPI and COD for India.' },
@@ -170,7 +170,7 @@ export const CITIES: Record<string, City> = {
   mumbai: {
     slug: 'mumbai',
     name: 'Mumbai',
-    seoTitle: 'Shopify Development Company for Mumbai Brands | AdsPeek',
+    seoTitle: 'Shopify Development Company for Mumbai Brands | adspeek',
     metaDescription:
       'Shopify stores and growth for Mumbai D2C brands — premium design, fast checkout, Meta ads and automation. Remote-first from our Gurugram studio, with clear weekly reporting.',
     h1Lead: 'Shopify development for',
@@ -216,7 +216,7 @@ export const CITIES: Record<string, City> = {
   bangalore: {
     slug: 'bangalore',
     name: 'Bengaluru',
-    seoTitle: 'Shopify Development Company for Bengaluru (Bangalore) Brands | AdsPeek',
+    seoTitle: 'Shopify Development Company for Bengaluru (Bangalore) Brands | adspeek',
     metaDescription:
       'Shopify and headless Shopify development for Bengaluru D2C brands — integrations, automation, analytics and Meta ads. Remote-first from our Gurugram studio.',
     h1Lead: 'Shopify development for',

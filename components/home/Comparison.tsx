@@ -83,7 +83,7 @@ export const Comparison: React.FC = () => {
                   scope="col"
                   className="p-4 sm:p-5 border-l border-[#3A3F38] bg-accent text-ink font-semibold"
                 >
-                  AdsPeek
+                  adspeek
                 </th>
               </tr>
             </thead>

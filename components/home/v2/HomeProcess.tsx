@@ -132,9 +132,9 @@ export const HomeProcess: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="relative flex flex-col justify-center lg:pl-[12%]">
+                <div className="relative flex flex-col justify-center min-w-0 lg:pl-[8%] xl:pl-[12%]">
                   <h3
-                    className={`text-[44px] sm:text-[64px] lg:text-[92px] leading-[0.92] tracking-[-0.055em] font-medium text-ink m-0 transition-all duration-300 group-hover:translate-x-2 ${
+                    className={`text-[clamp(28px,3.2vw,44px)] sm:text-[clamp(36px,4vw,56px)] lg:text-[clamp(36px,3.8vw,64px)] xl:text-[92px] leading-[0.92] tracking-[-0.055em] font-medium text-ink m-0 transition-all duration-300 group-hover:translate-x-2 break-words ${
                       isCurrentMobile ? 'opacity-100' : 'opacity-40 lg:opacity-100'
                     }`}
                   >

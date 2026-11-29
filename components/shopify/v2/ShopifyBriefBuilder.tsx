@@ -59,6 +59,7 @@ export const ShopifyBriefBuilder: React.FC = () => {
               duration: 0.6,
               stagger: 0.08,
               ease: 'power3.out',
+              immediateRender: false,
               scrollTrigger: {
                 trigger: builder,
                 start: 'top 85%',

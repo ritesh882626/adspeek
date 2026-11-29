@@ -51,7 +51,7 @@ export function CityHero({ city }: CityHeroProps) {
 
           <div className="flex-[1_1_340px] min-w-0 border border-ink bg-white">
             <div className="p-[14px_20px] border-b border-ink font-mono text-xs tracking-[0.06em] uppercase">
-              AdsPeek · {city.name}
+              adspeek · {city.name}
             </div>
             <SpecList items={specItems} />
           </div>

@@ -1,9 +1,9 @@
 import React from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { Container } from '../ui/Container';
 import { Eyebrow } from '../ui/Eyebrow';
 import { Heading } from '../ui/Heading';
-import WorkWindow from '../work/WorkWindow';
 import { PROJECTS, GROUP_LABELS } from '@/data/portfolio';
 import { City } from '@/data/cities';
 
@@ -12,8 +12,6 @@ interface NearbyWorkProps {
 }
 
 export function NearbyWork({ city }: NearbyWorkProps) {
-  const durations = [14, 16, 18];
-
   return (
     <section className="bg-paper border-b border-line">
       <Container className="py-14 sm:py-[72px] lg:py-24">
@@ -34,20 +32,22 @@ export function NearbyWork({ city }: NearbyWorkProps) {
 
         {/* Desktop & Tablet Grid (640px and up) */}
         <div className="hidden sm:grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
-          {city.work.map((item, idx) => {
+          {city.work.map((item) => {
             const project = PROJECTS.find((p) => p.id === item.projectId);
             if (!project) return null;
-            const duration = durations[idx % durations.length];
 
             return (
               <div key={project.id} className="flex flex-col justify-between">
                 <div>
-                  <WorkWindow
-                    project={project}
-                    view="desktop"
-                    duration={duration}
-                    className="w-full mb-4"
-                  />
+                  <div className="relative aspect-[16/10] w-full rounded-[12px] overflow-hidden bg-[#E7E9E1] mb-4">
+                    <Image
+                      src={`/images/work/${project.id}-cover.jpg`}
+                      alt={project.name}
+                      fill
+                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                      className="object-cover"
+                    />
+                  </div>
                   <div className="flex justify-between font-mono text-xs uppercase tracking-[0.04em] text-muted mb-2">
                     <span>{GROUP_LABELS[project.group]}</span>
                     <span>{item.location}</span>
@@ -76,10 +76,9 @@ export function NearbyWork({ city }: NearbyWorkProps) {
 
         {/* Mobile Horizontal Swipe Row (below 640px) */}
         <div className="sm:hidden -mx-5 px-5 flex overflow-x-auto snap-x snap-mandatory gap-4 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
-          {city.work.map((item, idx) => {
+          {city.work.map((item) => {
             const project = PROJECTS.find((p) => p.id === item.projectId);
             if (!project) return null;
-            const duration = durations[idx % durations.length];
 
             return (
               <div
@@ -87,12 +86,15 @@ export function NearbyWork({ city }: NearbyWorkProps) {
                 className="flex-none w-[82vw] snap-start flex flex-col justify-between"
               >
                 <div>
-                  <WorkWindow
-                    project={project}
-                    view="desktop"
-                    duration={duration}
-                    className="w-full mb-4"
-                  />
+                  <div className="relative aspect-[16/10] w-full rounded-[12px] overflow-hidden bg-[#E7E9E1] mb-4">
+                    <Image
+                      src={`/images/work/${project.id}-cover.jpg`}
+                      alt={project.name}
+                      fill
+                      sizes="82vw"
+                      className="object-cover"
+                    />
+                  </div>
                   <div className="flex justify-between font-mono text-xs uppercase tracking-[0.04em] text-muted mb-2">
                     <span>{GROUP_LABELS[project.group]}</span>
                     <span>{item.location}</span>

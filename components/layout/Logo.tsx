@@ -15,7 +15,7 @@ export const Logo: React.FC<LogoProps> = ({ tone = 'default', className = '' }) 
   return (
     <Link
       href="/"
-      aria-label="AdsPeek Home"
+      aria-label="adspeek Home"
       className={`inline-flex items-center gap-2.5 group ${className}`}
     >
       {/* Viewfinder mark */}
@@ -37,7 +37,7 @@ export const Logo: React.FC<LogoProps> = ({ tone = 'default', className = '' }) 
       <span
         className={`text-[22px] font-extrabold tracking-[-0.02em] font-sans ${textColor}`}
       >
-        AdsPeek
+        adspeek
       </span>
     </Link>
   );

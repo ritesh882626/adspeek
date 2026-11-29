@@ -75,6 +75,7 @@ export function useAnimPrimitives(scopeRef: RefObject<HTMLElement | null>) {
                   duration: baseDuration,
                   stagger: isHandheld ? 0.05 : 0.08,
                   ease: baseEase,
+                  immediateRender: false,
                   scrollTrigger: {
                     trigger: target,
                     start: triggerStart,
@@ -170,6 +171,7 @@ export function useAnimPrimitives(scopeRef: RefObject<HTMLElement | null>) {
               duration: baseDuration,
               stagger: isHandheld ? 0.04 : 0.05,
               ease: baseEase,
+              immediateRender: false,
             });
 
             if (serifItalic) {
@@ -243,6 +245,7 @@ export function useAnimPrimitives(scopeRef: RefObject<HTMLElement | null>) {
                 opacity: 1,
                 duration: baseDuration,
                 ease: baseEase,
+                immediateRender: false,
                 scrollTrigger: {
                   trigger: target,
                   start: triggerStart,
@@ -265,6 +268,7 @@ export function useAnimPrimitives(scopeRef: RefObject<HTMLElement | null>) {
                 duration: baseDuration,
                 stagger: isHandheld ? 0.05 : 0.06,
                 ease: baseEase,
+                immediateRender: false,
                 scrollTrigger: {
                   trigger: target,
                   start: triggerStart,
@@ -430,6 +434,16 @@ export function useAnimPrimitives(scopeRef: RefObject<HTMLElement | null>) {
                   runScramble();
                 });
               }
+            }
+          });
+
+          // R13 In-view fallback: any element with data-anim already in the viewport on load is ensured visible
+          const inViewEls = el.querySelectorAll<HTMLElement>('[data-anim]');
+          const vh = typeof window !== 'undefined' ? window.innerHeight : 800;
+          inViewEls.forEach((item) => {
+            const rect = item.getBoundingClientRect();
+            if (rect.top < vh && rect.bottom > 0) {
+              gsap.set(item, { autoAlpha: 1 });
             }
           });
         }

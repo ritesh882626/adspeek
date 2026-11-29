@@ -45,12 +45,17 @@ export const MotionProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     }
   }, []);
 
-  // Refresh ScrollTrigger when document fonts load
+  // Refresh ScrollTrigger when document fonts and window load
   useEffect(() => {
-    if (typeof document !== 'undefined' && document.fonts?.ready) {
-      document.fonts.ready.then(() => {
-        ScrollTrigger.refresh();
-      });
+    if (typeof window !== 'undefined') {
+      const handleLoad = () => ScrollTrigger.refresh();
+      window.addEventListener('load', handleLoad);
+      if (document.fonts?.ready) {
+        document.fonts.ready.then(() => {
+          ScrollTrigger.refresh();
+        });
+      }
+      return () => window.removeEventListener('load', handleLoad);
     }
   }, []);
 

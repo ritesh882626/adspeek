@@ -216,7 +216,7 @@ export const HomeApps: React.FC = () => {
 
           <div
             ref={phonesRef}
-            className="flex gap-4 overflow-x-auto snap-x snap-mandatory lg:overflow-visible lg:grid lg:grid-cols-5 no-scrollbar pb-4 pt-2"
+            className="flex gap-4 overflow-x-auto snap-x snap-mandatory lg:overflow-visible lg:grid lg:grid-cols-[repeat(5,minmax(0,1fr))] no-scrollbar pb-4 pt-2"
           >
             {apps.map((app) => (
               <a
@@ -225,7 +225,7 @@ export const HomeApps: React.FC = () => {
                 target="_blank"
                 rel="noopener noreferrer"
                 data-cursor="view"
-                className="phone-card group flex-shrink-0 w-[200px] sm:w-[220px] lg:w-auto snap-start flex flex-col bg-[#161814] rounded-[24px] p-2.5 border border-[#2A2D27] hover:border-accent/50 hover:-translate-y-1 transition-all duration-300 no-underline text-inherit"
+                className="phone-card group flex-shrink-0 w-[200px] sm:w-[220px] lg:w-auto lg:min-w-0 snap-start flex flex-col bg-[#161814] rounded-[24px] p-2.5 border border-[#2A2D27] hover:border-accent/50 hover:-translate-y-1 transition-all duration-300 no-underline text-inherit"
               >
                 {/* Phone frame: 9:19.5 aspect ratio */}
                 <div className="relative aspect-[9/19.5] rounded-[18px] overflow-hidden bg-[#22251F] border border-[#2A2D27] shadow-xl">
@@ -253,7 +253,7 @@ export const HomeApps: React.FC = () => {
                       className="absolute bottom-0 left-0 w-full h-[1.5px] bg-accent scale-x-0 origin-left transition-transform duration-300 ease-out group-hover:scale-x-100"
                     />
                   </strong>
-                  <span className="block text-[11px] text-[#8E9389] mt-0.5 truncate">
+                  <span className="block text-[12px] text-[#8E9389] mt-0.5 truncate">
                     {app.category}
                   </span>
                 </div>

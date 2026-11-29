@@ -135,32 +135,32 @@ export const Footer: React.FC = () => {
             <div className="lbl text-[#9A9F96] mb-3.5 text-[14px] font-medium tracking-[-0.01em]">
               (Pages)
             </div>
-            <div className="flex flex-col gap-2.5 text-[15px]">
-              <Link href="/shopify-development" className="text-line hover:text-white transition-colors">
+            <div className="flex flex-col text-[15px]">
+              <Link href="/shopify-development" className="text-line hover:text-white transition-colors min-h-[44px] flex items-center">
                 Shopify development
               </Link>
-              <Link href="/applications" className="text-line hover:text-white transition-colors">
+              <Link href="/applications" className="text-line hover:text-white transition-colors min-h-[44px] flex items-center">
                 Applications
               </Link>
-              <Link href="/automation" className="text-line hover:text-white transition-colors">
+              <Link href="/automation" className="text-line hover:text-white transition-colors min-h-[44px] flex items-center">
                 Automation
               </Link>
-              <Link href="/performance-marketing" className="text-line hover:text-white transition-colors">
+              <Link href="/performance-marketing" className="text-line hover:text-white transition-colors min-h-[44px] flex items-center">
                 Performance marketing
               </Link>
-              <Link href="/work" className="text-line hover:text-white transition-colors">
+              <Link href="/work" className="text-line hover:text-white transition-colors min-h-[44px] flex items-center">
                 Work
               </Link>
-              <Link href="/about" className="text-line hover:text-white transition-colors">
+              <Link href="/about" className="text-line hover:text-white transition-colors min-h-[44px] flex items-center">
                 About
               </Link>
-              <Link href="/contact" className="text-line hover:text-white transition-colors">
+              <Link href="/contact" className="text-line hover:text-white transition-colors min-h-[44px] flex items-center">
                 Contact
               </Link>
-              <Link href="/quote" className="text-line hover:text-white transition-colors">
+              <Link href="/quote" className="text-line hover:text-white transition-colors min-h-[44px] flex items-center">
                 Quote builder
               </Link>
-              <Link href="/guides" className="text-line hover:text-white transition-colors">
+              <Link href="/guides" className="text-line hover:text-white transition-colors min-h-[44px] flex items-center">
                 Guides
               </Link>
             </div>
@@ -171,12 +171,12 @@ export const Footer: React.FC = () => {
             <div className="lbl text-[#9A9F96] mb-3.5 text-[14px] font-medium tracking-[-0.01em]">
               (Connect)
             </div>
-            <div className="flex flex-col gap-2.5 text-[15px]">
+            <div className="flex flex-col text-[15px]">
               <a
                 href="https://wa.me/918796279223"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-line hover:text-white transition-colors"
+                className="text-line hover:text-white transition-colors min-h-[44px] flex items-center"
               >
                 WhatsApp
               </a>
@@ -184,19 +184,19 @@ export const Footer: React.FC = () => {
                 href="https://instagram.com/adspeeek"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-line hover:text-white transition-colors"
+                className="text-line hover:text-white transition-colors min-h-[44px] flex items-center"
               >
                 Instagram
               </a>
               <a
                 href="mailto:support@adspeek.in"
-                className="text-line hover:text-white transition-colors"
+                className="text-line hover:text-white transition-colors min-h-[44px] flex items-center"
               >
                 support@adspeek.in
               </a>
               <a
                 href="tel:+918796279223"
-                className="text-line hover:text-white transition-colors"
+                className="text-line hover:text-white transition-colors min-h-[44px] flex items-center"
               >
                 +91 87962 79223
               </a>

@@ -1,9 +1,9 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useMemo } from 'react';
+import Image from 'next/image';
 import { useSearchParams, useRouter, usePathname } from 'next/navigation';
 import Container from '../ui/Container';
-import WorkWindow from './WorkWindow';
 import { Project, ProjectGroup, GROUP_LABELS } from '@/data/portfolio';
 
 interface WorkGridProps {
@@ -31,13 +31,6 @@ export const WorkGrid: React.FC<WorkGridProps> = ({ projects }) => {
       ? (rawCat as ProjectGroup)
       : 'all';
 
-  // Per-card view state ('desktop' | 'phone')
-  const [cardViews, setCardViews] = useState<Record<string, 'desktop' | 'phone'>>({});
-
-  const setCardView = (id: string, view: 'desktop' | 'phone') => {
-    setCardViews((prev) => ({ ...prev, [id]: view }));
-  };
-
   const handleCategorySelect = (cat: ProjectGroup | 'all') => {
     const params = new URLSearchParams(searchParams.toString());
     if (cat === 'all') {
@@ -64,8 +57,6 @@ export const WorkGrid: React.FC<WorkGridProps> = ({ projects }) => {
     return map;
   }, [projects]);
 
-  const durations = [14, 16, 18];
-
   return (
     <div>
       {/* Filter Bar */}
@@ -78,142 +69,113 @@ export const WorkGrid: React.FC<WorkGridProps> = ({ projects }) => {
                 const label =
                   catKey === 'all' ? 'All' : GROUP_LABELS[catKey as ProjectGroup];
                 const count = counts[catKey] || 0;
-                const isSelected =
-                  currentCategory === catKey ||
-                  (catKey === 'all' && currentCategory === 'all');
+                const isSelected = currentCategory === catKey;
 
                 return (
                   <button
                     key={catKey}
                     type="button"
                     onClick={() => handleCategorySelect(catKey)}
-                    className={`inline-flex items-center gap-2 px-3.5 py-2 font-mono text-[12px] whitespace-nowrap transition-colors outline-none cursor-pointer ${
+                    className={`inline-flex items-center gap-2 min-h-[44px] px-4 rounded-full border text-[14px] font-medium transition-colors cursor-pointer whitespace-nowrap ${
                       isSelected
-                        ? 'bg-accent text-ink border-2 border-ink font-bold'
-                        : 'bg-white text-ink border border-line hover:border-ink font-medium'
+                        ? 'bg-ink text-white border-ink'
+                        : 'bg-white text-ink border-line hover:border-ink/40'
                     }`}
                   >
                     <span>{label}</span>
-                    <span className="opacity-70">({count})</span>
+                    <span
+                      className={`font-mono text-xs ${
+                        isSelected ? 'text-white/70' : 'text-muted'
+                      }`}
+                    >
+                      {count}
+                    </span>
                   </button>
                 );
               })}
             </div>
 
-            {/* Showing N of M */}
-            <div className="font-mono text-[12px] text-muted tracking-wide shrink-0">
-              Showing {filteredProjects.length} of {projects.length}
+            {/* Total count badge */}
+            <div className="font-mono text-xs uppercase tracking-[0.04em] text-muted hidden sm:block">
+              Showing {filteredProjects.length} of {projects.length} stores
             </div>
           </div>
         </Container>
       </div>
 
       {/* Grid */}
-      <div className="py-14 sm:py-[72px] lg:py-24 bg-paper">
+      <div className="bg-paper py-14 sm:py-20 lg:py-24">
         <Container>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-12">
-            {filteredProjects.map((project, index) => {
-              const view = cardViews[project.id] || 'desktop';
-              const duration = durations[index % durations.length];
+          {filteredProjects.length === 0 ? (
+            <div className="text-center py-20">
+              <p className="text-lg text-muted">
+                No projects found in this category.
+              </p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 sm:gap-10">
+              {filteredProjects.map((project) => {
+                let hostname = '';
+                try {
+                  hostname = new URL(project.url).hostname.replace(/^www\./, '');
+                } catch {
+                  hostname = project.url
+                    .replace(/^https?:\/\/(www\.)?/, '')
+                    .replace(/\/.*$/, '');
+                }
 
-              let hostname = '';
-              try {
-                hostname = new URL(project.url).hostname.replace(/^www\./, '');
-              } catch {
-                hostname = project.url
-                  .replace(/^https?:\/\/(www\.)?/, '')
-                  .replace(/\/.*$/, '');
-              }
-
-              return (
-                <div
-                  key={project.id}
-                  className="flex flex-col justify-between border-b border-line pb-8 sm:border-b-0 sm:pb-0"
-                >
-                  <div>
-                    {/* Browser Window */}
-                    <WorkWindow
-                      project={project}
-                      view={view}
-                      duration={duration}
-                      className="w-full mb-5"
-                    />
-
-                    {/* View Controls & Group Label */}
-                    <div className="flex items-center justify-between gap-3 mb-4">
-                      {/* Desktop / Phone toggle */}
-                      <div className="inline-flex border border-ink bg-white overflow-hidden">
-                        <button
-                          type="button"
-                          aria-pressed={view === 'desktop'}
-                          onClick={() => setCardView(project.id, 'desktop')}
-                          className={`min-h-[40px] px-3 font-mono text-[11px] sm:text-[12px] font-semibold transition-colors cursor-pointer ${
-                            view === 'desktop'
-                              ? 'bg-ink text-white'
-                              : 'bg-white text-ink hover:bg-paper'
-                          }`}
-                        >
-                          Desktop
-                        </button>
-                        <button
-                          type="button"
-                          aria-pressed={view === 'phone'}
-                          onClick={() => setCardView(project.id, 'phone')}
-                          className={`min-h-[40px] px-3 font-mono text-[11px] sm:text-[12px] font-semibold border-l border-ink transition-colors cursor-pointer ${
-                            view === 'phone'
-                              ? 'bg-ink text-white'
-                              : 'bg-white text-ink hover:bg-paper'
-                          }`}
-                        >
-                          Phone
-                        </button>
+                return (
+                  <div
+                    key={project.id}
+                    className="flex flex-col justify-between border-b border-line pb-8 sm:border-b-0 sm:pb-0"
+                  >
+                    <div>
+                      {/* Cover Card */}
+                      <div className="relative aspect-[16/10] w-full rounded-[12px] overflow-hidden bg-[#E7E9E1] mb-5">
+                        <Image
+                          src={`/images/work/${project.id}-cover.jpg`}
+                          alt={project.name}
+                          fill
+                          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                          className="object-cover"
+                        />
                       </div>
 
-                      {/* Group label */}
-                      <span className="font-mono text-[12px] uppercase tracking-[0.04em] text-muted">
-                        {GROUP_LABELS[project.group]}
-                      </span>
-                    </div>
+                      {/* Group Label */}
+                      <div className="flex items-center justify-between gap-3 mb-4">
+                        <span className="font-mono text-xs uppercase tracking-[0.04em] text-muted">
+                          {GROUP_LABELS[project.group]}
+                        </span>
+                      </div>
 
-                    {/* Title & Platform */}
-                    <div className="flex items-baseline justify-between gap-2 mb-2">
-                      <h3 className="text-[22px] font-bold text-ink tracking-tight m-0">
+                      {/* Title & Description */}
+                      <h3 className="text-2xl font-bold tracking-tight text-ink m-0 mb-2">
                         {project.name}
                       </h3>
-                      <span className="font-mono text-[12px] text-muted shrink-0">
-                        {project.platform}
-                      </span>
+                      <p className="text-[15px] text-body leading-relaxed m-0 mb-4">
+                        {project.description}
+                      </p>
                     </div>
 
-                    {/* Description */}
-                    <p className="text-[15px] leading-[1.55] text-body m-0 mb-4">
-                      {project.description}
-                    </p>
-
-                    {/* Role */}
-                    <p className="m-0 mb-4 text-[14px] text-ink font-medium">
-                      <span className="font-mono text-[12px] text-muted mr-1.5 uppercase tracking-wider">
-                        Our role ·
+                    {/* Metadata & Visit Link */}
+                    <div className="pt-4 border-t border-line/60 flex items-center justify-between">
+                      <span className="font-mono text-xs text-muted">
+                        {project.platform}
                       </span>
-                      {project.role}
-                    </p>
+                      <a
+                        href={project.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-[14px] font-semibold text-ink underline hover:text-forest transition-colors min-h-[44px] inline-flex items-center"
+                      >
+                        Visit {hostname}
+                      </a>
+                    </div>
                   </div>
-
-                  {/* Visit Link */}
-                  <div className="pt-2">
-                    <a
-                      href={project.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center text-[15px] font-semibold text-ink underline hover:text-forest transition-colors min-h-[44px]"
-                    >
-                      Visit {hostname}
-                    </a>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+                );
+              })}
+            </div>
+          )}
         </Container>
       </div>
     </div>
