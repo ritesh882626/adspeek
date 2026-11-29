@@ -4,10 +4,15 @@
 
 :root {
   --ink: #111410;
+  --ink-rgb: 17 20 16;
   --night: #0E100D;
+  --night-rgb: 14 16 13;
   --paper: #F4F4F0;
+  --paper-rgb: 244 244 240;
   --card: #FFFFFF;
+  --card-rgb: 255 255 255;
   --line: #DADBD4;
+  --line-rgb: 218 219 212;
   --muted: #6B7068;
   --dim: #A4A89F;
   --forest: #0F3D2E;
@@ -49,6 +54,7 @@ img {
 
 /* Base utility classes from v2 design reference */
 .wrap {
+  width: 100%;
   max-width: 1440px;
   margin: 0 auto;
   padding-left: 32px;
@@ -134,4 +140,25 @@ html.js-motion [data-anim="card"] {
     animation: none;
   }
 }
+
+/* Infinite Brand Marquee */
+@keyframes marquee {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  animation: marquee 40s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee {
+    animation: none !important;
+  }
+}
+
 

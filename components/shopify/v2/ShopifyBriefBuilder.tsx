@@ -170,7 +170,7 @@ export const ShopifyBriefBuilder: React.FC = () => {
                   type="button"
                   key={pg}
                   onClick={() => toggleArrayItem('pages', pg)}
-                  className={`inline-flex items-center gap-2 min-h-[44px] px-4.5 rounded-full text-[14px] font-medium border transition-all cursor-pointer ${
+                  className={`inline-flex items-center gap-2 min-h-[44px] px-[18px] rounded-full text-[14px] font-medium border transition-all cursor-pointer ${
                     selected
                       ? 'bg-ink text-white border-ink'
                       : 'bg-paper text-ink border-line hover:border-ink/40'
@@ -204,7 +204,7 @@ export const ShopifyBriefBuilder: React.FC = () => {
                   type="button"
                   key={ig}
                   onClick={() => toggleArrayItem('integrations', ig)}
-                  className={`inline-flex items-center gap-2 min-h-[44px] px-4.5 rounded-full text-[14px] font-medium border transition-all cursor-pointer ${
+                  className={`inline-flex items-center gap-2 min-h-[44px] px-[18px] rounded-full text-[14px] font-medium border transition-all cursor-pointer ${
                     selected
                       ? 'bg-ink text-white border-ink'
                       : 'bg-paper text-ink border-line hover:border-ink/40'
@@ -238,7 +238,7 @@ export const ShopifyBriefBuilder: React.FC = () => {
                   type="button"
                   key={at}
                   onClick={() => toggleArrayItem('automations', at)}
-                  className={`inline-flex items-center gap-2 min-h-[44px] px-4.5 rounded-full text-[14px] font-medium border transition-all cursor-pointer ${
+                  className={`inline-flex items-center gap-2 min-h-[44px] px-[18px] rounded-full text-[14px] font-medium border transition-all cursor-pointer ${
                     selected
                       ? 'bg-ink text-white border-ink'
                       : 'bg-paper text-ink border-line hover:border-ink/40'

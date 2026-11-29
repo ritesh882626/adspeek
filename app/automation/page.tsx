@@ -5,11 +5,11 @@ import FaqAccordion from '@/components/shared/FaqAccordion';
 import CtaBand from '@/components/shared/CtaBand';
 
 export const metadata: Metadata = {
-  title: 'E-commerce & Shopify Automation — AdsPeek Gurugram',
+  title: 'E-commerce & Shopify Automation — adspeek Gurugram',
   description:
     'Automate COD confirmation, WhatsApp order alerts, abandoned cart recovery, low-stock reordering, and customer workflows that run while your team sleeps.',
   alternates: {
-    canonical: '/automation',
+    canonical: 'https://www.adspeek.in/automation/',
   },
 };
 

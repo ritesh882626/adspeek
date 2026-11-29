@@ -9,12 +9,12 @@ import { Newsletter } from '@/components/guides/Newsletter';
 import { CtaBand } from '@/components/sections/CtaBand';
 
 export const metadata: Metadata = {
-  title: 'Shopify & D2C Growth Guides | AdsPeek',
+  title: 'Shopify & D2C Growth Guides | adspeek',
   description:
     'Honest notes on Shopify development, theme speed, Meta ads and automations. Written by the team building the stores.',
   alternates: {
-    canonical: '/guides'
-  }
+    canonical: 'https://www.adspeek.in/guides/',
+  },
 };
 
 interface GuidesPageProps {

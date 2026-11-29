@@ -38,7 +38,7 @@ export const Button: React.FC<ButtonProps> = ({
     variantClasses = 'bg-transparent text-white border border-white/40 px-5 hover:border-white hover:bg-white/5';
     showDot = false;
   } else if (variant === 'plain') {
-    variantClasses = 'bg-ink text-white px-5.5 hover:bg-[#1f241d]';
+    variantClasses = 'bg-ink text-white px-[22px] hover:bg-[#1f241d]';
     showDot = false;
   }
 

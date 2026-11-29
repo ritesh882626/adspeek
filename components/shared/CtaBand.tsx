@@ -19,7 +19,7 @@ export const CtaBand: React.FC<CtaBandProps> = ({
       Ready for a store that <em className="italic">sells?</em>
     </>
   ),
-  description = "Tell us about your brand, catalogue size and timeline. We'll reply within 24 hours with an estimate and next steps.",
+  description = "Tell us about your brand, catalogue size and timeline. We'll reply within 12 hours with an estimate and next steps.",
   primaryButtonText = 'Start a project',
   primaryButtonHref = '/contact',
   secondaryButtonText = 'WhatsApp us',

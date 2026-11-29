@@ -19,7 +19,7 @@ export function BuilderBand() {
         </div>
         <Link
           href="/shopify-development#build"
-          className="bg-accent text-ink font-bold text-base px-7 py-4.5 min-h-[44px] inline-flex items-center hover:bg-white transition-colors"
+          className="bg-accent text-ink font-bold text-base px-7 py-[18px] min-h-[44px] inline-flex items-center hover:bg-white transition-colors"
         >
           Open the package builder
         </Link>

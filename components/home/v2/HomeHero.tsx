@@ -2,6 +2,7 @@
 
 import React, { useRef } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { gsap, useGSAP } from '@/lib/motion/gsap';
 import Button from '@/components/shared/Button';
 
@@ -146,12 +147,14 @@ export const HomeHero: React.FC = () => {
 
           {/* Latest launch card */}
           <div className="hero-launch flex items-center gap-4 bg-white/5 border border-white/10 rounded-[18px] p-2 sm:p-2.5 max-w-full sm:max-w-[340px]">
-            <div className="w-[100px] sm:w-[116px] aspect-[16/11] rounded-[10px] overflow-hidden bg-white/10 flex-shrink-0">
-              <img
-                src="/images/v2/work-nextzen.jpg"
-                alt="Latest Launch preview"
+            <div className="w-[100px] sm:w-[116px] aspect-[16/11] rounded-[10px] overflow-hidden bg-white/10 flex-shrink-0 relative">
+              <Image
+                src="/images/work/arhan-rugs-cover.jpg"
+                alt="Arhan Rugs preview"
+                fill
+                sizes="132px"
                 className="w-full h-full object-cover"
-                loading="lazy"
+                priority
               />
             </div>
             <div className="flex flex-col justify-between py-1 gap-2 flex-1 min-w-0">
@@ -160,11 +163,11 @@ export const HomeHero: React.FC = () => {
                   Latest launch
                 </small>
                 <strong className="block text-[15px] font-semibold text-white truncate">
-                  [Store name]
+                  Arhan Rugs
                 </strong>
-                <p className="text-[12px] text-muted m-0 truncate">Streetwear &middot; Shopify</p>
+                <p className="text-[12px] text-muted m-0 truncate">Luxury handcrafted rugs &middot; Shopify</p>
               </div>
-              <Button href="/work" variant="dark" className="!min-h-[36px] !text-[13px] !pl-3.5 !pr-1.5 self-start">
+              <Button href="https://arhanrugs.com/" target="_blank" variant="dark" className="!min-h-[36px] !text-[13px] !pl-3.5 !pr-1.5 self-start">
                 See the store
               </Button>
             </div>

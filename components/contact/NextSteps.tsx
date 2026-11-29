@@ -25,7 +25,7 @@ export const NextSteps: React.FC = () => {
         {steps.map((step, idx) => (
           <li
             key={idx}
-            className="flex items-start gap-4 py-4.5 border-b border-line"
+            className="flex items-start gap-4 py-[18px] border-b border-line"
           >
             <span className="font-mono text-[12px] uppercase tracking-[0.04em] text-muted shrink-0 pt-0.5">
               {step.num}

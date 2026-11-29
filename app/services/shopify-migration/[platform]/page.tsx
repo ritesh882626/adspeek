@@ -31,7 +31,7 @@ export async function generateMetadata({
   if (!page) return {};
 
   return buildMetadata({
-    title: `${page.title} | Zero Downtime & 100% SEO Preservation | AdsPeek`,
+    title: `${page.title} | Zero Downtime & 100% SEO Preservation | adspeek`,
     description: page.metaDescription,
     path: `/services/shopify-migration/${page.platform}/`,
   });
@@ -58,7 +58,7 @@ export default async function MigrationChildPage({
       />
 
       {/* Header */}
-      <section className="bg-gradient-teal text-[#EFF8F0] pt-12 pb-20 relative overflow-hidden">
+      <section className="bg-night text-white text-[var(--paper)] pt-12 pb-20 relative overflow-hidden">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_80%_at_50%_-20%,rgba(197,225,197,0.12),rgba(2,9,10,0.8))]" />
         <Container className="relative z-10">
           <Breadcrumbs
@@ -70,10 +70,10 @@ export default async function MigrationChildPage({
           />
 
           <div className="max-w-3xl mt-6">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#061A1C] text-[#C5E1C5] text-xs font-semibold uppercase tracking-wider border border-[#C5E1C5]/20 font-mono mb-4">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#061A1C] text-[var(--accent)] text-xs font-semibold uppercase tracking-wider border border-[var(--accent)]/20 font-mono mb-4">
               <span>ZERO-DOWNTIME MIGRATION</span>
             </div>
-            <h1 className="type-hero text-[#EFF8F0] font-light leading-tight">
+            <h1 className="type-hero text-[var(--paper)] font-light leading-tight">
               {page.h1}
             </h1>
             <p className="type-body text-[#A8B1B1] mt-4 font-light leading-relaxed">
@@ -83,10 +83,10 @@ export default async function MigrationChildPage({
             <div className="pt-6 flex flex-wrap gap-4">
               <Link
                 href="/contact/"
-                className="px-8 py-3.5 rounded-full bg-[#0C5A48] hover:bg-[#084537] text-white text-sm font-medium shadow-lg transition-all flex items-center gap-2 min-h-[48px]"
+                className="px-8 py-3.5 rounded-full bg-[var(--forest)] hover:bg-[var(--forest)] text-white text-sm font-medium shadow-lg transition-all flex items-center gap-2 min-h-[48px]"
               >
                 <span>Plan Your Migration</span>
-                <ArrowRight className="w-4 h-4" />
+                
               </Link>
             </div>
           </div>
@@ -111,7 +111,7 @@ export default async function MigrationChildPage({
         <Container>
           <div className="max-w-4xl mx-auto">
             <div className="text-center mb-12">
-              <span className="text-xs font-mono font-semibold uppercase tracking-wider text-[#0C5A48] bg-[#EBF7F2] px-3.5 py-1 rounded-full border border-[#D1EFE3] inline-block mb-3">
+              <span className="text-xs font-mono font-semibold uppercase tracking-wider text-[var(--forest)] bg-[#E7E9E1] px-3.5 py-1 rounded-full border border-[var(--line)] inline-block mb-3">
                 INTEGRITY CHECKLIST
               </span>
               <h2 className="type-section text-gray-950 font-light">
@@ -125,7 +125,7 @@ export default async function MigrationChildPage({
                   key={idx}
                   className="p-5 rounded-2xl bg-white border border-gray-200/80 shadow-sm flex items-start gap-3.5"
                 >
-                  <CheckCircle2 className="w-5 h-5 text-[#0C5A48] shrink-0 mt-0.5" />
+                  <CheckCircle2 className="w-5 h-5 text-[var(--forest)] shrink-0 mt-0.5" />
                   <span className="text-sm sm:text-base text-gray-800 font-light">{item}</span>
                 </div>
               ))}

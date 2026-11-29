@@ -35,7 +35,7 @@ export async function generateMetadata({
 
   const prefix = loc.type === 'city' ? 'City' : 'State / Region';
   return buildMetadata({
-    title: `Shopify Development Company in ${loc.name} | AdsPeek`,
+    title: `Shopify Development Company in ${loc.name} | adspeek`,
     description: loc.metaDescription,
     path: `/locations/${loc.parentCountry}/${loc.slug}/`,
   });
@@ -57,7 +57,7 @@ export default async function StateOrCityPage({
   return (
     <div className="bg-[#FAF9F5] min-h-screen">
       {/* Header */}
-      <section className="bg-gradient-teal text-[#EFF8F0] pt-12 pb-20 relative overflow-hidden">
+      <section className="bg-night text-white text-[var(--paper)] pt-12 pb-20 relative overflow-hidden">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_80%_at_50%_-20%,rgba(197,225,197,0.12),rgba(2,9,10,0.8))]" />
         <Container className="relative z-10">
           <Breadcrumbs
@@ -69,13 +69,13 @@ export default async function StateOrCityPage({
           />
 
           <div className="max-w-3xl mt-6">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#061A1C] text-[#C5E1C5] text-xs font-semibold uppercase tracking-wider border border-[#C5E1C5]/20 font-mono mb-4">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#061A1C] text-[var(--accent)] text-xs font-semibold uppercase tracking-wider border border-[var(--accent)]/20 font-mono mb-4">
               <MapPin className="w-3.5 h-3.5 text-[#36F4A4]" />
               <span>{isCity ? 'City' : 'Region'} • {country.name}</span>
             </div>
-            <h1 className="type-hero text-[#EFF8F0] font-light leading-tight">
+            <h1 className="type-hero text-[var(--paper)] font-light leading-tight">
               Shopify Development Company in{' '}
-              <span className="font-normal text-[#C5E1C5]">{loc.name}</span>
+              <span className="font-normal text-[var(--accent)]">{loc.name}</span>
             </h1>
             <p className="type-body text-[#A8B1B1] mt-4 font-light leading-relaxed">
               {loc.metaDescription}
@@ -84,10 +84,10 @@ export default async function StateOrCityPage({
             <div className="pt-6 flex flex-wrap gap-4">
               <Link
                 href="/contact/"
-                className="px-8 py-3.5 rounded-full bg-[#0C5A48] hover:bg-[#084537] text-white text-sm font-medium shadow-lg transition-all flex items-center gap-2 min-h-[48px]"
+                className="px-8 py-3.5 rounded-full bg-[var(--forest)] hover:bg-[var(--forest)] text-white text-sm font-medium shadow-lg transition-all flex items-center gap-2 min-h-[48px]"
               >
                 <span>Book a {loc.name} Consultation</span>
-                <ArrowRight className="w-4 h-4" />
+                
               </Link>
             </div>
           </div>
@@ -112,7 +112,7 @@ export default async function StateOrCityPage({
         <Container>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
             <div>
-              <span className="text-xs font-mono font-semibold uppercase tracking-wider text-[#0C5A48] bg-[#EBF7F2] px-3.5 py-1 rounded-full border border-[#D1EFE3] inline-block mb-3">
+              <span className="text-xs font-mono font-semibold uppercase tracking-wider text-[var(--forest)] bg-[#E7E9E1] px-3.5 py-1 rounded-full border border-[var(--line)] inline-block mb-3">
                 REGIONAL CAPABILITIES
               </span>
               <h2 className="type-section text-gray-950 font-light mb-6">
@@ -124,7 +124,7 @@ export default async function StateOrCityPage({
                     key={idx}
                     className="p-4 rounded-xl bg-white border border-gray-200/80 shadow-sm flex items-start gap-3.5"
                   >
-                    <CheckCircle2 className="w-5 h-5 text-[#0C5A48] shrink-0 mt-0.5" />
+                    <CheckCircle2 className="w-5 h-5 text-[var(--forest)] shrink-0 mt-0.5" />
                     <span className="text-sm sm:text-base text-gray-800 font-light">{need}</span>
                   </div>
                 ))}
@@ -144,7 +144,7 @@ export default async function StateOrCityPage({
                   {loc.paymentGateways.map((gw, idx) => (
                     <span
                       key={idx}
-                      className="px-3 py-1 rounded-full text-xs font-mono bg-white/10 text-[#C5E1C5] border border-white/10"
+                      className="px-3 py-1 rounded-full text-xs font-mono bg-white/10 text-[var(--accent)] border border-white/10"
                     >
                       {gw}
                     </span>

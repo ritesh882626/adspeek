@@ -31,7 +31,7 @@ export async function generateMetadata({
   if (!service) return {};
 
   return buildMetadata({
-    title: `${service.title} | AdsPeek`,
+    title: `${service.title} | adspeek`,
     description: service.metaDescription,
     path: `/services/${service.slug}/`,
   });
@@ -58,7 +58,7 @@ export default async function ServiceDetailPage({
       />
 
       {/* Hero Header */}
-      <section className="bg-gradient-teal text-[#EFF8F0] pt-12 pb-20 relative overflow-hidden">
+      <section className="bg-night text-white text-[var(--paper)] pt-12 pb-20 relative overflow-hidden">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_80%_at_50%_-20%,rgba(197,225,197,0.12),rgba(2,9,10,0.8))]" />
         <Container className="relative z-10">
           <Breadcrumbs
@@ -69,10 +69,10 @@ export default async function ServiceDetailPage({
           />
 
           <div className="max-w-3xl mt-6">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#061A1C] text-[#C5E1C5] text-xs font-semibold uppercase tracking-wider border border-[#C5E1C5]/20 font-mono mb-4">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#061A1C] text-[var(--accent)] text-xs font-semibold uppercase tracking-wider border border-[var(--accent)]/20 font-mono mb-4">
               <span>{service.category}</span>
             </div>
-            <h1 className="type-hero text-[#EFF8F0] font-light leading-tight">
+            <h1 className="type-hero text-[var(--paper)] font-light leading-tight">
               {service.h1}
             </h1>
             <p className="type-body text-[#A8B1B1] mt-4 font-light leading-relaxed">
@@ -82,10 +82,10 @@ export default async function ServiceDetailPage({
             <div className="pt-6 flex flex-wrap gap-4">
               <Link
                 href="/contact/"
-                className="px-8 py-3.5 rounded-full bg-[#0C5A48] hover:bg-[#084537] text-white text-sm font-medium shadow-lg transition-all flex items-center gap-2 min-h-[48px]"
+                className="px-8 py-3.5 rounded-full bg-[var(--forest)] hover:bg-[var(--forest)] text-white text-sm font-medium shadow-lg transition-all flex items-center gap-2 min-h-[48px]"
               >
                 <span>Request a Proposal</span>
-                <ArrowRight className="w-4 h-4" />
+                
               </Link>
             </div>
           </div>
@@ -110,12 +110,12 @@ export default async function ServiceDetailPage({
         <Container>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
             <div>
-              <span className="text-xs font-mono font-semibold uppercase tracking-wider text-[#0C5A48] bg-[#EBF7F2] px-3.5 py-1 rounded-full border border-[#D1EFE3] inline-block mb-3">
+              <span className="text-xs font-mono font-semibold uppercase tracking-wider text-[var(--forest)] bg-[#E7E9E1] px-3.5 py-1 rounded-full border border-[var(--line)] inline-block mb-3">
                 SCOPE OF WORK
               </span>
               <h2 className="type-section text-gray-950 font-light mb-6">
                 What&apos;s Included in Our{' '}
-                <span className="font-normal text-[#0C5A48]">{service.title}</span>
+                <span className="font-normal text-[var(--forest)]">{service.title}</span>
               </h2>
               <p className="type-body text-gray-600 font-light mb-8">
                 Every project is executed directly by specialized Shopify engineers using custom Liquid, Figma tokens, and standard OS 2.0 theme schemas.
@@ -127,7 +127,7 @@ export default async function ServiceDetailPage({
                     key={idx}
                     className="p-4 rounded-xl bg-white border border-gray-200/80 shadow-sm flex items-start gap-3.5"
                   >
-                    <CheckCircle2 className="w-5 h-5 text-[#0C5A48] shrink-0 mt-0.5" />
+                    <CheckCircle2 className="w-5 h-5 text-[var(--forest)] shrink-0 mt-0.5" />
                     <span className="text-sm sm:text-base text-gray-800 font-light">{item}</span>
                   </div>
                 ))}
@@ -137,7 +137,7 @@ export default async function ServiceDetailPage({
             {/* Target Audience & Process */}
             <div className="space-y-8">
               <div className="p-7 sm:p-8 rounded-2xl bg-[#061A1C] text-white border border-[#142024]">
-                <h3 className="text-xl font-light text-[#EFF8F0] mb-4">
+                <h3 className="text-xl font-light text-[var(--paper)] mb-4">
                   Who This Service Is Engineered For
                 </h3>
                 <ul className="space-y-3 text-sm text-[#A8B1B1]">
@@ -158,7 +158,7 @@ export default async function ServiceDetailPage({
                 <div className="space-y-5">
                   {service.processSteps.map((p, idx) => (
                     <div key={idx} className="flex items-start gap-4">
-                      <span className="w-8 h-8 rounded-lg bg-[#EBF7F2] text-[#0C5A48] text-xs font-mono font-semibold flex items-center justify-center shrink-0">
+                      <span className="w-8 h-8 rounded-lg bg-[#E7E9E1] text-[var(--forest)] text-xs font-mono font-semibold flex items-center justify-center shrink-0">
                         {p.step}
                       </span>
                       <div>
@@ -204,7 +204,7 @@ export default async function ServiceDetailPage({
                 <Link
                   key={qSlug}
                   href={`/questions/${qSlug}/`}
-                  className="px-3.5 py-2 rounded-full bg-gray-100 hover:bg-[#EBF7F2] text-xs font-mono text-gray-700 hover:text-[#0C5A48] border border-gray-200 transition-colors"
+                  className="px-3.5 py-2 rounded-full bg-gray-100 hover:bg-[#E7E9E1] text-xs font-mono text-gray-700 hover:text-[var(--forest)] border border-gray-200 transition-colors"
                 >
                   {qSlug.replace(/-/g, ' ')}
                 </Link>

@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import { Inter_Tight, Instrument_Serif } from 'next/font/google';
 import Script from 'next/script';
 import './globals.css';
-import './motion.css';
 import MetaPixel from '@/components/MetaPixel';
 import SiteShell from '@/components/layout/SiteShell';
 import MotionProvider from '@/components/motion/MotionProvider';
@@ -24,7 +23,8 @@ const instrumentSerif = Instrument_Serif({
 });
 
 export const metadata: Metadata = {
-  title: 'AdsPeek — Shopify Development & Growth Studio, Gurugram',
+  metadataBase: new URL('https://www.adspeek.in'),
+  title: 'adspeek — Shopify Development & Growth Studio, Gurugram',
   description:
     'Custom Shopify storefronts, migrations, and growth systems built for ambitious direct-to-consumer brands.',
   icons: {
@@ -33,6 +33,14 @@ export const metadata: Metadata = {
       { url: '/favicon-32x32.png', sizes: '32x32', type: 'image/png' },
     ],
     apple: [{ url: '/apple-touch-icon.png', sizes: '180x180' }],
+  },
+  openGraph: {
+    title: 'adspeek — Shopify Development & Growth Studio, Gurugram',
+    description:
+      'Custom Shopify storefronts, migrations, and growth systems built for ambitious direct-to-consumer brands.',
+    url: 'https://www.adspeek.in/',
+    siteName: 'adspeek',
+    images: [{ url: 'https://www.adspeek.in/og-image.jpg', width: 1200, height: 630 }],
   },
 };
 

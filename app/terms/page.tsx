@@ -5,9 +5,9 @@ import { Container } from '@/components/ui/Container';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 
 export const metadata: Metadata = buildMetadata({
-  title: 'Terms of Service | AdsPeek Technologies',
+  title: 'Terms of Service | adspeek Technologies',
   description:
-    'AdsPeek Terms of Service. Understand the terms, deliverables, code ownership, and warranty governing our Shopify development engagements.',
+    'adspeek Terms of Service. Understand the terms, deliverables, code ownership, and warranty governing our Shopify development engagements.',
   path: '/terms/',
 });
 
@@ -27,14 +27,14 @@ export default function TermsPage() {
           <section className="space-y-3 pt-4 border-t border-gray-100">
             <h2 className="text-xl font-medium text-gray-900">1. Scope of Services</h2>
             <p>
-              AdsPeek provides bespoke Shopify theme engineering, UI/UX design, platform migrations, Core Web Vitals optimization, and related eCommerce technical advisory services. Detailed project specifications, milestones, and deliverables are codified in mutually agreed Statements of Work (SOW).
+              adspeek provides bespoke Shopify theme engineering, UI/UX design, platform migrations, Core Web Vitals optimization, and related eCommerce technical advisory services. Detailed project specifications, milestones, and deliverables are codified in mutually agreed Statements of Work (SOW).
             </p>
           </section>
 
           <section className="space-y-3">
             <h2 className="text-xl font-medium text-gray-900">2. Intellectual Property &amp; Code Ownership</h2>
             <p>
-              Upon receipt of final milestone payments, the client receives 100% full intellectual property ownership of all custom Liquid templates, theme code, design tokens, and digital assets developed specifically for their storefront. AdsPeek retains no proprietary lock-in.
+              Upon receipt of final milestone payments, the client receives 100% full intellectual property ownership of all custom Liquid templates, theme code, design tokens, and digital assets developed specifically for their storefront. adspeek retains no proprietary lock-in.
             </p>
           </section>
 

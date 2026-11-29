@@ -1,116 +1,75 @@
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import SectionHead from '@/components/shared/SectionHead';
 import Button from '@/components/shared/Button';
-import BigCard from '@/components/shared/BigCard';
 import FaqAccordion from '@/components/shared/FaqAccordion';
 import CtaBand from '@/components/shared/CtaBand';
-import { getFeaturedApps } from '@/lib/apps';
+import { getApps } from '@/lib/apps';
 
 export const metadata: Metadata = {
-  title: 'Custom Applications & Web Apps — AdsPeek Gurugram',
+  title: 'Custom Applications & Shopify Merchant Tools — adspeek Gurugram',
   description:
-    'Custom web apps, internal dashboards, customer portals, private Shopify apps, and booking systems built with Next.js, React, and TypeScript.',
+    'Custom web applications, dashboards, and private Shopify merchant tools built with Next.js, Node.js and scalable cloud architecture.',
   alternates: {
-    canonical: '/applications',
+    canonical: 'https://www.adspeek.in/applications/',
   },
 };
 
 export default function ApplicationsPage() {
-  const featuredApps = getFeaturedApps();
+  const allApps = getApps();
+  const heroApps = allApps.filter((a) => a.featured).slice(0, 3);
 
   const typeCards = [
     {
       num: '01',
-      title: 'Customer portals',
-      desc: 'Self-serve accounts for subscriptions, re-orders, invoices and customer support.',
+      title: 'Customer Portals',
+      desc: 'Self-service account portals for subscriptions, loyalty points, warranties, and order modifications.',
       dark: false,
     },
     {
       num: '02',
-      title: 'Admin dashboards',
-      desc: 'Real-time sales tracking, stock levels and team activity in one unified interface.',
+      title: 'Merchant Dashboards',
+      desc: 'Centralized command centers bringing sales, inventory, and cross-channel marketing into one real-time view.',
       dark: true,
     },
     {
       num: '03',
-      title: 'Quote builders',
-      desc: 'Automated pricing engines, multi-step proposal generators and instant checkout links.',
+      title: 'Private Shopify Apps',
+      desc: 'Dedicated backend services that extend Shopify admin workflows without third-party recurring fees.',
       dark: false,
     },
     {
       num: '04',
-      title: 'Private Shopify apps',
-      desc: 'Custom backend logic, checkout validation rules and deep ERP syncing engines.',
-      dark: true,
+      title: 'Custom Checkout Rules',
+      desc: 'Tailored payment and delivery validation logic, tiered wholesale volume pricing, and COD restrictions.',
+      dark: false,
     },
     {
       num: '05',
-      title: 'Internal tooling',
-      desc: 'Replace fragmented spreadsheets with bespoke workflows designed around how you work.',
-      dark: false,
+      title: 'Inventory Sync Systems',
+      desc: 'Two-way integration between Shopify and legacy ERPs, warehouse management systems, or custom inventory APIs.',
+      dark: true,
     },
     {
       num: '06',
-      title: 'Mobile applications',
-      desc: 'Cross-platform iOS and Android apps powered by modern React Native and robust APIs.',
+      title: 'Mobile Commerce Apps',
+      desc: 'Native iOS & Android mobile shopping experiences built with React Native for high-LTV return customers.',
       dark: false,
     },
   ];
 
-  const buildSteps = [
+  const appFaqs = [
     {
-      step: 'Step 1',
-      title: 'Requirements & Wireframes',
-      desc: 'We map the database schema, user roles, permission gates and core workflows.',
+      q: 'When do I need a custom app instead of a Shopify App Store plugin?',
+      a: 'When existing apps require recurring monthly subscriptions that scale prohibitively with your GMV, add unnecessary script bloat that slows down your storefront, or simply cannot accommodate your specific internal operational workflow.',
     },
     {
-      step: 'Step 2',
-      title: 'UI Design & Prototyping',
-      desc: 'High-fidelity Figma screens with interactive component states tested before code.',
+      q: 'What technology stack do you build custom applications on?',
+      a: 'We build primarily with Next.js (App Router), TypeScript, Tailwind CSS, Node.js, PostgreSQL/Prisma, and deploy on serverless edge infrastructure (AWS / Cloudflare / Vercel) with Redis caching.',
     },
     {
-      step: 'Step 3',
-      title: 'Full-Stack Development',
-      desc: 'Clean Next.js / TypeScript code with robust validation and automated unit testing.',
-    },
-    {
-      step: 'Step 4',
-      title: 'Deployment & Support',
-      desc: 'Secure hosting on Vercel/AWS with error monitoring, backups and SLA maintenance.',
-    },
-  ];
-
-  const techStack = [
-    'Next.js 15',
-    'React 19',
-    'TypeScript',
-    'Node.js',
-    'Tailwind CSS',
-    'PostgreSQL',
-    'Supabase',
-    'Redis',
-    'Shopify Admin API',
-    'Vercel',
-    'AWS',
-    'Docker',
-  ];
-
-  const faqs = [
-    {
-      q: 'Do you build standalone web apps or only Shopify apps?',
-      a: 'Both. We build standalone SaaS applications, internal operations tools, and customer portals, as well as custom private Shopify apps tailored to individual storefronts.',
-    },
-    {
-      q: 'Who owns the source code and intellectual property?',
-      a: 'You do. Upon project completion and final milestone sign-off, all source code, git repositories, designs and deployment configurations belong 100% to your company.',
-    },
-    {
-      q: 'What backend and database technologies do you use?',
-      a: 'We build primarily with Next.js App Router, Node.js, TypeScript, and PostgreSQL (via Supabase or AWS RDS). For caching and queues, we utilize Redis.',
-    },
-    {
-      q: 'Can you integrate with our existing ERP or warehouse system?',
-      a: 'Yes. We have built custom API integrations with ERPs (SAP, NetSuite, Zoho, Tally), warehouse fulfillment centers, logistics aggregators (Shiprocket, Delhivery), and payment processors.',
+      q: 'Do you provide ongoing maintenance and monitoring for custom tools?',
+      a: 'Yes. Every custom software project includes monitoring, automated uptime checks, error alerting (Sentry), and security maintenance under our retainers.',
     },
   ];
 
@@ -141,43 +100,41 @@ export default function ApplicationsPage() {
               <Button href="/contact" variant="dark" className="!bg-white !text-ink hover:!bg-[#f0f0eb]">
                 Start a project
               </Button>
-              <Button href="#types" variant="ghost">
-                What we build
+              <Button href="#apps-list" variant="ghost">
+                Apps we&apos;ve shipped
               </Button>
             </div>
           </div>
 
-          {/* Right Hero Dashboard Preview */}
-          <div className="bg-[#1A1D18] rounded-[18px] p-3 border border-[#2A2D27] shadow-2xl">
-            <div className="flex items-center gap-2 px-3 py-1.5 text-[12px] text-[#8E9389] border-b border-[#2A2D27] mb-3">
-              <span className="flex items-center gap-1.5" aria-hidden="true">
-                <i className="w-2 h-2 rounded-full bg-[#3A3E36] block" />
-                <i className="w-2 h-2 rounded-full bg-[#3A3E36] block" />
-                <i className="w-2 h-2 rounded-full bg-[#3A3E36] block" />
-              </span>
-              <span>custom-app-portal &middot; v2.4</span>
-            </div>
-            <div className="grid grid-cols-3 gap-2 mb-3">
-              <div className="bg-[#22251F] rounded-[8px] p-3">
-                <small className="block text-[10px] text-[#8E9389]">Total Users</small>
-                <b className="block text-[18px] text-white font-semibold mt-0.5">14,280</b>
-              </div>
-              <div className="bg-[#22251F] rounded-[8px] p-3">
-                <small className="block text-[10px] text-[#8E9389]">API Latency</small>
-                <b className="block text-[18px] text-accent font-semibold mt-0.5">38ms</b>
-              </div>
-              <div className="bg-[#22251F] rounded-[8px] p-3">
-                <small className="block text-[10px] text-[#8E9389]">Success Rate</small>
-                <b className="block text-[18px] text-white font-semibold mt-0.5">99.98%</b>
-              </div>
-            </div>
-            <div className="relative aspect-[16/9] rounded-[10px] overflow-hidden bg-black/40">
-              <img
-                src="/images/v2/work-homelo.jpg"
-                alt="App preview"
-                className="w-full h-full object-cover"
-              />
-            </div>
+          {/* Right Hero: Real Phone-framed app screenshots */}
+          <div className="grid grid-cols-3 gap-3">
+            {heroApps.map((app) => (
+              <a
+                key={app.id}
+                href={app.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group flex flex-col bg-[#1A1D18] rounded-[20px] p-2 border border-[#2A2D27] hover:border-accent/40 transition-all no-underline text-inherit"
+              >
+                <div className="relative aspect-[9/16] rounded-[14px] overflow-hidden bg-[#22251F]">
+                  <Image
+                    src={app.image}
+                    alt={app.name}
+                    fill
+                    sizes="20vw"
+                    className="object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
+                </div>
+                <div className="pt-2 px-1">
+                  <strong className="block text-[13px] font-semibold text-white truncate">
+                    {app.name}
+                  </strong>
+                  <span className="block text-[11px] text-[#8E9389] truncate">
+                    {app.category}
+                  </span>
+                </div>
+              </a>
+            ))}
           </div>
         </section>
       </div>
@@ -222,90 +179,135 @@ export default function ApplicationsPage() {
         </div>
       </section>
 
-      {/* 3. Featured Applications */}
-      {featuredApps.length > 0 && (
-        <section className="wrap pb-16 sm:pb-20 lg:pb-28" data-section="featured">
-          <div className="mb-10 lg:mb-14">
-            <span className="lbl text-muted">(Shipped apps)</span>
-            <h2 className="serif text-[36px] sm:text-[48px] lg:text-[64px] leading-[0.95] tracking-[-0.05em] font-normal text-ink mt-2 mb-0">
-              Selected <em className="text-muted">software projects.</em>
-            </h2>
-          </div>
+      {/* 3. Apps We've Shipped (All 5 Apps from data/apps.json) */}
+      <section className="wrap pb-16 sm:pb-20 lg:pb-28" id="apps-list" data-section="featured">
+        <div className="mb-10 lg:mb-14">
+          <span className="lbl text-muted">(Shipped apps)</span>
+          <h2 className="serif text-[36px] sm:text-[48px] lg:text-[64px] leading-[0.95] tracking-[-0.05em] font-normal text-ink mt-2 mb-0">
+            Apps we&apos;ve <em className="text-muted">shipped.</em>
+          </h2>
+          <p className="text-[15px] sm:text-[16px] text-muted mt-2 max-w-[560px]">
+            Real applications deployed to Google Play and merchant production environments.
+          </p>
+        </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {featuredApps.map((app) => (
-              <BigCard
-                key={app.id}
-                title={app.name}
-                role={app.category}
-                tag={app.tags.join(' · ')}
-                imageSrc={app.image}
-              />
-            ))}
-          </div>
-        </section>
-      )}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {allApps.map((app) => (
+            <a
+              key={app.id}
+              href={app.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group bg-white rounded-[22px] p-3 border border-line hover:border-ink/40 transition-all duration-300 no-underline text-inherit flex flex-col justify-between"
+            >
+              <div className="relative aspect-[16/10] rounded-[16px] overflow-hidden bg-[#E7E9E1] mb-3">
+                <Image
+                  src={app.image}
+                  alt={app.name}
+                  fill
+                  sizes="(max-width: 768px) 100vw, 33vw"
+                  className="object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+                <span className="absolute left-3 bottom-3 bg-white text-ink rounded-full px-3 py-1 text-[11px] font-semibold shadow-sm">
+                  {app.platform}
+                </span>
+              </div>
+              <div className="px-2 pb-1">
+                <div className="flex justify-between items-baseline gap-2">
+                  <strong className="block text-[17px] font-semibold text-ink group-hover:text-accent-hover transition-colors truncate">
+                    {app.name}
+                  </strong>
+                  <span className="text-[12px] text-muted flex-none">Google Play</span>
+                </div>
+                <p className="text-[13px] text-muted mt-1 mb-2 line-clamp-2">
+                  {app.description || app.category}
+                </p>
+                <div className="pt-2 border-t border-line/60 flex justify-between items-center text-[12px] text-muted">
+                  <span>{app.role}</span>
+                  <span className="text-ink font-semibold group-hover:underline">View ↗</span>
+                </div>
+              </div>
+            </a>
+          ))}
+        </div>
+      </section>
 
       {/* 4. How We Build (Strip4) */}
       <section className="wrap py-14 lg:py-20" data-section="process">
-        <span className="lbl text-muted block mb-6">(Engineering workflow)</span>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-6 pt-6 border-t border-ink">
-          {buildSteps.map((st, i) => (
-            <div key={i} className="pr-4">
-              <em className="block not-italic text-[13px] text-muted mb-4">{st.step}</em>
-              <strong className="block text-[20px] sm:text-[22px] font-medium tracking-tight text-ink mb-2 leading-tight">
-                {st.title}
-              </strong>
-              <span className="text-[14px] leading-relaxed text-muted block">{st.desc}</span>
-            </div>
-          ))}
-        </div>
-      </section>
+        <span className="lbl text-muted">(Engineering lifecycle)</span>
+        <h2 className="text-[36px] sm:text-[48px] lg:text-[64px] font-medium leading-[0.95] tracking-[-0.05em] mt-2 mb-10 max-w-[900px]">
+          Four stages from schema to scale.
+        </h2>
 
-      {/* 5. Our Stack */}
-      <section className="wrap py-14 lg:py-20" data-section="stack">
-        <div className="mb-8">
-          <span className="lbl text-muted block mb-2">(Technology)</span>
-          <h2 className="serif text-[32px] sm:text-[44px] leading-tight text-ink font-normal m-0">
-            Built on a modern <em className="text-muted">enterprise stack.</em>
-          </h2>
-        </div>
-        <div className="flex flex-wrap gap-2.5">
-          {techStack.map((tech, idx) => (
-            <span
-              key={idx}
-              className="bg-card border border-line rounded-full px-5 py-2.5 text-[15px] font-medium text-ink shadow-sm"
-            >
-              {tech}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border-t border-ink">
+          <div className="pt-5 pr-6 pb-6 lg:pb-0 border-b sm:border-b-0">
+            <em className="block not-italic text-[13px] text-muted mb-7 font-mono">01 / ARCHITECTURE</em>
+            <strong className="block text-[22px] font-medium leading-[1.1] tracking-tight text-ink">
+              Data &amp; API Design
+            </strong>
+            <span className="block mt-2 text-[14px] leading-relaxed text-muted max-w-[260px]">
+              Schema definition, Shopify GraphQL queries, and state management mapping.
             </span>
-          ))}
+          </div>
+
+          <div className="pt-5 pr-6 pb-6 lg:pb-0 border-b sm:border-b-0">
+            <em className="block not-italic text-[13px] text-muted mb-7 font-mono">02 / PROTOTYPE</em>
+            <strong className="block text-[22px] font-medium leading-[1.1] tracking-tight text-ink">
+              Clickable UI Build
+            </strong>
+            <span className="block mt-2 text-[14px] leading-relaxed text-muted max-w-[260px]">
+              High-fidelity React prototype running on real test datasets within two weeks.
+            </span>
+          </div>
+
+          <div className="pt-5 pr-6 pb-6 lg:pb-0 border-b sm:border-b-0">
+            <em className="block not-italic text-[13px] text-muted mb-7 font-mono">03 / HARDENING</em>
+            <strong className="block text-[22px] font-medium leading-[1.1] tracking-tight text-ink">
+              Security &amp; Load
+            </strong>
+            <span className="block mt-2 text-[14px] leading-relaxed text-muted max-w-[260px]">
+              Automated integration testing, load-testing at peak Q4 spikes, and role-based ACLs.
+            </span>
+          </div>
+
+          <div className="pt-5 pr-6">
+            <em className="block not-italic text-[13px] text-muted mb-7 font-mono">04 / SHIP &amp; SLA</em>
+            <strong className="block text-[22px] font-medium leading-[1.1] tracking-tight text-ink">
+              Deployment &amp; Support
+            </strong>
+            <span className="block mt-2 text-[14px] leading-relaxed text-muted max-w-[260px]">
+              Zero-downtime deployment, continuous edge backups, and guaranteed uptime SLAs.
+            </span>
+          </div>
         </div>
       </section>
 
-      {/* 6. FAQ */}
+      {/* 5. FAQ */}
       <section className="wrap py-16 sm:py-20 lg:py-28" data-section="faq">
         <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] gap-10 lg:gap-14 items-start">
           <div>
-            <span className="lbl text-muted">(Questions)</span>
+            <span className="lbl text-muted">(FAQ)</span>
             <h2 className="serif text-[36px] sm:text-[48px] lg:text-[64px] leading-[0.95] tracking-[-0.05em] font-normal text-ink mt-2 mb-0">
-              Applications <em className="text-muted">FAQ.</em>
+              Answers on <em className="text-muted">custom apps.</em>
             </h2>
           </div>
-          <FaqAccordion items={faqs} />
+          <FaqAccordion items={appFaqs} />
         </div>
       </section>
 
-      {/* 7. CTA Band */}
+      {/* 6. CTA Band */}
       <CtaBand
-        label="(Start an app)"
+        label="(Build your tool)"
         heading={
           <>
-            Have an app in <em className="italic">mind?</em>
+            Have a custom workflow <em className="italic">in mind?</em>
           </>
         }
-        description="Tell us what workflow you need to build or automate. We'll reply within 24 hours with an architecture roadmap and milestone quote."
-        primaryButtonText="Discuss your app"
+        description="Tell us what you need built and what off-the-shelf software couldn't do. We reply within 12 hours with technical scope and architecture options."
+        primaryButtonText="Start a project"
         primaryButtonHref="/contact"
+        secondaryButtonText="WhatsApp us"
+        secondaryButtonHref="https://wa.me/918796279223"
       />
     </>
   );

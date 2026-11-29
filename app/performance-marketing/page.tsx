@@ -5,38 +5,46 @@ import FaqAccordion from '@/components/shared/FaqAccordion';
 import CtaBand from '@/components/shared/CtaBand';
 
 export const metadata: Metadata = {
-  title: 'Performance Marketing & Meta Ads for Shopify — AdsPeek Gurugram',
+  title: 'Performance Marketing & Meta Ads for Shopify — adspeek Gurugram',
   description:
     'Full-funnel Meta (Facebook/Instagram) & Google Ads management designed by the team that builds your Shopify store. Server-side tracking, creative testing, and ROAS growth.',
   alternates: {
-    canonical: '/performance-marketing',
+    canonical: 'https://www.adspeek.in/performance-marketing/',
   },
 };
 
 export default function PerformanceMarketingPage() {
   const creativeTests = [
     {
-      title: 'Hook Test 01',
-      image: '/images/v2/ad-glasses.jpg',
-      hook: '"Tired of heavy frames that slip off during workouts?"',
-      roas: '2.8× ROAS',
-      percent: '65%',
-      isWinner: false,
-    },
-    {
-      title: 'Hook Test 02 (Winner)',
-      image: '/images/v2/ad-shoe.jpg',
-      hook: '"The only marathon running shoe built for zero knee pain."',
-      roas: '5.2× ROAS',
+      title: 'The Ordinary',
+      image: '/images/creatives/the-ordinary.png',
+      hook: 'Ingredient-first skincare hook test',
+      roas: '7.6× ROAS',
       percent: '94%',
       isWinner: true,
     },
     {
-      title: 'Hook Test 03',
-      image: '/images/v2/ad-tee.jpg',
-      hook: '"Why 4,000+ athletes switched to Supima cotton tees."',
-      roas: '3.1× ROAS',
-      percent: '72%',
+      title: 'IVL',
+      image: '/images/creatives/ivl.png',
+      hook: 'Lifestyle athletic wear carousel angle',
+      roas: '4.8× ROAS',
+      percent: '78%',
+      isWinner: false,
+    },
+    {
+      title: 'Morning Recovery',
+      image: '/images/creatives/morning-recovery.png',
+      hook: 'Problem-solution morning routine format',
+      roas: '3.9× ROAS',
+      percent: '68%',
+      isWinner: false,
+    },
+    {
+      title: 'Chewsy',
+      image: '/images/creatives/chewsy.png',
+      hook: 'Plant-based gum benefit breakdown',
+      roas: '3.4× ROAS',
+      percent: '62%',
       isWinner: false,
     },
   ];
@@ -138,8 +146,8 @@ export default function PerformanceMarketingPage() {
           {/* Right Hero Results Preview */}
           <div className="bg-ink rounded-[20px] p-6 border border-white/10 shadow-2xl flex flex-col justify-between gap-6">
             <header className="flex justify-between items-center text-[13px] text-[#8E9389]">
-              <b className="text-white font-medium">Aggregated Portfolio Growth</b>
-              <span>Q4 Performance Benchmarks</span>
+              <b className="text-white font-medium">Purchases from ads</b>
+              <span>Pawnourish &middot; Meta ads</span>
             </header>
 
             <div className="relative h-[180px] border-b border-[#2A2D27]">
@@ -162,16 +170,16 @@ export default function PerformanceMarketingPage() {
 
             <div className="grid grid-cols-3 gap-2">
               <div>
-                <b className="block text-[24px] font-semibold text-white">4.2&times;</b>
-                <small className="block text-[11px] text-[#8E9389]">Avg Blended ROAS</small>
+                <b className="block text-[24px] font-semibold text-white">7.6&times;</b>
+                <small className="block text-[11px] text-[#8E9389]">ROAS</small>
               </div>
               <div>
-                <b className="block text-[24px] font-semibold text-white">-34%</b>
-                <small className="block text-[11px] text-[#8E9389]">Customer Acq Cost</small>
+                <b className="block text-[24px] font-semibold text-white">1.5&times;</b>
+                <small className="block text-[11px] text-[#8E9389]">Lower CPO</small>
               </div>
               <div>
-                <b className="block text-[24px] font-semibold text-accent">99.4%</b>
-                <small className="block text-[11px] text-[#8E9389]">CAPI Match Quality</small>
+                <b className="block text-[24px] font-semibold text-accent">500+</b>
+                <small className="block text-[11px] text-[#8E9389]">Orders scaled</small>
               </div>
             </div>
           </div>

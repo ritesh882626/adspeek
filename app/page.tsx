@@ -12,11 +12,19 @@ import HomeProcess from '@/components/home/v2/HomeProcess';
 import HomeCta from '@/components/home/v2/HomeCta';
 
 export const metadata: Metadata = {
-  title: 'AdsPeek — Shopify Development & Growth Studio, Gurugram',
+  title: 'adspeek — Shopify Development & Growth Studio, Gurugram',
   description:
     'Shopify stores, web apps & growth systems that sell. Custom themes, headless builds, automations and performance ads for ambitious D2C brands.',
   alternates: {
-    canonical: '/',
+    canonical: 'https://www.adspeek.in/',
+  },
+  openGraph: {
+    title: 'adspeek — Shopify Development & Growth Studio, Gurugram',
+    description:
+      'Shopify stores, web apps & growth systems that sell. Custom themes, headless builds, automations and performance ads for ambitious D2C brands.',
+    url: 'https://www.adspeek.in/',
+    siteName: 'adspeek',
+    images: [{ url: 'https://www.adspeek.in/og-image.jpg', width: 1200, height: 630 }],
   },
 };
 

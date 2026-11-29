@@ -9,7 +9,7 @@ import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 import { CtaBand } from '@/components/ui/CtaBand';
 
 export const metadata: Metadata = buildMetadata({
-  title: 'Shopify Buyer Guides & FAQs | Technical Knowledge | AdsPeek',
+  title: 'Shopify Buyer Guides & FAQs | Technical Knowledge | adspeek',
   description:
     'Honest, technical answers to common questions about Shopify store costs in India, migration risks, timelines, Liquid theme development, and agency hiring.',
   path: '/questions/',
@@ -24,17 +24,17 @@ export default function QuestionsHubPage() {
   return (
     <div className="bg-[#FAF9F5] min-h-screen">
       {/* Header */}
-      <section className="bg-gradient-teal text-[#EFF8F0] pt-12 pb-20 relative overflow-hidden">
+      <section className="bg-night text-white text-[var(--paper)] pt-12 pb-20 relative overflow-hidden">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_80%_at_50%_-20%,rgba(197,225,197,0.12),rgba(2,9,10,0.8))]" />
         <Container className="relative z-10">
           <Breadcrumbs items={[{ label: 'Questions & Guides', href: '/questions/' }]} />
           <div className="max-w-3xl mt-6">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#061A1C] text-[#C5E1C5] text-xs font-semibold uppercase tracking-wider border border-[#C5E1C5]/20 font-mono mb-4">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#061A1C] text-[var(--accent)] text-xs font-semibold uppercase tracking-wider border border-[var(--accent)]/20 font-mono mb-4">
               <span>BUYER INTELLIGENCE &amp; GUIDES</span>
             </div>
-            <h1 className="type-hero text-[#EFF8F0] font-light">
+            <h1 className="type-hero text-[var(--paper)] font-light">
               Shopify Knowledge,{' '}
-              <span className="font-normal text-[#C5E1C5]">Costs &amp; Playbooks</span>
+              <span className="font-normal text-[var(--accent)]">Costs &amp; Playbooks</span>
             </h1>
             <p className="type-body text-[#A8B1B1] mt-4 font-light leading-relaxed">
               No sales fluff. Honest, engineer-written answers to common questions about Shopify store development costs in India, platform migrations, SEO preservation, and hiring developers.
@@ -53,7 +53,7 @@ export default function QuestionsHubPage() {
               return (
                 <div key={cat}>
                   <div className="flex items-center gap-2 mb-6">
-                    <span className="text-xs font-mono font-semibold uppercase tracking-wider text-[#0C5A48] bg-[#EBF7F2] px-3.5 py-1 rounded-full border border-[#D1EFE3]">
+                    <span className="text-xs font-mono font-semibold uppercase tracking-wider text-[var(--forest)] bg-[#E7E9E1] px-3.5 py-1 rounded-full border border-[var(--line)]">
                       {cat}
                     </span>
                     <span className="text-xs text-gray-500 font-mono">
@@ -65,13 +65,13 @@ export default function QuestionsHubPage() {
                     {catQuestions.map((q) => (
                       <div
                         key={q.slug}
-                        className="bg-white rounded-2xl p-7 border border-gray-200/80 shadow-sm hover:shadow-md hover:border-[#0C5A48]/30 transition-all flex flex-col justify-between"
+                        className="bg-white rounded-2xl p-7 border border-gray-200/80 shadow-sm hover:shadow-md hover:border-[var(--forest)]/30 transition-all flex flex-col justify-between"
                       >
                         <div>
                           <h2 className="text-xl sm:text-2xl font-light text-gray-950 mb-3 leading-snug">
                             <Link
                               href={`/questions/${q.slug}/`}
-                              className="hover:text-[#0C5A48] transition-colors"
+                              className="hover:text-[var(--forest)] transition-colors"
                             >
                               {q.title}
                             </Link>
@@ -86,10 +86,10 @@ export default function QuestionsHubPage() {
                           <span className="text-gray-500 font-mono">By {q.author}</span>
                           <Link
                             href={`/questions/${q.slug}/`}
-                            className="inline-flex items-center gap-1 text-[#0C5A48] hover:translate-x-1 transition-transform min-h-[44px]"
+                            className="inline-flex items-center gap-1 text-[var(--forest)] hover:translate-x-1 transition-transform min-h-[44px]"
                           >
                             <span>Read Full Answer</span>
-                            <ArrowRight className="w-3.5 h-3.5" />
+                            
                           </Link>
                         </div>
                       </div>

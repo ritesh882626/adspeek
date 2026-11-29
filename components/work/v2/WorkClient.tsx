@@ -2,119 +2,63 @@
 
 import React, { useState, useRef } from 'react';
 import Image from 'next/image';
-import { SectionHead } from '@/components/shared/SectionHead';
 import { CtaBand } from '@/components/shared/CtaBand';
-import { ClientTiles } from '@/components/home/v2/ClientTiles';
-import { gsap } from '@/lib/motion/gsap';
+import { BrandMarquee } from '@/components/shared/BrandMarquee';
+import portfolioData from '@/data/portfolio.json';
+import appsData from '@/data/apps.json';
 
-interface WorkItem {
+interface ProjectCardItem {
   id: string;
   kind: 'shopify' | 'apps';
-  title: string;
+  name: string;
   category: string;
-  platform: string;
-  type: string;
+  role: string;
   image: string;
   url: string;
+  platform: string;
   tag: string;
 }
-
-const WORK_ITEMS: WorkItem[] = [
-  {
-    id: 'nextzen',
-    kind: 'shopify',
-    title: '[Client name]',
-    category: 'Streetwear store',
-    platform: 'Shopify',
-    type: 'Custom theme',
-    image: '/images/v2/work-nextzen.jpg',
-    url: '#',
-    tag: 'Shopify store',
-  },
-  {
-    id: 'reconstruction',
-    kind: 'shopify',
-    title: '[Client name]',
-    category: 'Fashion store',
-    platform: 'Shopify',
-    type: 'Redesign',
-    image: '/images/v2/work-reconstruction.jpg',
-    url: '#',
-    tag: 'Shopify store',
-  },
-  {
-    id: 'furnizen',
-    kind: 'shopify',
-    title: '[Client name]',
-    category: 'Furniture store',
-    platform: 'Shopify',
-    type: 'New store',
-    image: '/images/v2/work-furnizen.jpg',
-    url: '#',
-    tag: 'Shopify store',
-  },
-  {
-    id: 'turboz',
-    kind: 'shopify',
-    title: '[Client name]',
-    category: 'Automotive store',
-    platform: 'Shopify',
-    type: 'Headless',
-    image: '/images/v2/work-turboz.jpg',
-    url: '#',
-    tag: 'Shopify store',
-  },
-  {
-    id: 'homelo',
-    kind: 'apps',
-    title: '[Client name]',
-    category: 'Real-estate platform',
-    platform: 'Web app',
-    type: 'Listings',
-    image: '/images/v2/work-homelo.jpg',
-    url: '#',
-    tag: 'Application',
-  },
-  {
-    id: 'yoga',
-    kind: 'apps',
-    title: '[Client name]',
-    category: 'Wellness booking app',
-    platform: 'Web app',
-    type: 'Bookings',
-    image: '/images/v2/work-yoga.jpg',
-    url: '#',
-    tag: 'Application',
-  },
-  {
-    id: 'architect',
-    kind: 'apps',
-    title: '[Client name]',
-    category: 'Architecture studio site',
-    platform: 'Website',
-    type: 'CMS',
-    image: '/images/v2/work-architect.jpg',
-    url: '#',
-    tag: 'Application',
-  },
-];
 
 export function WorkClient() {
   const [filter, setFilter] = useState<'all' | 'shopify' | 'apps'>('all');
   const gridRef = useRef<HTMLDivElement>(null);
 
-  const filteredItems = WORK_ITEMS.filter((item) => {
+  // 9 Published stores from data/portfolio.json
+  const stores: ProjectCardItem[] = (portfolioData as any[])
+    .filter((s) => s.published)
+    .map((s) => ({
+      id: s.id,
+      kind: 'shopify',
+      name: s.name,
+      category: s.group || 'Shopify store',
+      role: s.role || 'End-to-end: design, development, launch and growth',
+      image: s.cover || `/portfolio/${s.id}-desktop.jpg`,
+      url: s.url || '#',
+      platform: s.platform || 'Shopify',
+      tag: 'Shopify store',
+    }));
+
+  // 5 Published apps from data/apps.json
+  const apps: ProjectCardItem[] = ((appsData as any).apps || [])
+    .filter((a: any) => a.published)
+    .map((a: any) => ({
+      id: a.id,
+      kind: 'apps',
+      name: a.name,
+      category: a.category || 'Application',
+      role: a.role || 'End-to-end: app design, development and launch',
+      image: a.image,
+      url: a.url || '#',
+      platform: a.platform || 'Android',
+      tag: 'Application',
+    }));
+
+  const allProjects = [...stores, ...apps];
+
+  const filteredItems = allProjects.filter((item) => {
     if (filter === 'all') return true;
     return item.kind === filter;
   });
-
-  const handleFilterChange = (newFilter: 'all' | 'shopify' | 'apps') => {
-    if (newFilter === filter) return;
-    setFilter(newFilter);
-  };
-
-  const shopifyCount = WORK_ITEMS.filter((i) => i.kind === 'shopify').length;
-  const appsCount = WORK_ITEMS.filter((i) => i.kind === 'apps').length;
 
   return (
     <div className="bg-paper text-ink">
@@ -122,7 +66,7 @@ export function WorkClient() {
       <section className="max-w-[1440px] mx-auto px-5 sm:px-7 lg:px-8 pt-14 pb-16 lg:pb-24">
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_auto_1fr] gap-5 lg:gap-10 items-center mb-10 lg:mb-16">
           <span className="lbl text-muted font-medium text-[14px] tracking-[-0.01em] self-start lg:pt-5.5">
-            (7)
+            ({allProjects.length})
           </span>
           <div>
             <h1
@@ -136,7 +80,7 @@ export function WorkClient() {
             </small>
           </div>
           <p className="text-[15px] sm:text-[16px] leading-[1.5] text-[#5B6058] m-0 max-w-[300px] lg:justify-self-end">
-            Shopify stores and applications we've designed and built. Tap a project to see it live.
+            Shopify stores and applications we&apos;ve designed and built. Tap a project to see it live.
           </p>
         </div>
 
@@ -144,7 +88,7 @@ export function WorkClient() {
         <div className="flex gap-2 flex-wrap mb-7" role="radiogroup" aria-label="Filter projects">
           <button
             type="button"
-            onClick={() => handleFilterChange('all')}
+            onClick={() => setFilter('all')}
             className={`inline-flex items-center gap-2 min-h-[46px] px-5 rounded-full border text-[15px] font-medium transition-colors cursor-pointer ${
               filter === 'all'
                 ? 'bg-ink text-white border-ink'
@@ -153,13 +97,13 @@ export function WorkClient() {
           >
             <span>All</span>
             <small className={`text-[12px] ${filter === 'all' ? 'text-[#9A9F96]' : 'text-muted'}`}>
-              {WORK_ITEMS.length}
+              {allProjects.length}
             </small>
           </button>
 
           <button
             type="button"
-            onClick={() => handleFilterChange('shopify')}
+            onClick={() => setFilter('shopify')}
             className={`inline-flex items-center gap-2 min-h-[46px] px-5 rounded-full border text-[15px] font-medium transition-colors cursor-pointer ${
               filter === 'shopify'
                 ? 'bg-ink text-white border-ink'
@@ -168,13 +112,13 @@ export function WorkClient() {
           >
             <span>Shopify stores</span>
             <small className={`text-[12px] ${filter === 'shopify' ? 'text-[#9A9F96]' : 'text-muted'}`}>
-              {shopifyCount}
+              {stores.length}
             </small>
           </button>
 
           <button
             type="button"
-            onClick={() => handleFilterChange('apps')}
+            onClick={() => setFilter('apps')}
             className={`inline-flex items-center gap-2 min-h-[46px] px-5 rounded-full border text-[15px] font-medium transition-colors cursor-pointer ${
               filter === 'apps'
                 ? 'bg-ink text-white border-ink'
@@ -183,7 +127,7 @@ export function WorkClient() {
           >
             <span>Applications</span>
             <small className={`text-[12px] ${filter === 'apps' ? 'text-[#9A9F96]' : 'text-muted'}`}>
-              {appsCount}
+              {apps.length}
             </small>
           </button>
         </div>
@@ -201,8 +145,8 @@ export function WorkClient() {
               <a
                 key={item.id}
                 href={item.url}
-                target={item.url.startsWith('http') ? '_blank' : undefined}
-                rel={item.url.startsWith('http') ? 'noopener noreferrer' : undefined}
+                target="_blank"
+                rel="noopener noreferrer"
                 data-kind={item.kind}
                 data-anim="card"
                 className={`bg-white rounded-[20px] p-2 text-inherit no-underline transition-all duration-300 hover:shadow-sm block ${
@@ -217,7 +161,7 @@ export function WorkClient() {
                 >
                   <Image
                     src={item.image}
-                    alt={`${item.category} — placeholder screenshot`}
+                    alt={`${item.name} — screenshot`}
                     fill
                     sizes={isFullSpan ? '100vw' : '(max-width: 768px) 100vw, 50vw'}
                     className="object-cover transition-transform duration-700 ease-out hover:scale-[1.03]"
@@ -227,15 +171,15 @@ export function WorkClient() {
                     {item.tag}
                   </span>
                 </div>
-                <div className="flex justify-between items-baseline gap-3 pt-3.5 px-2.5 pb-1.5 text-[13px] text-muted">
+                <div className="flex flex-col sm:flex-row justify-between sm:items-baseline gap-1 sm:gap-3 pt-3.5 px-2.5 pb-1.5 text-[13px] text-muted">
                   <span>
                     <b className="text-ink font-semibold text-[15px] tracking-[-0.02em]">
-                      {item.title}
+                      {item.name}
                     </b>{' '}
                     · {item.category}
                   </span>
-                  <span className="text-right">
-                    {item.platform} · {item.type}
+                  <span className="text-left sm:text-right truncate max-w-[340px]">
+                    {item.role}
                   </span>
                 </div>
               </a>
@@ -244,8 +188,8 @@ export function WorkClient() {
         </div>
       </section>
 
-      {/* 2. Stores we've worked on */}
-      <ClientTiles />
+      {/* 2. Brand Marquee */}
+      <BrandMarquee />
 
       {/* 3. CTA band */}
       <CtaBand
@@ -255,7 +199,7 @@ export function WorkClient() {
             Want your store<br />on this page?
           </>
         }
-        description="Tell us what you sell and where you want to be. We reply on WhatsApp within [X] hours with next steps."
+        description="Tell us what you sell and where you want to be. We reply on WhatsApp within 12 hours with next steps."
         primaryButtonText="Start a project"
         primaryButtonHref="/contact"
         secondaryButtonText="WhatsApp us"

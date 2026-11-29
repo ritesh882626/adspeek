@@ -10,7 +10,7 @@ import { CtaBand } from '@/components/ui/CtaBand';
 import RelatedWork from '@/components/shopify/RelatedWork';
 
 export const metadata: Metadata = buildMetadata({
-  title: 'Shopify Development & eCommerce Services | AdsPeek',
+  title: 'Shopify Development & eCommerce Services | adspeek',
   description:
     'Comprehensive Shopify store development, bespoke theme design, migrations, speed optimization, and enterprise Shopify Plus engineering.',
   path: '/services/',
@@ -22,17 +22,17 @@ export default function ServicesHubPage() {
   return (
     <div className="bg-[#FAF9F5] min-h-screen">
       {/* Header Banner */}
-      <section className="bg-gradient-teal text-[#EFF8F0] pt-12 pb-20 relative overflow-hidden">
+      <section className="bg-night text-white text-[var(--paper)] pt-12 pb-20 relative overflow-hidden">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_80%_at_50%_-20%,rgba(197,225,197,0.12),rgba(2,9,10,0.8))]" />
         <Container className="relative z-10">
           <Breadcrumbs items={[{ label: 'Services', href: '/services/' }]} />
           <div className="max-w-3xl mt-6">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#061A1C] text-[#C5E1C5] text-xs font-semibold uppercase tracking-wider border border-[#C5E1C5]/20 font-mono mb-4">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#061A1C] text-[var(--accent)] text-xs font-semibold uppercase tracking-wider border border-[var(--accent)]/20 font-mono mb-4">
               <span>SPECIALIZED SHOPIFY SOLUTIONS</span>
             </div>
-            <h1 className="type-hero text-[#EFF8F0] font-light">
+            <h1 className="type-hero text-[var(--paper)] font-light">
               Shopify Services Built to{' '}
-              <span className="font-normal text-[#C5E1C5]">Convert &amp; Scale</span>
+              <span className="font-normal text-[var(--accent)]">Convert &amp; Scale</span>
             </h1>
             <p className="type-body text-[#A8B1B1] mt-4 font-light leading-relaxed">
               From bespoke Figma-to-Liquid theme engineering and zero-downtime platform migrations to Core Web Vitals optimization and Shopify Plus scaling.
@@ -48,11 +48,11 @@ export default function ServicesHubPage() {
             {services.map((service) => (
               <div
                 key={service.slug}
-                className="bg-white rounded-2xl p-7 sm:p-9 border border-gray-200/80 shadow-sm hover:shadow-md hover:border-[#0C5A48]/30 transition-all flex flex-col justify-between"
+                className="bg-white rounded-2xl p-7 sm:p-9 border border-gray-200/80 shadow-sm hover:shadow-md hover:border-[var(--forest)]/30 transition-all flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-4">
-                    <span className="text-xs font-mono font-semibold uppercase tracking-wider text-[#0C5A48] bg-[#EBF7F2] px-3 py-1 rounded-full border border-[#D1EFE3]">
+                    <span className="text-xs font-mono font-semibold uppercase tracking-wider text-[var(--forest)] bg-[#E7E9E1] px-3 py-1 rounded-full border border-[var(--line)]">
                       {service.category}
                     </span>
                     <span className="text-xs text-gray-500 font-mono">Phase {service.phase}</span>
@@ -61,7 +61,7 @@ export default function ServicesHubPage() {
                   <h2 className="text-2xl sm:text-3xl font-light text-gray-950 tracking-tight mb-3">
                     <Link
                       href={`/services/${service.slug}/`}
-                      className="hover:text-[#0C5A48] transition-colors"
+                      className="hover:text-[var(--forest)] transition-colors"
                     >
                       {service.title}
                     </Link>
@@ -74,7 +74,7 @@ export default function ServicesHubPage() {
                   <div className="space-y-2 mb-8">
                     {service.deliverables.slice(0, 3).map((item, idx) => (
                       <div key={idx} className="flex items-start gap-2.5 text-xs sm:text-sm text-gray-700">
-                        <CheckCircle2 className="w-4 h-4 text-[#0C5A48] shrink-0 mt-0.5" />
+                        <CheckCircle2 className="w-4 h-4 text-[var(--forest)] shrink-0 mt-0.5" />
                         <span>{item}</span>
                       </div>
                     ))}
@@ -87,10 +87,10 @@ export default function ServicesHubPage() {
                   </span>
                   <Link
                     href={`/services/${service.slug}/`}
-                    className="inline-flex items-center gap-1.5 text-sm font-medium text-[#0C5A48] hover:translate-x-1 transition-transform min-h-[44px]"
+                    className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--forest)] hover:translate-x-1 transition-transform min-h-[44px]"
                   >
                     <span>View Service</span>
-                    <ArrowRight className="w-4 h-4" />
+                    
                   </Link>
                 </div>
               </div>
@@ -123,10 +123,10 @@ export default function ServicesHubPage() {
             </div>
             <Link
               href="/services/shopify-migration/woocommerce-to-shopify/"
-              className="px-6 py-3.5 rounded-full bg-[#0C5A48] hover:bg-[#084537] text-white text-sm font-medium transition-all shrink-0 flex items-center gap-2 min-h-[44px]"
+              className="px-6 py-3.5 rounded-full bg-[var(--forest)] hover:bg-[var(--forest)] text-white text-sm font-medium transition-all shrink-0 flex items-center gap-2 min-h-[44px]"
             >
               <span>Explore WooCommerce Migration</span>
-              <ArrowRight className="w-4 h-4" />
+              
             </Link>
           </div>
         </Container>

@@ -35,27 +35,26 @@ export function useAnimPrimitives(scopeRef: RefObject<HTMLElement | null>) {
         (context) => {
           const isDesktop = context.conditions?.desktop;
 
-          // 1. split-lines: lines masked, yPercent: 110 -> 0, stagger 0.08, 1.2s
+          // 1. split-lines: lines masked, yPercent: 110 -> 0, stagger 0.08, 1.2s (M1, M4)
           const splitLines = el.querySelectorAll<HTMLElement>('[data-anim="split-lines"]');
           splitLines.forEach((target) => {
-            const split = new SplitText(target, { type: 'lines', linesClass: 'line-child' });
-            // Wrap lines in mask
-            split.lines.forEach((line) => {
-              const mask = document.createElement('div');
-              mask.className = 'line-mask overflow-hidden';
-              line.parentNode?.insertBefore(mask, line);
-              mask.appendChild(line);
-            });
-
-            gsap.from(split.lines, {
-              yPercent: 110,
-              duration: 1.2,
-              stagger: 0.08,
-              ease: 'expo.out',
-              scrollTrigger: {
-                trigger: target,
-                start: 'top 85%',
-                once: true,
+            (SplitText as any).create(target, {
+              type: 'lines',
+              mask: 'lines',
+              autoSplit: true,
+              linesClass: 'line-child',
+              onSplit(self: any) {
+                return gsap.from(self.lines, {
+                  yPercent: 110,
+                  duration: 1.2,
+                  stagger: 0.08,
+                  ease: 'expo.out',
+                  scrollTrigger: {
+                    trigger: target,
+                    start: 'top 85%',
+                    once: true,
+                  },
+                });
               },
             });
           });
@@ -81,17 +80,24 @@ export function useAnimPrimitives(scopeRef: RefObject<HTMLElement | null>) {
           // 3. split: words masked, yPercent: 100 -> 0, stagger 0.05
           const splitWords = el.querySelectorAll<HTMLElement>('[data-anim="split"]');
           splitWords.forEach((target) => {
-            const split = new SplitText(target, { type: 'words', wordsClass: 'word-child inline-block' });
-            gsap.from(split.words, {
-              yPercent: 100,
-              opacity: 0,
-              duration: 1.1,
-              stagger: 0.05,
-              ease: 'expo.out',
-              scrollTrigger: {
-                trigger: target,
-                start: 'top 85%',
-                once: true,
+            (SplitText as any).create(target, {
+              type: 'words',
+              mask: 'words',
+              autoSplit: true,
+              wordsClass: 'word-child inline-block',
+              onSplit(self: any) {
+                return gsap.from(self.words, {
+                  yPercent: 100,
+                  opacity: 0,
+                  duration: 1.1,
+                  stagger: 0.05,
+                  ease: 'expo.out',
+                  scrollTrigger: {
+                    trigger: target,
+                    start: 'top 85%',
+                    once: true,
+                  },
+                });
               },
             });
           });

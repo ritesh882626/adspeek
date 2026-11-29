@@ -5,9 +5,9 @@ import { Container } from '@/components/ui/Container';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 
 export const metadata: Metadata = buildMetadata({
-  title: 'Privacy Policy | AdsPeek Technologies',
+  title: 'Privacy Policy | adspeek Technologies',
   description:
-    'AdsPeek Privacy Policy. How we collect, use, and protect your information when using our website and services.',
+    'adspeek Privacy Policy. How we collect, use, and protect your information when using our website and services.',
   path: '/privacy-policy/',
 });
 

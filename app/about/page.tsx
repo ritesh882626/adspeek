@@ -9,13 +9,13 @@ export const metadata: Metadata = {
   description:
     'We build Shopify stores and the systems that keep them selling. A small studio in Sector 22, Gurugram. One team for design, development, automation and ads.',
   alternates: {
-    canonical: '/about',
+    canonical: 'https://www.adspeek.in/about/',
   },
   openGraph: {
     title: 'About — Shopify & Growth Studio | adspeek',
     description:
       'We build Shopify stores and the systems that keep them selling. A small studio in Sector 22, Gurugram. One team for design, development, automation and ads.',
-    url: '/about',
+    url: 'https://www.adspeek.in/about/',
     type: 'website',
   },
 };
@@ -226,7 +226,7 @@ export default function AboutPage() {
             Have a store<br />in mind?
           </>
         }
-        description="Tell us what you sell and where you want to be. We reply on WhatsApp within [X] hours with next steps."
+        description="Tell us what you sell and where you want to be. We reply on WhatsApp within 12 hours with next steps."
         primaryButtonText="Start a project"
         primaryButtonHref="/contact"
         secondaryButtonText="WhatsApp us"

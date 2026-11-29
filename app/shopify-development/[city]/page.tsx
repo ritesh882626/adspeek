@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: CityPageProps): Promise<Metad
   const city = CITIES[slug];
   if (!city) {
     return {
-      title: 'City Not Found | AdsPeek',
+      title: 'City Not Found | adspeek',
     };
   }
 
@@ -84,7 +84,7 @@ export default async function CityPage({ params }: CityPageProps) {
     description: city.heroText,
     provider: {
       '@type': 'Organization',
-      name: 'AdsPeek',
+      name: 'adspeek',
       url: siteUrl,
     },
     areaServed: {
@@ -97,7 +97,7 @@ export default async function CityPage({ params }: CityPageProps) {
     ? {
         '@context': 'https://schema.org',
         '@type': 'LocalBusiness',
-        name: `AdsPeek - Shopify Development Company in ${city.name}`,
+        name: `adspeek - Shopify Development Company in ${city.name}`,
         description: city.heroText,
         url: `${siteUrl}/shopify-development/${city.slug}`,
         address: {

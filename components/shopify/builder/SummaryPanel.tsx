@@ -113,7 +113,7 @@ export const SummaryPanel: React.FC<SummaryPanelProps> = ({
               {isSending ? 'Sending…' : 'Send my package'}
             </button>
             <p className="m-0 text-[13px] leading-[1.5] text-muted">
-              No payment now. You get an itemised quote on WhatsApp or email within [24 hours].
+              No payment now. You get an itemised quote on WhatsApp or email within 12 hours.
             </p>
           </div>
         ) : (
@@ -125,7 +125,7 @@ export const SummaryPanel: React.FC<SummaryPanelProps> = ({
               <strong className="block text-[17px] font-bold mb-1">
                 Package sent.
               </strong>
-              We&apos;ll send your itemised quote within [24 hours].
+              We&apos;ll send your itemised quote within 12 hours.
             </div>
             <button
               type="button"

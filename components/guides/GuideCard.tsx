@@ -27,7 +27,7 @@ export function GuideCard({ guide }: GuideCardProps) {
           ) : (
             <Placeholder
               ratio="16/10"
-              label="[Cover image]"
+              label="Guide cover"
               className="w-full h-full"
             />
           )}

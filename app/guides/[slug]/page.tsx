@@ -31,7 +31,7 @@ export async function generateMetadata({
 
   return {
     metadataBase: new URL(siteUrl),
-    title: `${frontmatter.title} | AdsPeek`,
+    title: `${frontmatter.title} | adspeek`,
     description: frontmatter.description,
     alternates: {
       canonical: `/guides/${slug}`,
@@ -111,7 +111,7 @@ export default async function GuideArticlePage({
     },
     publisher: {
       '@type': 'Organization',
-      name: 'AdsPeek',
+      name: 'adspeek',
       url: siteUrl,
       logo: {
         '@type': 'ImageObject',

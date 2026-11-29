@@ -1,0 +1,69 @@
+{
+  "apps": [
+    {
+      "id": "trop-cest-trop",
+      "name": "Trop c'est trop",
+      "url": "https://play.google.com/store/apps/details?id=com.trop.cest",
+      "category": "Health & Fitness",
+      "description": "Helps people pause, cut back or quit alcohol, one day at a time (French).",
+      "role": "End-to-end: app design, development and launch",
+      "image": "/images/apps/trop-cest-trop.jpg",
+      "platform": "Android (Google Play)",
+      "featured": false,
+      "published": true,
+      "order": 1
+    },
+    {
+      "id": "sathee",
+      "name": "Sathee: AI Exam Prep",
+      "url": "https://play.google.com/store/apps/details?id=com.sathee_app",
+      "category": "Education",
+      "description": "Free AI exam prep for JEE, NEET and SSC with an AI tutor, study plans and mock tests. 5,00,000+ downloads.",
+      "role": "End-to-end: app design, development and launch",
+      "image": "/images/apps/sathee.jpg",
+      "platform": "Android (Google Play)",
+      "featured": true,
+      "published": true,
+      "order": 2
+    },
+    {
+      "id": "main-street-media",
+      "name": "Main Street Media",
+      "url": "https://play.google.com/store/apps/details?id=com.mainstreetmedia.android",
+      "category": "Entertainment",
+      "description": "News, live radio, shows and local deals in one app (USA).",
+      "role": "End-to-end: app design, development and launch",
+      "image": "/images/apps/main-street-media.jpg",
+      "platform": "Android (Google Play)",
+      "featured": false,
+      "published": true,
+      "order": 3
+    },
+    {
+      "id": "diagnostick",
+      "name": "Diagnostick",
+      "url": "https://play.google.com/store/apps/details?id=com.medentum.diagnostick",
+      "category": "Health",
+      "description": "Records vital signs from a handheld device and shares them with a doctor for remote monitoring.",
+      "role": "End-to-end: app design, development and launch",
+      "image": "/images/apps/diagnostick.jpg",
+      "platform": "Android (Google Play)",
+      "featured": true,
+      "published": true,
+      "order": 4
+    },
+    {
+      "id": "worth-network",
+      "name": "WORTH Network",
+      "url": "https://play.google.com/store/apps/details?id=com.rm.worth_network",
+      "category": "Social",
+      "description": "A social network for real-life actions, validated by the people who saw them (French).",
+      "role": "End-to-end: app design, development and launch",
+      "image": "/images/apps/worth-network.jpg",
+      "platform": "Android (Google Play)",
+      "featured": true,
+      "published": true,
+      "order": 5
+    }
+  ]
+}

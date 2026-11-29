@@ -19,6 +19,7 @@ export const Header: React.FC = () => {
     { label: 'Automate', sub: '(03)', href: '/automation' },
     { label: 'Ads', sub: '(04)', href: '/performance-marketing' },
     { label: 'Work', href: '/work' },
+    { label: 'Guides', href: '/guides' },
     { label: 'About', href: '/about' },
     { label: 'Contact', href: '/contact' },
   ];
@@ -44,12 +45,12 @@ export const Header: React.FC = () => {
   return (
     <>
       <header
-        className={`sticky top-0 z-40 w-full transition-all duration-300 ${
+        className={`sticky top-0 z-40 w-full transition-all duration-300 border-b ${
           isHidden ? '-translate-y-full' : 'translate-y-0'
         } ${
           isScrolled
-            ? 'bg-paper/85 backdrop-blur-[12px] border-b border-line shadow-[0_4px_20px_rgba(0,0,0,0.03)]'
-            : 'bg-paper/90 backdrop-blur-[8px] border-b border-transparent'
+            ? 'bg-paper/90 backdrop-blur-[12px] border-line shadow-[0_4px_20px_rgba(0,0,0,0.03)]'
+            : 'bg-paper/90 backdrop-blur-[12px] border-line/60'
         }`}
       >
         <div className="wrap flex items-center justify-between lg:grid lg:grid-cols-[1fr_auto_1fr] py-4 sm:py-5">

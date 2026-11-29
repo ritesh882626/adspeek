@@ -255,13 +255,13 @@ export function LeadQuiz() {
     if (answers.business === 'buyer') {
       msg = 'Hi, I came across your ad and want to buy a product.';
     } else if (answers.sales === 'starting' || answers.timeline === 'exploring') {
-      msg = `Hi AdsPeek, I’m ${leadName}. I’m ${
+      msg = `Hi adspeek, I’m ${leadName}. I’m ${
         answers.sales === 'starting' ? 'just starting out' : 'just exploring'
       } and would like to know how a Shopify store could work for me.`;
       if (storeUrl) msg += ` My store: ${storeUrl}.`;
     } else {
       const b = BUSINESS[answers.business];
-      msg = `Hi AdsPeek, I’m ${leadName}. I sell ${b ? b.msg : 'online'}, about ${
+      msg = `Hi adspeek, I’m ${leadName}. I sell ${b ? b.msg : 'online'}, about ${
         SALES_MSG[answers.sales] || 'some sales'
       } a month, and want my store live ${TIMELINE_MSG[answers.timeline] || 'soon'}.`;
       if (storeUrl) msg += ` My store: ${storeUrl}.`;
@@ -506,7 +506,7 @@ export function LeadQuiz() {
       <div className={`card ${current === 0 ? 'wide' : ''}`} id="card">
         {/* Top logo */}
         <div className="top">
-          <span className="logo" aria-label="AdsPeek">
+          <span className="logo" aria-label="adspeek">
             Ads<span>Peek</span>
           </span>
         </div>
@@ -590,7 +590,7 @@ export function LeadQuiz() {
                 <img
                   className="ph ph1"
                   src="/start/stores/store-ordinary.webp"
-                  alt="Skincare store design by AdsPeek"
+                  alt="Skincare store design by adspeek"
                   width={420}
                   height={865}
                   decoding="async"
@@ -598,7 +598,7 @@ export function LeadQuiz() {
                 <img
                   className="ph ph2"
                   src="/start/stores/store-ivl.webp"
-                  alt="Activewear store design by AdsPeek"
+                  alt="Activewear store design by adspeek"
                   width={420}
                   height={867}
                   decoding="async"
@@ -606,7 +606,7 @@ export function LeadQuiz() {
                 <img
                   className="ph ph3"
                   src="/start/stores/store-kanno.webp"
-                  alt="Furniture store design by AdsPeek"
+                  alt="Furniture store design by adspeek"
                   width={420}
                   height={890}
                   decoding="async"

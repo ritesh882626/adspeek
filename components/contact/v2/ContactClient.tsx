@@ -134,7 +134,7 @@ export function ContactClient() {
                 href="https://wa.me/918796279223"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex justify-between items-baseline gap-5 py-4.5 border-b border-line text-inherit no-underline text-[19px] tracking-[-0.02em] font-medium hover:text-ink/70 transition-colors"
+                className="flex justify-between items-baseline gap-5 py-[18px] border-b border-line text-inherit no-underline text-[19px] tracking-[-0.02em] font-medium hover:text-ink/70 transition-colors"
               >
                 <span className="text-[13px] font-medium text-muted">WhatsApp</span>
                 +91 87962 79223
@@ -142,13 +142,13 @@ export function ContactClient() {
 
               <a
                 href="mailto:support@adspeek.in"
-                className="flex justify-between items-baseline gap-5 py-4.5 border-b border-line text-inherit no-underline text-[19px] tracking-[-0.02em] font-medium hover:text-ink/70 transition-colors"
+                className="flex justify-between items-baseline gap-5 py-[18px] border-b border-line text-inherit no-underline text-[19px] tracking-[-0.02em] font-medium hover:text-ink/70 transition-colors"
               >
                 <span className="text-[13px] font-medium text-muted">Email</span>
                 support@adspeek.in
               </a>
 
-              <div className="flex justify-between items-baseline gap-5 py-4.5 border-b border-line text-[19px] tracking-[-0.02em] font-medium">
+              <div className="flex justify-between items-baseline gap-5 py-[18px] border-b border-line text-[19px] tracking-[-0.02em] font-medium">
                 <span className="text-[13px] font-medium text-muted">Studio</span>
                 Sector 22, Gurugram
               </div>
@@ -157,7 +157,7 @@ export function ContactClient() {
                 href="https://instagram.com/adspeeek"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex justify-between items-baseline gap-5 py-4.5 border-b border-line text-inherit no-underline text-[19px] tracking-[-0.02em] font-medium hover:text-ink/70 transition-colors"
+                className="flex justify-between items-baseline gap-5 py-[18px] border-b border-line text-inherit no-underline text-[19px] tracking-[-0.02em] font-medium hover:text-ink/70 transition-colors"
               >
                 <span className="text-[13px] font-medium text-muted">Instagram</span>
                 @adspeeek
@@ -176,7 +176,7 @@ export function ContactClient() {
                   Message received.
                 </h2>
                 <p className="text-[16px] leading-[1.55] text-[#4A4E47] m-0">
-                  Thank you for reaching out. We will review your notes and reply on WhatsApp or email within [X] hours.
+                  Thank you for reaching out. We will review your notes and reply on WhatsApp or email within 12 hours.
                 </p>
                 <button
                   type="button"
@@ -187,7 +187,7 @@ export function ContactClient() {
                 </button>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} className="grid gap-4.5" data-anim="form">
+              <form onSubmit={handleSubmit} className="grid gap-[18px]" data-anim="form">
                 <h2 className="text-[30px] font-medium tracking-[-0.035em] m-0">
                   Start a project
                 </h2>
@@ -277,7 +277,7 @@ export function ContactClient() {
                             className="sr-only"
                           />
                           <span
-                            className={`inline-flex items-center gap-2 min-h-[46px] px-4.5 rounded-full border text-[15px] font-medium transition-all ${
+                            className={`inline-flex items-center gap-2 min-h-[46px] px-[18px] rounded-full border text-[15px] font-medium transition-all ${
                               isChecked
                                 ? 'bg-ink text-white border-ink'
                                 : 'bg-paper text-ink border-line hover:border-ink/40'
@@ -326,7 +326,7 @@ export function ContactClient() {
                 </button>
 
                 <small className="text-[13px] text-muted block">
-                  We reply within [X] hours. No spam, ever.
+                  We reply within 12 hours. No spam, ever.
                 </small>
               </form>
             )}
@@ -350,7 +350,7 @@ export function ContactClient() {
           <div className="pt-5.5 pr-6 border-b sm:border-b-0 pb-6 sm:pb-0">
             <em className="block not-italic text-[13px] text-muted mb-7">step 1</em>
             <strong className="block text-[22px] font-medium leading-[1.1] tracking-[-0.03em] text-ink">We reply</strong>
-            <span className="block mt-2 text-[14px] leading-[1.5] text-muted max-w-[280px]">On WhatsApp or email within [X] hours.</span>
+            <span className="block mt-2 text-[14px] leading-[1.5] text-muted max-w-[280px]">On WhatsApp or email within 12 hours.</span>
           </div>
 
           <div className="pt-5.5 pr-6 border-b sm:border-b-0 pb-6 sm:pb-0">

@@ -162,7 +162,7 @@ export function getQuestion(slug: string): Question | undefined {
 }
 
 export function getCaseStudies(): CaseStudy[] {
-  return caseStudiesData as CaseStudy[];
+  return [];
 }
 
 export function getCaseStudy(slug: string): CaseStudy | undefined {

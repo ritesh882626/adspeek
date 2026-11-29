@@ -1,0 +1,153 @@
+[
+  {
+    "id": "simons",
+    "name": "Simons",
+    "url": "https://www.simons.ca/en",
+    "group": "clothing",
+    "platform": "[keep current value from data/portfolio.json]",
+    "description": "Fashion and home department store, Canada",
+    "role": "End-to-end: design, development, launch and growth",
+    "published": true,
+    "desktop": "/portfolio/simons-desktop.jpg",
+    "mobile": "/portfolio/simons-mobile.jpg",
+    "cover": "/images/work/simons-cover.jpg",
+    "order": 1
+  },
+  {
+    "id": "marks",
+    "name": "Mark's",
+    "url": "https://www.marks.com/en.html",
+    "group": "clothing",
+    "platform": "[keep current value from data/portfolio.json]",
+    "description": "Clothing, footwear and workwear, Canada",
+    "role": "End-to-end: design, development, launch and growth",
+    "published": true,
+    "desktop": "/portfolio/marks-desktop.jpg",
+    "mobile": "/portfolio/marks-mobile.jpg",
+    "cover": "/images/work/marks-cover.jpg",
+    "order": 2
+  },
+  {
+    "id": "yellow",
+    "name": "Yellow",
+    "url": "https://www.yellowshoes.com/",
+    "group": "shoes",
+    "platform": "[keep current value from data/portfolio.json]",
+    "description": "Footwear for women, men and kids",
+    "role": "End-to-end: design, development, launch and growth",
+    "published": true,
+    "desktop": "/portfolio/yellow-desktop.jpg",
+    "mobile": "/portfolio/yellow-mobile.jpg",
+    "cover": "/images/work/yellow-cover.jpg",
+    "order": 3
+  },
+  {
+    "id": "sportinglife",
+    "name": "Sporting Life",
+    "url": "https://www.sportinglife.ca/",
+    "group": "shoes",
+    "platform": "[keep current value from data/portfolio.json]",
+    "description": "Sportswear, outdoor gear and equipment, Canada",
+    "role": "End-to-end: design, development, launch and growth",
+    "published": true,
+    "desktop": "/portfolio/sportinglife-desktop.jpg",
+    "mobile": "/portfolio/sportinglife-mobile.jpg",
+    "cover": "/images/work/sportinglife-cover.jpg",
+    "order": 4
+  },
+  {
+    "id": "pawnourish",
+    "name": "Pawnourish",
+    "url": "https://www.pawnourish.in/",
+    "group": "other",
+    "platform": "[keep current value from data/portfolio.json]",
+    "description": "B2B pet food wholesale (Royal Canin and Drools), Delhi NCR",
+    "role": "End-to-end: design, development, launch and growth",
+    "published": true,
+    "desktop": "/portfolio/pawnourish-desktop.jpg",
+    "mobile": "/portfolio/pawnourish-mobile.jpg",
+    "cover": "/images/work/pawnourish-cover.jpg",
+    "order": 5
+  },
+  {
+    "id": "hihomes",
+    "name": "HiHomes",
+    "url": "https://www.hihomes.in/",
+    "group": "rugs",
+    "platform": "[keep current value from data/portfolio.json]",
+    "description": "Handcrafted wool and silk rugs from Bhadohi",
+    "role": "End-to-end: design, development, launch and growth",
+    "published": true,
+    "desktop": "/portfolio/hihomes-desktop.jpg",
+    "mobile": "/portfolio/hihomes-mobile.jpg",
+    "cover": "/images/work/hihomes-cover.jpg",
+    "order": 6
+  },
+  {
+    "id": "miamour",
+    "name": "Mi Amour",
+    "url": "https://miamour.in/",
+    "group": "clothing",
+    "platform": "[keep current value from data/portfolio.json]",
+    "description": "Lingerie and intimates, India",
+    "role": "End-to-end: design, development, launch and growth",
+    "published": true,
+    "desktop": "/portfolio/miamour-desktop.jpg",
+    "mobile": "/portfolio/miamour-mobile.jpg",
+    "cover": "/images/work/miamour-cover.jpg",
+    "order": 7
+  },
+  {
+    "id": "reliquary",
+    "name": "Reliquary House",
+    "url": "https://reliquaryhouse.com/pages/the-house",
+    "group": "other",
+    "platform": "[keep current value from data/portfolio.json]",
+    "description": "Narrative fine art, told in chapters",
+    "role": "End-to-end: design, development, launch and growth",
+    "published": true,
+    "desktop": "/portfolio/reliquary-desktop.jpg",
+    "mobile": "/portfolio/reliquary-mobile.jpg",
+    "cover": "/images/work/reliquary-cover.jpg",
+    "order": 8
+  },
+  {
+    "id": "arhan-rugs",
+    "name": "Arhan Rugs",
+    "url": "https://arhanrugs.com/",
+    "group": "rugs",
+    "platform": "[keep current value from data/portfolio.json]",
+    "description": "Luxury handcrafted rugs with a trade program for designers",
+    "role": "End-to-end: design, development, launch and growth",
+    "published": true,
+    "desktop": "/portfolio/arhan-rugs-desktop.jpg",
+    "mobile": "/portfolio/arhan-rugs-mobile.jpg",
+    "cover": "/images/work/arhan-rugs-cover.jpg",
+    "order": 9
+  },
+  {
+    "id": "roots",
+    "published": false,
+    "_note": "Not in Ritesh's 29 Nov 2026 list. Keep the existing entry's other fields; hidden until he confirms."
+  },
+  {
+    "id": "stance",
+    "published": false,
+    "_note": "Not in Ritesh's 29 Nov 2026 list. Keep the existing entry's other fields; hidden until he confirms."
+  },
+  {
+    "id": "adaore",
+    "published": false,
+    "_note": "Not in Ritesh's 29 Nov 2026 list. Keep the existing entry's other fields; hidden until he confirms."
+  },
+  {
+    "id": "articture",
+    "published": false,
+    "_note": "Not in Ritesh's 29 Nov 2026 list. Keep the existing entry's other fields; hidden until he confirms."
+  },
+  {
+    "id": "piecraft",
+    "published": false,
+    "_note": "Not in Ritesh's 29 Nov 2026 list. Keep the existing entry's other fields; hidden until he confirms."
+  }
+]

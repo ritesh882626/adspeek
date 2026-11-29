@@ -3,8 +3,8 @@ import { Suspense } from 'react';
 import { QuoteBuilder } from '@/components/quote/QuoteBuilder';
 
 export const metadata: Metadata = {
-  title: 'Representative Quote Builder | AdsPeek Team',
-  description: 'Internal quote generator for AdsPeek representatives and partners.',
+  title: 'Representative Quote Builder | adspeek Team',
+  description: 'Internal quote generator for adspeek representatives and partners.',
   robots: {
     index: false,
     follow: false,

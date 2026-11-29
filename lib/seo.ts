@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
 
-export const SITE_URL = 'https://adspeek.in';
-export const SITE_NAME = 'AdsPeek';
+export const SITE_URL = 'https://www.adspeek.in';
+export const SITE_NAME = 'adspeek';
 export const DEFAULT_DESCRIPTION =
-  'AdsPeek is a premier Shopify store development and eCommerce solutions agency. We build, design, and scale high-converting Shopify and Shopify Plus storefronts.';
+  'adspeek is a premier Shopify store development and eCommerce solutions agency. We build, design, and scale high-converting Shopify and Shopify Plus storefronts.';
 
 export function getCanonicalUrl(path = ''): string {
   const cleanPath = path.replace(/^\/+|\/+$/g, '');
@@ -26,7 +26,9 @@ export function constructMetadata({
   ogImage = '/og-image.jpg',
 }: PageMetadataOptions): Metadata {
   const canonical = getCanonicalUrl(path);
-  const fullTitle = path === '' ? `${title} | ${SITE_NAME}` : `${title} | ${SITE_NAME}`;
+  // F11: Do not append brand if already present in title
+  const hasBrand = title.toLowerCase().includes('adspeek');
+  const fullTitle = hasBrand ? title : `${title} | ${SITE_NAME}`;
 
   return {
     title: fullTitle,
@@ -74,3 +76,4 @@ export function constructMetadata({
 }
 
 export const buildMetadata = constructMetadata;
+

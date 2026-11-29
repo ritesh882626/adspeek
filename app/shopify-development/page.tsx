@@ -8,11 +8,11 @@ import ShopifyBriefBuilder from '@/components/shopify/v2/ShopifyBriefBuilder';
 import portfolioData from '@/data/portfolio.json';
 
 export const metadata: Metadata = {
-  title: 'Shopify Store Development & Custom Themes — AdsPeek Gurugram',
+  title: 'Shopify Store Development & Custom Themes — adspeek Gurugram',
   description:
     'Custom Shopify 2.0 & Plus theme development, migrations from WooCommerce or Magento, headless builds, speed optimization, and CRO for direct-to-consumer brands.',
   alternates: {
-    canonical: '/shopify-development',
+    canonical: 'https://www.adspeek.in/shopify-development/',
   },
 };
 
@@ -238,8 +238,8 @@ export default function ShopifyDevelopmentPage() {
           </Button>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {publishedStores.slice(0, 4).map((st) => (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {publishedStores.map((st) => (
             <BigCard
               key={st.id}
               title={st.name}
@@ -320,9 +320,11 @@ export default function ShopifyDevelopmentPage() {
             Ready for a store that <em className="italic">sells?</em>
           </>
         }
-        description="Tell us about your brand, catalogue size and timeline. We'll reply within 24 hours with an estimate and next steps."
+        description="Tell us about your brand, catalogue size and timeline. We'll reply within 12 hours with an estimate and next steps."
         primaryButtonText="Start a project"
         primaryButtonHref="/contact"
+        secondaryButtonText="WhatsApp us"
+        secondaryButtonHref="https://wa.me/918796279223"
       />
     </>
   );

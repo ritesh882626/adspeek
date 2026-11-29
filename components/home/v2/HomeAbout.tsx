@@ -48,25 +48,25 @@ export const HomeAbout: React.FC = () => {
               num: '01',
               title: 'Shopify development',
               desc: 'Custom themes, headless storefronts and migrations, built to load fast and sell.',
-              href: '#shopify',
+              href: '/shopify-development',
             },
             {
               num: '02',
               title: 'Custom applications',
               desc: "Web apps, dashboards and internal tools for when off-the-shelf won't do.",
-              href: '#apps',
+              href: '/applications',
             },
             {
               num: '03',
               title: 'Automation',
               desc: 'WhatsApp, inventory and order flows that run while your team sleeps.',
-              href: '#automation',
+              href: '/automation',
             },
             {
               num: '04',
               title: 'Performance marketing',
               desc: 'Meta and Google ads, tracked properly, tied to orders rather than clicks.',
-              href: '#performance',
+              href: '/performance-marketing',
             },
           ].map((item, idx) => (
             <Link

@@ -30,7 +30,7 @@ export async function generateMetadata({
   if (!question) return {};
 
   return buildMetadata({
-    title: `${question.title} | AdsPeek`,
+    title: `${question.title} | adspeek`,
     description: question.metaDescription,
     path: `/questions/${question.slug}/`,
   });
@@ -59,7 +59,7 @@ export default async function QuestionDetailPage({
       />
 
       {/* Header */}
-      <section className="bg-gradient-teal text-[#EFF8F0] pt-12 pb-20 relative overflow-hidden">
+      <section className="bg-night text-white text-[var(--paper)] pt-12 pb-20 relative overflow-hidden">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_80%_at_50%_-20%,rgba(197,225,197,0.12),rgba(2,9,10,0.8))]" />
         <Container className="relative z-10">
           <Breadcrumbs
@@ -71,7 +71,7 @@ export default async function QuestionDetailPage({
 
           <div className="max-w-3xl mt-6">
             <div className="flex flex-wrap items-center gap-2 mb-4">
-              <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#061A1C] text-[#C5E1C5] text-xs font-semibold uppercase tracking-wider border border-[#C5E1C5]/20 font-mono">
+              <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#061A1C] text-[var(--accent)] text-xs font-semibold uppercase tracking-wider border border-[var(--accent)]/20 font-mono">
                 {question.category}
               </span>
               <span className="text-xs text-[#A8B1B1] font-mono">
@@ -79,7 +79,7 @@ export default async function QuestionDetailPage({
               </span>
             </div>
 
-            <h1 className="type-hero text-[#EFF8F0] font-light leading-tight">
+            <h1 className="type-hero text-[var(--paper)] font-light leading-tight">
               {question.h1}
             </h1>
             <p className="type-body text-[#A8B1B1] mt-4 font-light leading-relaxed">
@@ -101,13 +101,13 @@ export default async function QuestionDetailPage({
             {/* Key Takeaways */}
             <div className="mt-10 p-7 sm:p-8 rounded-2xl bg-white border border-gray-200/80 shadow-sm">
               <h3 className="text-lg font-medium text-gray-950 mb-4 flex items-center gap-2">
-                <CheckCircle2 className="w-5 h-5 text-[#0C5A48]" />
+                <CheckCircle2 className="w-5 h-5 text-[var(--forest)]" />
                 <span>Key Takeaways &amp; Facts</span>
               </h3>
               <ul className="space-y-3">
                 {question.keyTakeaways.map((item, idx) => (
                   <li key={idx} className="flex items-start gap-2.5 text-sm sm:text-base text-gray-700 font-light">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#0C5A48] mt-2 shrink-0" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-[var(--forest)] mt-2 shrink-0" />
                     <span>{item}</span>
                   </li>
                 ))}
@@ -136,10 +136,10 @@ export default async function QuestionDetailPage({
             </div>
             <Link
               href={`/services/${question.relatedService}/`}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#0C5A48] text-white text-xs font-medium hover:bg-[#084537] transition-all min-h-[44px]"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[var(--forest)] text-white text-xs font-medium hover:bg-[var(--forest)] transition-all min-h-[44px]"
             >
               <span>Explore {question.relatedService.replace(/-/g, ' ')}</span>
-              <ArrowRight className="w-4 h-4" />
+              
             </Link>
           </div>
         </Container>

@@ -6,30 +6,31 @@ import Button from '@/components/shared/Button';
 import StoreWindowCard from '@/components/shared/StoreWindowCard';
 
 export const HomeShopify: React.FC = () => {
+  // C3: Simons, Arhan Rugs, Mi Amour, Sporting Life (B4: open live URLs in new tab)
   const shopifyStores = [
     {
+      name: 'Simons',
+      category: 'Department store · Canada',
+      imageSrc: '/portfolio/simons-desktop.jpg',
+      href: 'https://www.simons.ca/en',
+    },
+    {
       name: 'Arhan Rugs',
-      category: 'Rugs & home',
+      category: 'Handcrafted rugs · Shopify',
       imageSrc: '/portfolio/arhan-rugs-desktop.jpg',
-      href: '/work',
+      href: 'https://arhanrugs.com/',
     },
     {
       name: 'Mi Amour',
-      category: 'Fashion',
+      category: 'Fashion & lingerie · Canada',
       imageSrc: '/portfolio/miamour-desktop.jpg',
-      href: '/work',
+      href: 'https://miamour.ca/',
     },
     {
-      name: 'Pawnourish',
-      category: 'Pet food',
-      imageSrc: '/portfolio/pawnourish-desktop.jpg',
-      href: '/work',
-    },
-    {
-      name: 'Reliquary House',
-      category: 'Fine art',
-      imageSrc: '/portfolio/reliquary-desktop.jpg',
-      href: '/work',
+      name: 'Sporting Life',
+      category: 'Sportswear & outdoor · Canada',
+      imageSrc: '/portfolio/sportinglife-desktop.jpg',
+      href: 'https://www.sportinglife.ca/',
     },
   ];
 
@@ -92,7 +93,7 @@ export const HomeShopify: React.FC = () => {
           </Button>
         </div>
 
-        {/* Right Column: 2x2 Store Window Cards */}
+        {/* Right Column: 2x2 Store Window Cards linking to live URLs */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           {shopifyStores.map((store, i) => (
             <StoreWindowCard
@@ -101,20 +102,21 @@ export const HomeShopify: React.FC = () => {
               category={store.category}
               imageSrc={store.imageSrc}
               href={store.href}
-              scrollDuration={`${14 + i * 2}s`}
             />
           ))}
         </div>
       </div>
 
-      {/* 4 Facts Strip */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-6 pt-14 lg:pt-16 mt-14 lg:mt-16 border-t border-ink">
+      {/* Facts Strip */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mt-16 pt-10 border-t border-line">
         {facts.map((fact, i) => (
-          <div key={i} className="pr-4">
-            <strong className="block text-[20px] sm:text-[22px] font-medium tracking-tight text-ink mb-2 leading-tight">
+          <div key={i} className="flex flex-col gap-1.5">
+            <strong className="text-[20px] sm:text-[22px] font-semibold tracking-[-0.03em] leading-snug text-ink">
               {fact.title}
             </strong>
-            <span className="text-[14px] leading-relaxed text-muted block">{fact.desc}</span>
+            <span className="text-[13px] sm:text-[14px] leading-relaxed text-muted">
+              {fact.desc}
+            </span>
           </div>
         ))}
       </div>
