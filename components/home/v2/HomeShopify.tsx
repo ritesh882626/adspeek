@@ -8,6 +8,7 @@ import { gsap, useGSAP } from '@/lib/motion/gsap';
 
 export const HomeShopify: React.FC = () => {
   const sectionRef = useRef<HTMLElement>(null);
+  const pinRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
 
   // U1: All 9 stores from data/portfolio.json with fixed cover images
@@ -98,13 +99,13 @@ export const HomeShopify: React.FC = () => {
 
   useGSAP(
     () => {
-      const section = sectionRef.current;
+      const pinEl = pinRef.current;
       const track = trackRef.current;
-      if (!section || !track) return;
+      if (!pinEl || !track) return;
 
       const mm = gsap.matchMedia();
 
-      // Desktop pinned horizontal gallery
+      // Desktop pinned horizontal gallery (H1 fix)
       mm.add('(min-width: 1024px)', () => {
         const amountToScroll = track.scrollWidth - track.clientWidth;
         if (amountToScroll <= 0) return;
@@ -113,11 +114,13 @@ export const HomeShopify: React.FC = () => {
           x: -amountToScroll,
           ease: 'none',
           scrollTrigger: {
-            trigger: section,
-            start: 'top 12%',
-            end: `+=${amountToScroll * 1.15}`,
-            pin: true,
+            trigger: pinEl,
+            pin: pinEl,
+            pinSpacing: true,
+            start: 'top top+=96',
+            end: () => `+=${amountToScroll}`,
             scrub: 0.8,
+            anticipatePin: 1,
             invalidateOnRefresh: true,
           },
         });
@@ -163,7 +166,7 @@ export const HomeShopify: React.FC = () => {
       </div>
 
       {/* Horizontal Gallery: all 9 stores */}
-      <div className="w-full overflow-hidden my-6">
+      <div ref={pinRef} className="w-full my-6 flex flex-col justify-center">
         <div className="flex items-center justify-between mb-4 px-1">
           <span className="lbl text-muted text-[13px]">
             Selected storefronts ({shopifyStores.length})
@@ -175,7 +178,7 @@ export const HomeShopify: React.FC = () => {
 
         <div
           ref={trackRef}
-          className="flex gap-4 overflow-x-auto snap-x snap-mandatory lg:overflow-visible no-scrollbar pb-4 pt-1"
+          className="flex gap-4 overflow-x-auto snap-x snap-mandatory lg:overflow-visible lg:snap-none no-scrollbar pb-4 pt-1"
         >
           {shopifyStores.map((store, i) => (
             <div
