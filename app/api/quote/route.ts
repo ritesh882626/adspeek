@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { buildLines, Selection } from '@/lib/quote/pricing';
 import { getCatalogue } from '@/lib/quote/catalogue';
+import { itemKey, validatePriceAdjustments } from '@/lib/quote/adjust';
 import { verifySessionToken, COOKIE_NAME } from '@/lib/quote/auth';
 
 export const maxDuration = 60;
@@ -41,6 +42,7 @@ const submissionSchema = z.object({
     discount: z.number().min(0).max(100).default(0),
     note: z.string().default(''),
   }),
+  priceOverrides: z.record(z.number().min(0)).optional().default({}),
   client: z
     .object({
       name: z.string().min(2, 'Name must be at least 2 characters'),
@@ -107,7 +109,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ ok: false, error: errorMsg || 'Validation failed' }, { status: 400 });
     }
 
-    const { selection, client, mode } = parseResult.data;
+    const { selection, client, mode, priceOverrides } = parseResult.data;
 
     // 1. Bot Trap
     if (client.hp && client.hp.trim().length > 0) {
@@ -126,10 +128,10 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    // 3. Discount security verification
-    if (mode === 'customer' && selection.discount > 0) {
+    // 3. Discount & price override security verification
+    if (mode === 'customer' && (selection.discount > 0 || Object.keys(priceOverrides).length > 0)) {
       return NextResponse.json(
-        { ok: false, error: 'Customer quotes cannot apply discounts.' },
+        { ok: false, error: 'Customer quotes cannot change prices or apply discounts.' },
         { status: 400 }
       );
     }
@@ -156,12 +158,36 @@ export async function POST(req: NextRequest) {
 
     // 4. Server-side reconstruction of lines from live catalogue (never trust client prices)
     const catalogue = await getCatalogue();
-    const lines = buildLines(selection as Selection, catalogue);
-    if (lines.length === 0) {
+    const rawLines = buildLines(selection as Selection, catalogue);
+    if (rawLines.length === 0) {
       return NextResponse.json(
         { ok: false, error: 'Cannot create quote: no services selected.' },
         { status: 400 }
       );
+    }
+
+    // Apply team price overrides if any, and validate against freeDiscount
+    const lines = rawLines.map((l) => {
+      if (mode !== 'team' || l.quote) return l;
+      const key = itemKey(l.itemId, l.quantity);
+      const override = priceOverrides[key];
+      return override !== undefined ? { ...l, amount: Math.max(0, Math.round(override)) } : l;
+    });
+
+    if (mode === 'team') {
+      const freeDisc = catalogue.settings?.freeDiscount ?? 10;
+      const adjCheck = validatePriceAdjustments(
+        lines.map((l) => ({ list: l.listAmount, price: l.amount, quote: l.quote })),
+        selection.note,
+        mode,
+        freeDisc
+      );
+      if (!adjCheck.ok) {
+        return NextResponse.json(
+          { ok: false, error: adjCheck.error || 'Reason note required.' },
+          { status: 400 }
+        );
+      }
     }
 
     // 5. Build items for Apps Script (with itemId & listAmount)

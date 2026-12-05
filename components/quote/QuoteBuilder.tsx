@@ -37,6 +37,13 @@ import { INDIAN_STATES_AND_UTS } from '@/lib/quote/states';
 import { QuoteHeader, TopStep } from './QuoteHeader';
 import { QuoteSummaryDesktop, ServiceGroupDisplay } from './QuoteSummaryDesktop';
 import { QuoteMobileBottomBar } from './QuoteMobileBottomBar';
+import { QuoteAdjustScreen } from './QuoteAdjustScreen';
+import {
+  AdjustItem,
+  itemKey,
+  pctChange,
+  validatePriceAdjustments,
+} from '@/lib/quote/adjust';
 import { trackEvent } from '@/lib/metaPixel';
 
 const STORAGE_SEL_KEY = 'adspeek_quote_selection';
@@ -103,6 +110,10 @@ export const QuoteBuilder: React.FC<QuoteBuilderProps> = ({ mode, catalogue = FA
   const [loginPass, setLoginPass] = useState('');
   const [loginError, setLoginError] = useState<string | null>(null);
   const [loginLoading, setLoginLoading] = useState(false);
+
+  // Price overrides & locks for team "Fine-tune price" step
+  const [priceOverrides, setPriceOverrides] = useState<Record<string, number>>({});
+  const [lockedKeys, setLockedKeys] = useState<Record<string, boolean>>({});
 
   // Quote submission state
   const [submitting, setSubmitting] = useState(false);
@@ -187,11 +198,19 @@ export const QuoteBuilder: React.FC<QuoteBuilderProps> = ({ mode, catalogue = FA
     return ORDER_SERVICES.filter((k) => selection.cart[k] || (inSvc && inSvc.k === k));
   }, [selection.cart, inSvc]);
 
+  const isStaff = mode === 'team';
+
   const serviceGroups: ServiceGroupDisplay[] = useMemo(() => {
     return visibleCartServices.map((k) => {
       const sv = servicesMeta[k];
       const isAdding = !selection.cart[k];
-      const lines = linesForService(k, selection, catalogue);
+      const rawLines = linesForService(k, selection, catalogue);
+      const lines = rawLines.map((l) => {
+        if (!isStaff || l.quote) return l;
+        const key = itemKey(l.itemId, l.quantity);
+        const override = priceOverrides[key];
+        return override !== undefined ? { ...l, amount: override } : l;
+      });
       return {
         k,
         name: sv.name,
@@ -200,15 +219,38 @@ export const QuoteBuilder: React.FC<QuoteBuilderProps> = ({ mode, catalogue = FA
         lines,
       };
     });
-  }, [visibleCartServices, selection, servicesMeta, catalogue]);
+  }, [visibleCartServices, selection, servicesMeta, catalogue, isStaff, priceOverrides]);
 
   const allLines = useMemo(() => {
     return serviceGroups.flatMap((g) => g.lines);
   }, [serviceGroups]);
 
+  // Prune priceOverrides/lockedKeys if cart items change (Rule 7: key by itemId + quantity)
+  useEffect(() => {
+    const validKeys = new Set(allLines.filter((l) => !l.quote).map((l) => itemKey(l.itemId, l.quantity)));
+    setPriceOverrides((prev) => {
+      const keys = Object.keys(prev);
+      if (keys.every((k) => validKeys.has(k))) return prev;
+      const next: Record<string, number> = {};
+      for (const k of keys) {
+        if (validKeys.has(k)) next[k] = prev[k];
+      }
+      return next;
+    });
+    setLockedKeys((prev) => {
+      const keys = Object.keys(prev);
+      if (keys.every((k) => validKeys.has(k))) return prev;
+      const next: Record<string, boolean> = {};
+      for (const k of keys) {
+        if (validKeys.has(k)) next[k] = prev[k];
+      }
+      return next;
+    });
+  }, [allLines]);
+
   const totals = useMemo(() => {
-    return calcTotals(allLines, selection, catalogue);
-  }, [allLines, selection, catalogue]);
+    return calcTotals(allLines, isStaff ? { ...selection, discount: 0 } : selection, catalogue);
+  }, [allLines, selection, catalogue, isStaff]);
 
   const thirdPartyList = useMemo(() => {
     return thirdPartyCosts(selection, selection.currency, catalogue);
@@ -216,10 +258,32 @@ export const QuoteBuilder: React.FC<QuoteBuilderProps> = ({ mode, catalogue = FA
 
   const cartCount = ORDER_SERVICES.filter((k) => selection.cart[k]).length;
   const isWork = !['start', 'login', 'done'].includes(step);
-  const isStaff = mode === 'team';
 
-  // Discount rules for team
-  const discountNeedsNote = isStaff && selection.discount > 10;
+  const adjustItems: AdjustItem[] = useMemo(() => {
+    return allLines.map((l) => {
+      const key = itemKey(l.itemId, l.quantity);
+      return {
+        key,
+        itemId: l.itemId,
+        quantity: l.quantity,
+        service: l.service,
+        name: l.item,
+        detail: l.detail,
+        billing: l.billing,
+        list: l.listAmount,
+        price: l.amount,
+        locked: !!lockedKeys[key],
+        quote: l.quote,
+      };
+    });
+  }, [allLines, lockedKeys]);
+
+  const adjustValidation = useMemo(() => {
+    const freeDisc = catalogue.settings?.freeDiscount ?? 10;
+    return validatePriceAdjustments(adjustItems, selection.note, mode, freeDisc);
+  }, [adjustItems, selection.note, mode, catalogue]);
+
+  const discountNeedsNote = isStaff && adjustValidation.pct < -(catalogue.settings?.freeDiscount ?? 10);
   const discountNoteMissing = discountNeedsNote && !selection.note.trim();
 
   // Top Progress Steps
@@ -228,12 +292,14 @@ export const QuoteBuilder: React.FC<QuoteBuilderProps> = ({ mode, catalogue = FA
       const stepsList = [
         { id: 'client', name: 'Client' },
         { id: 'pick', name: 'Services' },
-        { id: 'review', name: 'Review & send' },
+        { id: 'review', name: 'Review' },
+        { id: 'adjust', name: 'Fine-tune' },
       ];
       let activeIdx = 0;
       if (step === 'client') activeIdx = 0;
       else if (inSvc || step === 'pick' || step === 'added') activeIdx = 1;
-      else if (step === 'review' || step === 'done') activeIdx = 2;
+      else if (step === 'review') activeIdx = 2;
+      else if (step === 'adjust' || step === 'done') activeIdx = 3;
 
       return stepsList.map((s, idx) => ({
         n: idx + 1,
@@ -245,6 +311,7 @@ export const QuoteBuilder: React.FC<QuoteBuilderProps> = ({ mode, catalogue = FA
           if (s.id === 'pick') setStep('pick', null);
           else if (s.id === 'client') setStep('client');
           else if (s.id === 'review' && cartCount > 0) setStep('review', null);
+          else if (s.id === 'adjust' && cartCount > 0) setStep('adjust', null);
         },
       }));
     } else {
@@ -283,6 +350,7 @@ export const QuoteBuilder: React.FC<QuoteBuilderProps> = ({ mode, catalogue = FA
       pick: 'Services',
       added: 'Added',
       review: 'Review',
+      adjust: 'Fine-tune price',
       details: 'Details',
       client: 'Client',
       done: 'Quote',
@@ -413,9 +481,10 @@ export const QuoteBuilder: React.FC<QuoteBuilderProps> = ({ mode, catalogue = FA
 
     try {
       const payload = {
-        selection,
+        selection: isStaff ? { ...selection, discount: 0 } : selection,
         client,
         mode,
+        ...(isStaff && Object.keys(priceOverrides).length > 0 ? { priceOverrides } : {}),
       };
 
       const res = await fetch('/api/quote', {
@@ -525,6 +594,8 @@ export const QuoteBuilder: React.FC<QuoteBuilderProps> = ({ mode, catalogue = FA
   const handleNewQuote = () => {
     setSelection(DEFAULT_SELECTION);
     setClient(DEFAULT_CLIENT);
+    setPriceOverrides({});
+    setLockedKeys({});
     try {
       sessionStorage.removeItem(STORAGE_SEL_KEY);
       sessionStorage.removeItem(STORAGE_CLI_KEY);
@@ -712,6 +783,10 @@ export const QuoteBuilder: React.FC<QuoteBuilderProps> = ({ mode, catalogue = FA
                     <p className="m-0 mb-2 text-xs font-semibold uppercase tracking-wider text-[#5C5F62]">
                       {isStaff ? 'Client quote' : 'Your quote'}
                     </p>
+                  ) : step === 'adjust' ? (
+                    <p className="m-0 mb-2 text-xs font-semibold uppercase tracking-wider text-[#5C5F62]">
+                      Team pricing
+                    </p>
                   ) : step === 'details' ? (
                     <p className="m-0 mb-2 text-xs font-semibold uppercase tracking-wider text-[#5C5F62]">
                       Almost done
@@ -737,6 +812,7 @@ export const QuoteBuilder: React.FC<QuoteBuilderProps> = ({ mode, catalogue = FA
                     {step === 'ap-level' && 'Choose the build level'}
                     {step === 'added' && `${SERVICES[activeSvcKey || 'shopify'].name} is in your quote`}
                     {step === 'review' && (isStaff ? 'Review and send' : 'Review your quote')}
+                    {step === 'adjust' && 'Fine-tune price'}
                     {step === 'details' && 'Where should we send your quote?'}
                   </h1>
 
@@ -775,8 +851,10 @@ export const QuoteBuilder: React.FC<QuoteBuilderProps> = ({ mode, catalogue = FA
                     {step === 'added' && 'Add another service, or review everything and get your quote.'}
                     {step === 'review' &&
                       (isStaff
-                        ? 'Check every service, set discount, GST and currency, then send.'
+                        ? 'Check every service, fine-tune prices if needed, set GST and currency, then send.'
                         : 'Check every service, choose GST and currency, and see how you will pay.')}
+                    {step === 'adjust' &&
+                      "Change any item's price, or type the final price you agreed with the client and the items adjust to match. Lock an item to keep its price fixed."}
                     {step === 'details' &&
                       "We'll email it right away. Pay the first amount from there to confirm."}
                   </p>
@@ -2342,79 +2420,42 @@ export const QuoteBuilder: React.FC<QuoteBuilderProps> = ({ mode, catalogue = FA
                       </div>
                     </div>
 
-                    {/* Team Discount controls */}
+                    {/* Team Fine-tune price card (replaces old Discount % control) */}
                     {isStaff && (
-                      <div
-                        className={`rounded-2xl p-5 flex flex-col gap-3 shadow-sm ${
-                          discountNoteMissing
-                            ? 'bg-white border-2 border-[#E8A64E]'
-                            : 'bg-white border border-[#E3E3E3]'
-                        }`}
-                      >
-                        <div className="flex justify-between items-center">
-                          <h2 className="m-0 text-base font-semibold text-[#1A1A1A]">Discount</h2>
-                          {discountNeedsNote && (
-                            <span className="inline-flex px-2 py-0.5 rounded-full text-xs font-semibold bg-[#FFE8D6] text-[#7A3300]">
-                              Note required
-                            </span>
-                          )}
-                        </div>
-
-                        <div className="flex flex-wrap items-center gap-2">
-                          {[0, 5, 10].map((v) => {
-                            const on = selection.discount === v;
-                            return (
-                              <button
-                                key={v}
-                                type="button"
-                                onClick={() => setSelection({ ...selection, discount: v })}
-                                className={`min-h-[38px] px-3.5 rounded-full text-sm font-semibold cursor-pointer border ${
-                                  on
-                                    ? 'bg-[#1A1A1A] text-white border-[#1A1A1A]'
-                                    : 'bg-white text-[#1A1A1A] border-[#E3E3E3] hover:bg-gray-50'
+                      <div className="bg-white border border-[#E3E3E3] rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4 shadow-sm">
+                        <div className="flex-1 min-w-[200px]">
+                          <div className="flex items-center gap-2 mb-1">
+                            <h2 className="m-0 text-base font-semibold text-[#1A1A1A]">Fine-tune price</h2>
+                            {Math.abs(adjustValidation.pct) >= 0.05 && (
+                              <span
+                                className={`inline-flex px-2 py-0.5 rounded-full text-xs font-semibold ${
+                                  adjustValidation.pct > 0
+                                    ? 'bg-[#E8F1EE] text-[#0C5A48]'
+                                    : adjustValidation.pct < -(catalogue.settings?.freeDiscount ?? 10)
+                                    ? 'bg-[#FDECEA] text-[#B42318]'
+                                    : 'bg-[#FFF4D6] text-[#9A6700]'
                                 }`}
                               >
-                                {v === 0 ? 'None' : `${v}%`}
-                              </button>
-                            );
-                          })}
-                          <div className="flex items-center gap-1.5 ml-2">
-                            <input
-                              type="number"
-                              min={0}
-                              max={100}
-                              value={selection.discount}
-                              onChange={(e) =>
-                                setSelection({
-                                  ...selection,
-                                  discount: Math.min(100, Math.max(0, parseFloat(e.target.value) || 0)),
-                                })
-                              }
-                              className="w-16 h-10 border border-[#8C9196] rounded-xl text-center font-semibold text-sm"
-                            />
-                            <span className="text-sm text-[#5C5F62]">%</span>
+                                {adjustValidation.pct > 0 ? '+' : '−'}
+                                {Math.abs(adjustValidation.pct).toFixed(1)}% vs list
+                              </span>
+                            )}
                           </div>
+                          <p className="m-0 text-xs text-[#5C5F62]">
+                            {Math.abs(adjustValidation.pct) < 0.05
+                              ? 'Prices currently match the catalogue list price.'
+                              : selection.note.trim()
+                              ? `Note: ${selection.note}`
+                              : 'Agreed prices applied to this quote.'}
+                          </p>
                         </div>
-
-                        <p className="m-0 text-xs text-[#5C5F62]">
-                          Up to 10% needs no reason. Above 10%, add a note. It is saved with the quote.
-                        </p>
-
-                        {discountNeedsNote && (
-                          <div className="flex flex-col gap-1.5 mt-1">
-                            <label className="text-sm font-medium text-[#1A1A1A]">
-                              Reason for discount *
-                            </label>
-                            <textarea
-                              rows={2}
-                              required
-                              value={selection.note}
-                              onChange={(e) => setSelection({ ...selection, note: e.target.value })}
-                              placeholder="e.g. Repeat client, 6-month commitment"
-                              className="p-3 border border-[#8C9196] rounded-xl text-sm"
-                            />
-                          </div>
-                        )}
+                        <button
+                          type="button"
+                          onClick={() => setStep('adjust', null)}
+                          className="min-h-[44px] px-4 rounded-xl border border-[#1A1A1A] bg-white text-[#1A1A1A] font-semibold text-sm hover:bg-gray-50 cursor-pointer"
+                        >
+                          {Math.abs(adjustValidation.pct) >= 0.05 ? 'Edit fine-tune prices' : 'Fine-tune price'}
+                        </button>
                       </div>
                     )}
 
@@ -2478,6 +2519,40 @@ export const QuoteBuilder: React.FC<QuoteBuilderProps> = ({ mode, catalogue = FA
                       </div>
                     )}
                   </div>
+                )}
+
+                {/* 9b. Team Fine-tune price screen */}
+                {step === 'adjust' && isStaff && (
+                  <QuoteAdjustScreen
+                    items={adjustItems}
+                    gst={selection.gst}
+                    currency={selection.currency}
+                    note={selection.note}
+                    catalogue={catalogue}
+                    onChangeItems={(nextItems) => {
+                      const nextOverrides: Record<string, number> = {};
+                      const nextLocked: Record<string, boolean> = {};
+                      for (const it of nextItems) {
+                        if (Math.round(it.price) !== Math.round(it.list)) {
+                          nextOverrides[it.key] = Math.round(it.price);
+                        }
+                        if (it.locked) {
+                          nextLocked[it.key] = true;
+                        }
+                      }
+                      setPriceOverrides(nextOverrides);
+                      setLockedKeys(nextLocked);
+                    }}
+                    onChangeGst={(nextGst) => setSelection({ ...selection, gst: nextGst })}
+                    onChangeNote={(nextNote) => setSelection({ ...selection, note: nextNote })}
+                    onResetAll={() => {
+                      setPriceOverrides({});
+                      setLockedKeys({});
+                      setSelection({ ...selection, note: '' });
+                    }}
+                    onBack={() => setStep('review', null)}
+                    onApply={() => setStep('review', null)}
+                  />
                 )}
 
                 {/* 10. Customer Details Screen */}
@@ -2635,21 +2710,23 @@ export const QuoteBuilder: React.FC<QuoteBuilderProps> = ({ mode, catalogue = FA
                 )}
               </section>
 
-              {/* Right Column: Desktop Sticky Summary */}
-              <QuoteSummaryDesktop
-                isStaff={isStaff}
-                cartCount={cartCount}
-                groups={serviceGroups}
-                totals={totals}
-                currency={selection.currency}
-                nextLabel={nextLabel}
-                nextDisabled={nextDisabled}
-                blockMsg={blockMsg}
-                canBack={canBack}
-                backLabel={backLabel}
-                onNext={onNext}
-                onBack={onBack}
-              />
+              {/* Right Column: Desktop Sticky Summary (hidden on Fine-tune step which has its own Final Price card) */}
+              {step !== 'adjust' && (
+                <QuoteSummaryDesktop
+                  isStaff={isStaff}
+                  cartCount={cartCount}
+                  groups={serviceGroups}
+                  totals={totals}
+                  currency={selection.currency}
+                  nextLabel={nextLabel}
+                  nextDisabled={nextDisabled}
+                  blockMsg={blockMsg}
+                  canBack={canBack}
+                  backLabel={backLabel}
+                  onNext={onNext}
+                  onBack={onBack}
+                />
+              )}
             </div>
           )}
 
@@ -2747,8 +2824,8 @@ export const QuoteBuilder: React.FC<QuoteBuilderProps> = ({ mode, catalogue = FA
         </main>
       </div>
 
-      {/* Mobile Bottom Fixed Bar */}
-      {isWork && (
+      {/* Mobile Bottom Fixed Bar (hidden on Fine-tune step which has its own bottom bar) */}
+      {isWork && step !== 'adjust' && (
         <QuoteMobileBottomBar
           cartCount={cartCount}
           dueToStart={totals.dueToStart}
