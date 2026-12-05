@@ -12,6 +12,7 @@ export interface TopStep {
 
 interface QuoteHeaderProps {
   isStaff: boolean;
+  isSignedIn?: boolean;
   staffName?: string;
   showTopSteps: boolean;
   topSteps: TopStep[];
@@ -22,6 +23,7 @@ interface QuoteHeaderProps {
 
 export const QuoteHeader: React.FC<QuoteHeaderProps> = ({
   isStaff,
+  isSignedIn = false,
   staffName,
   showTopSteps,
   topSteps,
@@ -91,18 +93,20 @@ export const QuoteHeader: React.FC<QuoteHeaderProps> = ({
         {/* Right Info */}
         <div className="hidden sm:flex items-center gap-3 text-sm text-[#5C5F62]">
           {isStaff ? (
-            <div className="flex items-center gap-3">
-              <span>Signed in · {staffName || 'Representative'}</span>
-              {onLogout && (
-                <button
-                  type="button"
-                  onClick={onLogout}
-                  className="text-xs text-[#8E1F0B] hover:underline cursor-pointer"
-                >
-                  Sign out
-                </button>
-              )}
-            </div>
+            isSignedIn ? (
+              <div className="flex items-center gap-3">
+                <span>Signed in · {staffName || 'Representative'}</span>
+                {onLogout && (
+                  <button
+                    type="button"
+                    onClick={onLogout}
+                    className="text-xs text-[#8E1F0B] hover:underline cursor-pointer"
+                  >
+                    Sign out
+                  </button>
+                )}
+              </div>
+            ) : null
           ) : (
             <a
               href="https://wa.me/918796279223"

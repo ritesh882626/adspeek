@@ -45,7 +45,7 @@ export default async function GuidesPage({ searchParams }: GuidesPageProps) {
       <Newsletter />
       <CtaBand
         heading="Read enough? Let's build it."
-        primary={{ label: 'Build your package', href: '/shopify-development' }}
+        primary={{ label: 'Build your package', href: '/quote/' }}
         secondary={{ label: 'WhatsApp us', href: 'https://wa.me/919999999999' }}
       />
     </>

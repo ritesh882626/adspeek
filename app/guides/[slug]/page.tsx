@@ -188,7 +188,7 @@ export default async function GuideArticlePage({
         heading="Want this done for your store?"
         primary={{
           label: 'Build your package',
-          href: '/shopify-development#build',
+          href: '/quote/',
         }}
         secondary={{
           label: 'Book a free strategy call',

@@ -33,6 +33,7 @@ yarn-error.log*
 # quote system reference files
 quote-system/
 DEPLOY-PROMPT.md
+archive/
 
 # typescript
 *.tsbuildinfo

@@ -8,6 +8,20 @@ const nextConfig: NextConfig = {
       { protocol: 'https', hostname: '**' },
     ],
   },
+  async headers() {
+    const noStore = [
+      {
+        key: 'Cache-Control',
+        value: 'no-store',
+      },
+    ];
+    return [
+      { source: '/quote', headers: noStore },
+      { source: '/quote/', headers: noStore },
+      { source: '/quote/team', headers: noStore },
+      { source: '/quote/team/', headers: noStore },
+    ];
+  },
 };
 
 export default nextConfig;

@@ -139,7 +139,7 @@ export default async function CityPage({ params }: CityPageProps) {
       <OtherCities city={city} />
       <CtaBand
         heading={`Building a store in ${city.name}?`}
-        primary={{ label: 'Build your package', href: '/shopify-development#build' }}
+        primary={{ label: 'Build your package', href: '/quote/' }}
         secondary={{ label: 'WhatsApp us', href: '#whatsapp' }}
       />
     </>

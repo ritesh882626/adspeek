@@ -40,7 +40,7 @@ export function CityHero({ city }: CityHeroProps) {
               {city.heroText}
             </p>
             <div className="flex flex-wrap gap-3 mt-9">
-              <Button href="/shopify-development#build" variant="dark">
+              <Button href="/quote/" variant="dark">
                 Build your package
               </Button>
               <Button href="/contact" variant="outline">

@@ -532,6 +532,7 @@ export const QuoteBuilder: React.FC<QuoteBuilderProps> = ({ mode }) => {
     <div className="min-h-screen flex flex-col bg-[#F6F6F7] text-[#1A1A1A] font-sans text-[15px] leading-relaxed">
       <QuoteHeader
         isStaff={isStaff}
+        isSignedIn={Boolean(staffUser)}
         staffName={staffUser?.name}
         showTopSteps={isWork}
         topSteps={topSteps}
