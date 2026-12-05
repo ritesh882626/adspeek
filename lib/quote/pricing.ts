@@ -31,6 +31,19 @@ export function getFreeDiscount(catalogue: CatalogueData = FALLBACK_CATALOGUE): 
   return catalogue.settings?.freeDiscount ?? 10;
 }
 
+export function getGstRates(catalogue: CatalogueData = FALLBACK_CATALOGUE): number[] {
+  return catalogue.settings?.gstRates?.length ? catalogue.settings.gstRates : [0, 5, 12, 18];
+}
+
+export function formatGstLabel(rate: number, state?: string): string {
+  if (!rate || rate <= 0) return 'No GST';
+  if ((state || '').trim().toLowerCase() === 'haryana') {
+    const half = rate / 2;
+    return `CGST ${half}% + SGST ${half}%`;
+  }
+  return `IGST ${rate}%`;
+}
+
 export function getMilestones(catalogue: CatalogueData = FALLBACK_CATALOGUE) {
   const m = catalogue.settings?.milestones ?? [10, 30, 60];
   return [
@@ -775,7 +788,7 @@ export interface Selection {
   // Dynamic add-ons / extra item quantities (keyed by catalogue itemId)
   addons?: Record<string, number>;
   // Global / Financial
-  gst: '0' | '9' | '18';
+  gst: string;
   currency: Currency;
   discount: number;
   note: string;

@@ -23,6 +23,7 @@ export const catalogueSettingsSchema = z.object({
     })
     .default({ INR: 1, USD: 94.85, EUR: 108.68 }),
   defaultGst: z.number().default(18),
+  gstRates: z.array(z.number()).default([0, 5, 12, 18]),
   freeDiscount: z.number().default(10),
 });
 

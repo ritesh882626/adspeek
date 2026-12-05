@@ -1,9 +1,9 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { NextRequest } from 'next/server';
 import { POST } from '../../app/api/quote/route';
 import { createSessionToken, COOKIE_NAME } from './auth';
 import { DEFAULT_SELECTION } from './pricing';
-import { DEFAULT_CLIENT } from './types';
+import { DEFAULT_CLIENT, detectLeadSourceFromParams } from './types';
 
 describe('AdsPeek Quote Builder — API Validation Logic', () => {
   const originalEnv = { ...process.env };
@@ -366,5 +366,162 @@ describe('AdsPeek Quote Builder — API Validation Logic', () => {
     expect(res.status).toBe(200);
     const data = await res.json();
     expect(data.ok).toBe(true);
+  });
+
+  it('detects Meta ads from fbclid/utm_source and forwards source, notes, startTiming, website to Apps Script', async () => {
+    expect(detectLeadSourceFromParams({ fbclid: 'x' })).toBe('Meta ads');
+    expect(detectLeadSourceFromParams({ utm_source: 'instagram' })).toBe('Meta ads');
+    expect(detectLeadSourceFromParams({ gclid: 'y' })).toBe('Google');
+    expect(detectLeadSourceFromParams({})).toBe('Website quote');
+
+    process.env.APPS_SCRIPT_URL = 'https://script.google.com/macros/s/mock/exec';
+    process.env.APPS_SCRIPT_TOKEN = 'mock-token';
+
+    let capturedBody: { client: Record<string, unknown>; opts: Record<string, unknown> } | null = null;
+    const fetchMock = vi.fn().mockImplementation(async (_url, init) => {
+      if (init?.method === 'POST') {
+        capturedBody = JSON.parse(init.body as string);
+        return new Response(JSON.stringify({ ok: true, quoteNo: 'Q-2026-0001' }), { status: 200 });
+      }
+      return new Response(JSON.stringify({ ok: false }), { status: 500 });
+    });
+    const origFetch = globalThis.fetch;
+    globalThis.fetch = fetchMock;
+
+    try {
+      const detectedSource = detectLeadSourceFromParams({ fbclid: 'x' });
+      const payload = {
+        selection: { ...DEFAULT_SELECTION, cart: { shopify: true }, plan: 'launch' },
+        client: {
+          ...DEFAULT_CLIENT,
+          name: 'Test Customer',
+          email: 'customer@example.com',
+          whatsapp: '+919999999999',
+          country: 'India',
+          state: 'Delhi',
+          source: detectedSource,
+          startTiming: 'Within 1 month',
+          website: 'https://example.com',
+          notes: 'Need fast launch',
+        },
+        mode: 'customer',
+      };
+
+      const req = new NextRequest('http://localhost:3000/api/quote', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      });
+
+      const res = await POST(req);
+      expect(res.status).toBe(200);
+      expect(capturedBody).not.toBeNull();
+      const sentClient = (capturedBody as unknown as { client: Record<string, unknown> }).client;
+      expect(sentClient.source).toBe('Meta ads');
+      expect(sentClient.startTiming).toBe('Within 1 month');
+      expect(sentClient.website).toBe('https://example.com');
+      expect(sentClient.notes).toBe('Need fast launch');
+    } finally {
+      globalThis.fetch = origFetch;
+    }
+  });
+
+  it('team request sends chosen source and GST 5 as opts.gst: 5', async () => {
+    process.env.QUOTE_SESSION_SECRET = 'test-secret-key-for-vitest-32chars!';
+    process.env.APPS_SCRIPT_URL = 'https://script.google.com/macros/s/mock/exec';
+    process.env.APPS_SCRIPT_TOKEN = 'mock-token';
+
+    let capturedBody: { client: Record<string, unknown>; opts: Record<string, unknown> } | null = null;
+    const fetchMock = vi.fn().mockImplementation(async (_url, init) => {
+      if (init?.method === 'POST') {
+        capturedBody = JSON.parse(init.body as string);
+        return new Response(JSON.stringify({ ok: true, quoteNo: 'Q-2026-0002' }), { status: 200 });
+      }
+      return new Response(JSON.stringify({ ok: false }), { status: 500 });
+    });
+    const origFetch = globalThis.fetch;
+    globalThis.fetch = fetchMock;
+
+    try {
+      const token = await createSessionToken({ name: 'Rep', email: 'rep@adspeek.in' });
+      const payload = {
+        selection: { ...DEFAULT_SELECTION, cart: { shopify: true }, plan: 'launch', gst: '5' },
+        client: {
+          ...DEFAULT_CLIENT,
+          name: 'Team Client',
+          email: 'teamclient@example.com',
+          whatsapp: '+919999999999',
+          country: 'India',
+          state: 'Haryana',
+          source: 'Referral',
+        },
+        mode: 'team',
+      };
+
+      const req = new NextRequest('http://localhost:3000/api/quote', {
+        method: 'POST',
+        headers: { cookie: `${COOKIE_NAME}=${token}` },
+        body: JSON.stringify(payload),
+      });
+
+      const res = await POST(req);
+      expect(res.status).toBe(200);
+      const sent = capturedBody as unknown as { client: Record<string, unknown>; opts: Record<string, unknown> };
+      expect(sent.client.source).toBe('Referral');
+      expect(sent.opts.gst).toBe(5);
+    } finally {
+      globalThis.fetch = origFetch;
+    }
+  });
+
+  it('rejects unknown source value with 400', async () => {
+    const payload = {
+      selection: { ...DEFAULT_SELECTION, cart: { shopify: true }, plan: 'launch' },
+      client: {
+        ...DEFAULT_CLIENT,
+        name: 'Test Customer',
+        email: 'customer@example.com',
+        whatsapp: '+919999999999',
+        country: 'India',
+        state: 'Delhi',
+        source: 'TikTokAds',
+      },
+      mode: 'customer',
+    };
+
+    const req = new NextRequest('http://localhost:3000/api/quote', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+
+    const res = await POST(req);
+    expect(res.status).toBe(400);
+  });
+
+  it('rejects invalid GST rate (e.g. 7) with 400', async () => {
+    process.env.QUOTE_SESSION_SECRET = 'test-secret-key-for-vitest-32chars!';
+    const token = await createSessionToken({ name: 'Rep', email: 'rep@adspeek.in' });
+
+    const payload = {
+      selection: { ...DEFAULT_SELECTION, cart: { shopify: true }, plan: 'launch', gst: '7' },
+      client: {
+        ...DEFAULT_CLIENT,
+        name: 'Team Client',
+        email: 'teamclient@example.com',
+        whatsapp: '+919999999999',
+        country: 'India',
+        state: 'Haryana',
+        source: 'Referral',
+      },
+      mode: 'team',
+    };
+
+    const req = new NextRequest('http://localhost:3000/api/quote', {
+      method: 'POST',
+      headers: { cookie: `${COOKIE_NAME}=${token}` },
+      body: JSON.stringify(payload),
+    });
+
+    const res = await POST(req);
+    expect(res.status).toBe(400);
   });
 });

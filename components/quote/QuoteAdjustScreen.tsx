@@ -10,17 +10,24 @@ import {
   setItemPrice,
   setGroupTotal,
 } from '@/lib/quote/adjust';
-import { Currency, formatCurrency, getMilestones } from '@/lib/quote/pricing';
+import {
+  Currency,
+  formatCurrency,
+  formatGstLabel,
+  getGstRates,
+  getMilestones,
+} from '@/lib/quote/pricing';
 import { CatalogueData, FALLBACK_CATALOGUE } from '@/lib/quote/catalogue-types';
 
 interface QuoteAdjustScreenProps {
   items: AdjustItem[];
-  gst: '0' | '9' | '18';
+  gst: string;
   currency: Currency;
   note: string;
+  clientState?: string;
   catalogue?: CatalogueData;
   onChangeItems: (items: AdjustItem[]) => void;
-  onChangeGst: (gst: '0' | '9' | '18') => void;
+  onChangeGst: (gst: string) => void;
   onChangeNote: (note: string) => void;
   onResetAll: () => void;
   onBack: () => void;
@@ -51,6 +58,7 @@ export const QuoteAdjustScreen: React.FC<QuoteAdjustScreenProps> = ({
   gst,
   currency,
   note,
+  clientState,
   catalogue = FALLBACK_CATALOGUE,
   onChangeItems,
   onChangeGst,
@@ -60,6 +68,7 @@ export const QuoteAdjustScreen: React.FC<QuoteAdjustScreenProps> = ({
   onApply,
 }) => {
   const freeDiscount = catalogue.settings?.freeDiscount ?? 10;
+  const gstRates = getGstRates(catalogue);
   const milestones = getMilestones(catalogue);
 
   const onceItems = items.filter((i) => !i.quote && itemGroup(i) === 'once');
@@ -384,15 +393,19 @@ export const QuoteAdjustScreen: React.FC<QuoteAdjustScreenProps> = ({
           {/* GST & Due to start */}
           <div className="border-t border-[#E4E5E7] pt-3 mt-4 flex flex-col gap-1.5 text-[13px]">
             <div className="flex justify-between items-center">
-              <span className="text-[#6B6E72]">GST</span>
+              <span className="text-[#6B6E72]">
+                {Number(gst) > 0 ? formatGstLabel(Number(gst), clientState) : 'GST'}
+              </span>
               <select
                 value={gst}
-                onChange={(e) => onChangeGst(e.target.value as '0' | '9' | '18')}
+                onChange={(e) => onChangeGst(e.target.value)}
                 className="text-[13px] font-medium border border-[#E4E5E7] rounded-lg px-2 py-1 bg-white text-[#111]"
               >
-                <option value="18">18%</option>
-                <option value="9">9%</option>
-                <option value="0">No GST</option>
+                {gstRates.map((r) => (
+                  <option key={r} value={String(r)}>
+                    {r === 0 ? 'No GST' : `${r}%`}
+                  </option>
+                ))}
               </select>
             </div>
             {onceItems.length > 0 && (

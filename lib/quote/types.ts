@@ -1,4 +1,34 @@
-import { Selection, Currency } from './pricing';
+import { Selection } from './pricing';
+
+export const LEAD_SOURCES = [
+  'Website quote',
+  'Meta ads',
+  'WhatsApp',
+  'Instagram',
+  'Referral',
+  'LinkedIn',
+  'Google',
+  'Cold outreach',
+  'Team',
+  'Other',
+] as const;
+
+export type LeadSource = (typeof LEAD_SOURCES)[number];
+
+export function detectLeadSourceFromParams(params: {
+  fbclid?: string | null;
+  gclid?: string | null;
+  utm_source?: string | null;
+}): LeadSource {
+  const utm = (params.utm_source || '').trim().toLowerCase();
+  if (params.fbclid || ['facebook', 'instagram', 'meta', 'ig'].includes(utm)) {
+    return 'Meta ads';
+  }
+  if (params.gclid || utm === 'google') {
+    return 'Google';
+  }
+  return 'Website quote';
+}
 
 export interface ClientDetails {
   name: string;
@@ -25,7 +55,7 @@ export const DEFAULT_CLIENT: ClientDetails = {
   state: '',
   address: '',
   gstin: '',
-  source: 'Meta ads',
+  source: 'Website quote',
   startTiming: 'As soon as possible',
   website: '',
   notes: '',

@@ -1,5 +1,5 @@
 import React from 'react';
-import { QuoteLine, QuoteTotals, Currency, formatCurrency, formatINR } from '@/lib/quote/pricing';
+import { QuoteLine, QuoteTotals, Currency, formatCurrency, formatGstLabel, formatINR } from '@/lib/quote/pricing';
 
 export interface ServiceGroupDisplay {
   k: string;
@@ -15,6 +15,7 @@ interface QuoteSummaryDesktopProps {
   groups: ServiceGroupDisplay[];
   totals: QuoteTotals;
   currency: Currency;
+  clientState?: string;
   nextLabel: string;
   nextDisabled: boolean;
   blockMsg: string;
@@ -30,6 +31,7 @@ export const QuoteSummaryDesktop: React.FC<QuoteSummaryDesktopProps> = ({
   groups,
   totals,
   currency,
+  clientState,
   nextLabel,
   nextDisabled,
   blockMsg,
@@ -105,7 +107,7 @@ export const QuoteSummaryDesktop: React.FC<QuoteSummaryDesktopProps> = ({
           )}
           <div className="flex justify-between text-[#1A1A1A]">
             <span className="text-[#5C5F62]">
-              {totals.gst ? `GST ${totals.gst}%` : 'GST'}
+              {totals.gst ? formatGstLabel(totals.gst, clientState) : 'GST'}
             </span>
             <span>{totals.gst ? fmt(totals.gstAmt) : 'Not added'}</span>
           </div>

@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
-import { buildLines, Selection } from '@/lib/quote/pricing';
+import { buildLines, getGstRates, Selection } from '@/lib/quote/pricing';
 import { getCatalogue } from '@/lib/quote/catalogue';
 import { itemKey, validatePriceAdjustments } from '@/lib/quote/adjust';
 import { verifySessionToken, COOKIE_NAME } from '@/lib/quote/auth';
+import { LEAD_SOURCES } from '@/lib/quote/types';
 
 export const maxDuration = 60;
 
@@ -37,7 +38,7 @@ const submissionSchema = z.object({
     appTier: z.enum(['essential', 'standard', 'advanced']).default('standard'),
     support: z.boolean().default(false),
     addons: z.record(z.number()).optional().default({}),
-    gst: z.enum(['0', '9', '18']).default('18'),
+    gst: z.union([z.string(), z.number()]).optional(),
     currency: z.enum(['INR', 'USD', 'EUR']).default('INR'),
     discount: z.number().min(0).max(100).default(0),
     note: z.string().default(''),
@@ -53,10 +54,10 @@ const submissionSchema = z.object({
       state: z.string().optional().default(''),
       address: z.string().optional().default(''),
       gstin: z.string().optional().default(''),
-      source: z.string().optional().default(''),
+      source: z.enum(LEAD_SOURCES).optional(),
       startTiming: z.string().optional().default(''),
       website: z.string().optional().default(''),
-      notes: z.string().optional().default(''),
+      notes: z.string().max(1000, 'Notes must be at most 1000 characters').optional().default(''),
       hp: z.string().optional().default(''), // honeypot
     })
     .superRefine((val, ctx) => {
@@ -158,6 +159,21 @@ export async function POST(req: NextRequest) {
 
     // 4. Server-side reconstruction of lines from live catalogue (never trust client prices)
     const catalogue = await getCatalogue();
+    const allowedGstRates = getGstRates(catalogue);
+    const defaultGst = catalogue.settings?.defaultGst ?? 18;
+    const gstNum =
+      selection.gst !== undefined && selection.gst !== ''
+        ? Number(selection.gst)
+        : selection.currency === 'INR'
+        ? defaultGst
+        : 0;
+    if (!Number.isFinite(gstNum) || !allowedGstRates.includes(gstNum)) {
+      return NextResponse.json(
+        { ok: false, error: `Invalid GST rate. Allowed rates: ${allowedGstRates.join(', ')}%` },
+        { status: 400 }
+      );
+    }
+
     const rawLines = buildLines(selection as Selection, catalogue);
     if (rawLines.length === 0) {
       return NextResponse.json(
@@ -229,12 +245,16 @@ export async function POST(req: NextRequest) {
         state: client.country === 'India' ? client.state.trim() : '',
         country: client.country || 'India',
         gstin: client.gstin ? client.gstin.trim() : '',
+        source: client.source || (mode === 'team' ? 'Team' : 'Website quote'),
+        startTiming: (client.startTiming || '').trim(),
+        website: (client.website || '').trim(),
+        notes: (client.notes || '').trim(),
       },
       items,
       opts: {
         createdBy,
         currency: selection.currency,
-        gst: Number(selection.gst),
+        gst: gstNum,
         discount: Number(selection.discount || 0),
         discountNote: selection.note || '',
       },

@@ -25,6 +25,8 @@ import {
   getAppOptions,
   getAppTiers,
   getMoreAddons,
+  getGstRates,
+  formatGstLabel,
   linesForService,
   totals as calcTotals,
   thirdPartyCosts,
@@ -32,7 +34,12 @@ import {
   formatINR,
 } from '@/lib/quote/pricing';
 import { CatalogueData, FALLBACK_CATALOGUE } from '@/lib/quote/catalogue-types';
-import { ClientDetails, DEFAULT_CLIENT } from '@/lib/quote/types';
+import {
+  ClientDetails,
+  DEFAULT_CLIENT,
+  detectLeadSourceFromParams,
+  LEAD_SOURCES,
+} from '@/lib/quote/types';
 import { INDIAN_STATES_AND_UTS } from '@/lib/quote/states';
 import { QuoteHeader, TopStep } from './QuoteHeader';
 import { QuoteSummaryDesktop, ServiceGroupDisplay } from './QuoteSummaryDesktop';
@@ -48,6 +55,7 @@ import { trackEvent } from '@/lib/metaPixel';
 
 const STORAGE_SEL_KEY = 'adspeek_quote_selection';
 const STORAGE_CLI_KEY = 'adspeek_quote_client';
+const STORAGE_UTM_KEY = 'adspeek_quote_utm';
 
 interface QuoteBuilderProps {
   mode: 'customer' | 'team';
@@ -95,14 +103,42 @@ export const QuoteBuilder: React.FC<QuoteBuilderProps> = ({ mode, catalogue = FA
   });
 
   const [client, setClient] = useState<ClientDetails>(() => {
+    const defaultSrc = mode === 'team' ? 'Team' : 'Website quote';
     if (typeof window !== 'undefined') {
       try {
         const cached = sessionStorage.getItem(STORAGE_CLI_KEY);
-        if (cached) return { ...DEFAULT_CLIENT, ...JSON.parse(cached) };
+        if (cached) {
+          const parsed = JSON.parse(cached);
+          const validSrc = LEAD_SOURCES.includes(parsed.source) ? parsed.source : defaultSrc;
+          return { ...DEFAULT_CLIENT, ...parsed, source: validSrc };
+        }
       } catch {}
     }
-    return DEFAULT_CLIENT;
+    return { ...DEFAULT_CLIENT, source: defaultSrc };
   });
+
+  // Capture UTM / click IDs on first load for customer lead source detection
+  useEffect(() => {
+    if (typeof window === 'undefined' || mode !== 'customer') return;
+    try {
+      const sp = new URLSearchParams(window.location.search);
+      const fbclid = sp.get('fbclid');
+      const gclid = sp.get('gclid');
+      const utm_source = sp.get('utm_source');
+
+      let stored: { fbclid?: string | null; gclid?: string | null; utm_source?: string | null } = {};
+      if (fbclid || gclid || utm_source) {
+        stored = { fbclid, gclid, utm_source };
+        sessionStorage.setItem(STORAGE_UTM_KEY, JSON.stringify(stored));
+      } else {
+        const raw = sessionStorage.getItem(STORAGE_UTM_KEY);
+        if (raw) stored = JSON.parse(raw);
+      }
+
+      const detected = detectLeadSourceFromParams(stored);
+      setClient((prev) => (prev.source === detected ? prev : { ...prev, source: detected }));
+    } catch {}
+  }, [mode]);
 
   // Rep auth info (for team mode)
   const [staffUser, setStaffUser] = useState<{ name: string; email: string } | null>(null);
@@ -987,13 +1023,16 @@ export const QuoteBuilder: React.FC<QuoteBuilderProps> = ({ mode, catalogue = FA
                       />
                     </div>
                     <div className="flex flex-col gap-1.5">
-                      <label className="text-sm font-medium text-[#1A1A1A]">Lead source</label>
+                      <label className="text-sm font-medium text-[#1A1A1A]">
+                        Where did this lead come from? *
+                      </label>
                       <select
-                        value={client.source}
+                        required
+                        value={client.source || 'Team'}
                         onChange={(e) => setClient({ ...client, source: e.target.value })}
                         className="min-h-[46px] px-3 border border-[#8C9196] rounded-xl bg-white text-sm"
                       >
-                        {['Meta ads', 'Google search', 'Referral', 'Outbound', 'Repeat client'].map((s) => (
+                        {LEAD_SOURCES.map((s) => (
                           <option key={s} value={s}>
                             {s}
                           </option>
@@ -1018,6 +1057,7 @@ export const QuoteBuilder: React.FC<QuoteBuilderProps> = ({ mode, catalogue = FA
                       <label className="text-sm font-medium text-[#1A1A1A]">Internal notes</label>
                       <textarea
                         rows={3}
+                        maxLength={1000}
                         value={client.notes}
                         onChange={(e) => setClient({ ...client, notes: e.target.value })}
                         placeholder="Internal notes about the client requirements or budget"
@@ -2332,45 +2372,35 @@ export const QuoteBuilder: React.FC<QuoteBuilderProps> = ({ mode, catalogue = FA
                       + Add another service
                     </button>
 
-                    {/* GST & Currency controls */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-2">
-                      {/* GST */}
-                      <div className="bg-white border border-[#E3E3E3] rounded-2xl p-5 flex flex-col gap-2.5 shadow-sm">
-                        <h2 className="m-0 text-base font-semibold text-[#1A1A1A]">GST</h2>
-                        <div
-                          role="radiogroup"
-                          className="flex gap-1.5 bg-[#F6F6F7] rounded-xl p-1"
-                        >
-                          {[
-                            ['0', 'No GST'],
-                            ['9', '9%'],
-                            ['18', '18%'],
-                          ].map(([val, label]) => {
-                            const on = selection.gst === val;
-                            return (
-                              <button
-                                key={val}
-                                type="button"
-                                role="radio"
-                                aria-checked={on}
-                                onClick={() => setSelection({ ...selection, gst: val as any })}
-                                className={`flex-1 min-h-[38px] rounded-lg text-sm font-semibold transition-colors cursor-pointer ${
-                                  on
-                                    ? 'bg-white text-[#1A1A1A] shadow-sm'
-                                    : 'bg-transparent text-[#5C5F62] hover:text-[#1A1A1A]'
-                                }`}
-                              >
-                                {label}
-                              </button>
-                            );
-                          })}
+                    {/* GST (team flow only) & Currency controls */}
+                    <div className={`grid grid-cols-1 ${isStaff ? 'sm:grid-cols-2' : ''} gap-4 mt-2`}>
+                      {/* GST (team flow only) */}
+                      {isStaff && (
+                        <div className="bg-white border border-[#E3E3E3] rounded-2xl p-5 flex flex-col gap-2.5 shadow-sm">
+                          <label htmlFor="team-gst-select" className="m-0 text-base font-semibold text-[#1A1A1A]">
+                            GST %
+                          </label>
+                          <select
+                            id="team-gst-select"
+                            value={selection.gst}
+                            onChange={(e) => setSelection({ ...selection, gst: e.target.value })}
+                            className="min-h-[44px] px-3 border border-[#8C9196] rounded-xl bg-white text-sm font-medium text-[#1A1A1A]"
+                          >
+                            {getGstRates(catalogue).map((rate) => (
+                              <option key={rate} value={String(rate)}>
+                                {rate === 0 ? 'No GST (0%)' : `${rate}% (${formatGstLabel(rate, client.state)})`}
+                              </option>
+                            ))}
+                          </select>
+                          <p className="m-0 text-xs text-[#5C5F62]">
+                            {selection.currency !== 'INR'
+                              ? 'Quotes billed outside India usually carry no GST (export of services under LUT). Check with your CA.'
+                              : Number(selection.gst) > 0
+                              ? `${formatGstLabel(Number(selection.gst), client.state)} · Claimable with a GSTIN.`
+                              : 'No GST added to this quote.'}
+                          </p>
                         </div>
-                        <p className="m-0 text-xs text-[#5C5F62]">
-                          {selection.currency !== 'INR'
-                            ? 'Quotes billed outside India usually carry no GST (export of services under LUT). Check with your CA.'
-                            : 'Added to the quote and invoice. Claimable with a GSTIN.'}
-                        </p>
-                      </div>
+                      )}
 
                       {/* Currency */}
                       <div className="bg-white border border-[#E3E3E3] rounded-2xl p-5 flex flex-col gap-2.5 shadow-sm">
@@ -2392,11 +2422,12 @@ export const QuoteBuilder: React.FC<QuoteBuilderProps> = ({ mode, catalogue = FA
                                 role="radio"
                                 aria-checked={on}
                                 onClick={() => {
-                                  const newCur = c as any;
+                                  const newCur = c as 'INR' | 'USD' | 'EUR';
+                                  const defaultInrGst = String(catalogue.settings?.defaultGst ?? 18);
                                   setSelection({
                                     ...selection,
                                     currency: newCur,
-                                    gst: newCur === 'INR' ? (selection.currency === 'INR' ? selection.gst : '18') : '0',
+                                    gst: newCur === 'INR' ? (selection.currency === 'INR' ? selection.gst : defaultInrGst) : '0',
                                   });
                                 }}
                                 className={`flex-1 min-h-[38px] rounded-lg text-sm font-semibold transition-colors cursor-pointer ${
@@ -2528,6 +2559,7 @@ export const QuoteBuilder: React.FC<QuoteBuilderProps> = ({ mode, catalogue = FA
                     gst={selection.gst}
                     currency={selection.currency}
                     note={selection.note}
+                    clientState={client.state}
                     catalogue={catalogue}
                     onChangeItems={(nextItems) => {
                       const nextOverrides: Record<string, number> = {};
@@ -2718,6 +2750,7 @@ export const QuoteBuilder: React.FC<QuoteBuilderProps> = ({ mode, catalogue = FA
                   groups={serviceGroups}
                   totals={totals}
                   currency={selection.currency}
+                  clientState={client.state}
                   nextLabel={nextLabel}
                   nextDisabled={nextDisabled}
                   blockMsg={blockMsg}
