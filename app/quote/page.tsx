@@ -1,6 +1,9 @@
 import { Metadata } from 'next';
 import { Suspense } from 'react';
 import { QuoteBuilder } from '@/components/quote/QuoteBuilder';
+import { getCatalogue } from '@/lib/quote/catalogue';
+
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: 'Instant Quote & Project Estimate | adspeek',
@@ -11,7 +14,9 @@ export const metadata: Metadata = {
   },
 };
 
-export default function QuotePage() {
+export default async function QuotePage() {
+  const catalogue = await getCatalogue();
+
   return (
     <Suspense
       fallback={
@@ -27,7 +32,7 @@ export default function QuotePage() {
         </div>
       }
     >
-      <QuoteBuilder mode="customer" />
+      <QuoteBuilder mode="customer" catalogue={catalogue} />
     </Suspense>
   );
 }

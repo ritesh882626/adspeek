@@ -8,33 +8,30 @@ import {
   ServiceKey,
   ORDER_SERVICES,
   SERVICES,
-  PLANS,
-  DZ,
-  DESIGNS,
-  TOOLS,
-  TB,
-  SX,
-  GOALS,
+  BATCH_SIZE,
+  getServicesMeta,
+  getShopifyPlans,
+  getShopifyDesigns,
+  getShopifyTools,
+  getShopifyExtras,
+  getShopifyQtyRates,
+  getMetaGoals,
   getTiers,
   getCreatives,
-  AUTOS,
-  AB,
-  BUNDLES,
-  WEBS,
-  APPS,
+  getAutoOptions,
+  getAutoBundles,
+  getWebOptions,
+  getWebAddons,
+  getAppOptions,
   getAppTiers,
+  getMoreAddons,
   linesForService,
   totals as calcTotals,
   thirdPartyCosts,
   formatCurrency,
   formatINR,
-  BATCH,
-  BATCH_SIZE,
-  COLL,
-  INSTALL,
-  PAGE,
-  TRACKING,
 } from '@/lib/quote/pricing';
+import { CatalogueData, FALLBACK_CATALOGUE } from '@/lib/quote/catalogue-types';
 import { ClientDetails, DEFAULT_CLIENT } from '@/lib/quote/types';
 import { INDIAN_STATES_AND_UTS } from '@/lib/quote/states';
 import { QuoteHeader, TopStep } from './QuoteHeader';
@@ -47,11 +44,32 @@ const STORAGE_CLI_KEY = 'adspeek_quote_client';
 
 interface QuoteBuilderProps {
   mode: 'customer' | 'team';
+  catalogue?: CatalogueData;
 }
 
-export const QuoteBuilder: React.FC<QuoteBuilderProps> = ({ mode }) => {
+export const QuoteBuilder: React.FC<QuoteBuilderProps> = ({ mode, catalogue = FALLBACK_CATALOGUE }) => {
   const router = useRouter();
   const searchParams = useSearchParams();
+
+  const servicesMeta = useMemo(() => getServicesMeta(catalogue), [catalogue]);
+  const PLANS = useMemo(() => getShopifyPlans(catalogue), [catalogue]);
+  const DESIGNS = useMemo(() => getShopifyDesigns(catalogue), [catalogue]);
+  const DZ = useMemo(() => Object.fromEntries(DESIGNS.map((d) => [d.id, d])), [DESIGNS]);
+  const TOOLS = useMemo(() => getShopifyTools(catalogue), [catalogue]);
+  const SX = useMemo(() => getShopifyExtras(catalogue), [catalogue]);
+  const qtyRates = useMemo(() => getShopifyQtyRates(catalogue), [catalogue]);
+  const BATCH = qtyRates.batch?.price ?? 2500;
+  const COLL = qtyRates.collection?.price ?? 250;
+  const INSTALL = qtyRates.install?.price ?? 1000;
+  const GOALS = useMemo(() => getMetaGoals(catalogue), [catalogue]);
+  const BUNDLES = useMemo(() => getAutoBundles(catalogue), [catalogue]);
+  const AUTOS = useMemo(() => getAutoOptions(catalogue), [catalogue]);
+  const AB = useMemo(() => Object.fromEntries(AUTOS.map((a) => [a.id, a])), [AUTOS]);
+  const WEBS = useMemo(() => getWebOptions(catalogue), [catalogue]);
+  const webAddons = useMemo(() => getWebAddons(catalogue), [catalogue]);
+  const PAGE = webAddons.page?.price ?? 3000;
+  const TRACKING = webAddons.tracking?.price ?? 7500;
+  const APPS = useMemo(() => getAppOptions(catalogue), [catalogue]);
 
   // 1. Initial State Initialization
   const initialStep = searchParams.get('step') || (mode === 'team' ? 'client' : 'start');
@@ -171,9 +189,9 @@ export const QuoteBuilder: React.FC<QuoteBuilderProps> = ({ mode }) => {
 
   const serviceGroups: ServiceGroupDisplay[] = useMemo(() => {
     return visibleCartServices.map((k) => {
-      const sv = SERVICES[k];
+      const sv = servicesMeta[k];
       const isAdding = !selection.cart[k];
-      const lines = linesForService(k, selection);
+      const lines = linesForService(k, selection, catalogue);
       return {
         k,
         name: sv.name,
@@ -182,19 +200,19 @@ export const QuoteBuilder: React.FC<QuoteBuilderProps> = ({ mode }) => {
         lines,
       };
     });
-  }, [visibleCartServices, selection]);
+  }, [visibleCartServices, selection, servicesMeta, catalogue]);
 
   const allLines = useMemo(() => {
     return serviceGroups.flatMap((g) => g.lines);
   }, [serviceGroups]);
 
   const totals = useMemo(() => {
-    return calcTotals(allLines, selection);
-  }, [allLines, selection]);
+    return calcTotals(allLines, selection, catalogue);
+  }, [allLines, selection, catalogue]);
 
   const thirdPartyList = useMemo(() => {
-    return thirdPartyCosts(selection, selection.currency);
-  }, [selection]);
+    return thirdPartyCosts(selection, selection.currency, catalogue);
+  }, [selection, catalogue]);
 
   const cartCount = ORDER_SERVICES.filter((k) => selection.cart[k]).length;
   const isWork = !['start', 'login', 'done'].includes(step);
@@ -515,7 +533,7 @@ export const QuoteBuilder: React.FC<QuoteBuilderProps> = ({ mode }) => {
   };
 
   // Currency helper
-  const fmt = (n: number) => formatCurrency(n, selection.currency);
+  const fmt = (n: number) => formatCurrency(n, selection.currency, catalogue);
 
   // Sub-steps for active service
   const serviceSubSteps = inSvc
@@ -935,9 +953,9 @@ export const QuoteBuilder: React.FC<QuoteBuilderProps> = ({ mode }) => {
                 {step === 'pick' && (
                   <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
                     {ORDER_SERVICES.map((k) => {
-                      const sv = SERVICES[k];
+                      const sv = servicesMeta[k];
                       const inCart = !!selection.cart[k];
-                      const lines = inCart ? linesForService(k, selection) : [];
+                      const lines = inCart ? linesForService(k, selection, catalogue) : [];
                       const totOnce = lines.filter((l) => l.billing !== 'Monthly').reduce((a, l) => a + l.amount, 0);
                       const totMonth = lines.filter((l) => l.billing === 'Monthly').reduce((a, l) => a + l.amount, 0);
 
@@ -1037,11 +1055,8 @@ export const QuoteBuilder: React.FC<QuoteBuilderProps> = ({ mode }) => {
                             <span className="text-2xl font-bold tracking-tight text-[#1A1A1A]">{fmt(p.price)}</span>
                             <span className="text-xs text-[#5C5F62]"> one-time</span>
                           </div>
-                          <p className="m-0 text-xs text-[#5C5F62]">
-                            <s>{fmt(p.value)}</s> if bought separately
-                          </p>
                           <ul className="m-0 p-0 pl-4 text-xs text-[#1A1A1A] flex flex-col gap-1 flex-grow">
-                            <li>{DZ[p.design].name}</li>
+                            <li>{DZ[p.design]?.name || 'Custom store design + setup'}</li>
                             <li>
                               {p.batches * BATCH_SIZE} products · {p.collections} collections
                             </li>
@@ -1175,8 +1190,8 @@ export const QuoteBuilder: React.FC<QuoteBuilderProps> = ({ mode }) => {
                       <h2 className="m-0 mb-3 text-base font-semibold text-[#1A1A1A]">Store design</h2>
                       {selection.plan ? (
                         <div className="bg-[#F1F8F5] border border-[#B4E1CC] rounded-xl p-4 text-sm text-[#0C5132]">
-                          {DZ[PLANS.find((p) => p.id === selection.plan)!.design].name} is included in your{' '}
-                          {PLANS.find((p) => p.id === selection.plan)!.name} plan.
+                          {DZ[PLANS.find((p) => p.id === selection.plan)?.design || 'custom']?.name || 'Custom store design + setup'} is included in your{' '}
+                          {PLANS.find((p) => p.id === selection.plan)?.name} plan.
                         </div>
                       ) : (
                         <div className="flex flex-col gap-2.5">
@@ -1317,13 +1332,14 @@ export const QuoteBuilder: React.FC<QuoteBuilderProps> = ({ mode }) => {
 
                     {(() => {
                       const curPlan = PLANS.find((p) => p.id === selection.plan);
-                      const inPlan = (id: string) => !!curPlan && curPlan.tools.includes(id);
+                      const inPlan = (t: (typeof TOOLS)[number]) =>
+                        !!curPlan && (curPlan.includesIds.includes(t.itemId) || curPlan.tools.includes(t.id));
 
                       // Categories
                       const cats = Array.from(new Set(TOOLS.map((t) => t.cat)));
 
                       return cats.map((cat) => {
-                        const catTools = TOOLS.filter((t) => t.cat === cat && !inPlan(t.id));
+                        const catTools = TOOLS.filter((t) => t.cat === cat && !inPlan(t));
                         if (catTools.length === 0) return null;
 
                         return (
@@ -1386,6 +1402,7 @@ export const QuoteBuilder: React.FC<QuoteBuilderProps> = ({ mode }) => {
                 {step === 'sh-extras' && (
                   <div className="flex flex-col gap-4">
                     {/* Extra app installs */}
+                    {qtyRates.install && (
                     <div
                       className={`rounded-xl p-4 flex flex-wrap gap-3 items-center justify-between ${
                         selection.installs > 0
@@ -1394,9 +1411,9 @@ export const QuoteBuilder: React.FC<QuoteBuilderProps> = ({ mode }) => {
                       }`}
                     >
                       <div className="flex-1 min-w-[200px]">
-                        <h3 className="m-0 text-base font-semibold text-[#1A1A1A]">Extra app install + settings</h3>
+                        <h3 className="m-0 text-base font-semibold text-[#1A1A1A]">{qtyRates.install.name}</h3>
                         <p className="m-0 text-xs text-[#5C5F62]">
-                          Any other Shopify app: install, connect and set standard settings.
+                          {qtyRates.install.description || 'Any other Shopify app: install, connect and set standard settings.'}
                         </p>
                       </div>
                       <div className="text-right">
@@ -1422,11 +1439,13 @@ export const QuoteBuilder: React.FC<QuoteBuilderProps> = ({ mode }) => {
                         </button>
                       </div>
                     </div>
+                    )}
 
-                    {/* SX rows */}
+                    {/* SX & unmapped Shopify rows */}
                     {SX.map((x) => {
-                      const on = !!selection.sx[x.id];
-                      const isQuote = !x.fee;
+                      const isEach = x.unit === 'each' || x.unit === 'per batch';
+                      const qty = selection.addons?.[x.itemId] ?? (selection.sx[x.id] ? 1 : 0);
+                      const on = qty > 0;
                       return (
                         <div
                           key={x.id}
@@ -1442,25 +1461,56 @@ export const QuoteBuilder: React.FC<QuoteBuilderProps> = ({ mode }) => {
                           </div>
                           <div className="text-right">
                             <div className="text-base font-semibold text-[#1A1A1A]">
-                              {x.fee ? fmt(x.fee) : x.from ? `From ${fmt(x.from)}` : 'Quoted on call'}
+                              {fmt(x.fee)}{isEach ? ' each' : ''}
                             </div>
                           </div>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setSelection({
-                                ...selection,
-                                sx: { ...selection.sx, [x.id]: !on },
-                              })
-                            }
-                            className={`min-h-[40px] px-4 rounded-xl text-sm font-semibold cursor-pointer ${
-                              on
-                                ? 'bg-[#008060] text-white'
-                                : 'border border-[#1A1A1A] bg-white text-[#1A1A1A]'
-                            }`}
-                          >
-                            {on ? (isQuote ? 'Requested' : 'Added') : isQuote ? 'Request' : 'Add'}
-                          </button>
+                          {isEach ? (
+                            <div className="flex items-center border border-[#1A1A1A] rounded-xl overflow-hidden bg-white">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setSelection({
+                                    ...selection,
+                                    addons: { ...(selection.addons || {}), [x.itemId]: Math.max(0, qty - 1) },
+                                  })
+                                }
+                                className="w-11 h-11 border-0 bg-transparent text-lg font-semibold cursor-pointer hover:bg-gray-50"
+                              >
+                                −
+                              </button>
+                              <span className="min-w-[36px] text-center font-semibold text-sm">{qty}</span>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setSelection({
+                                    ...selection,
+                                    addons: { ...(selection.addons || {}), [x.itemId]: qty + 1 },
+                                  })
+                                }
+                                className="w-11 h-11 border-0 bg-transparent text-lg font-semibold cursor-pointer hover:bg-gray-50"
+                              >
+                                +
+                              </button>
+                            </div>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setSelection({
+                                  ...selection,
+                                  sx: { ...selection.sx, [x.id]: !on },
+                                  addons: { ...(selection.addons || {}), [x.itemId]: on ? 0 : 1 },
+                                })
+                              }
+                              className={`min-h-[40px] px-4 rounded-xl text-sm font-semibold cursor-pointer ${
+                                on
+                                  ? 'bg-[#008060] text-white'
+                                  : 'border border-[#1A1A1A] bg-white text-[#1A1A1A]'
+                              }`}
+                            >
+                              {on ? 'Added' : 'Add'}
+                            </button>
+                          )}
                         </div>
                       );
                     })}
@@ -1588,6 +1638,7 @@ export const QuoteBuilder: React.FC<QuoteBuilderProps> = ({ mode }) => {
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     {BUNDLES.map((b) => {
                       const on = !!selection.bundles[b.id];
+                      const separateTotal = b.items.reduce((acc, id) => acc + (AB[id]?.fee || 0), 0);
                       return (
                         <div
                           key={b.id}
@@ -1607,12 +1658,14 @@ export const QuoteBuilder: React.FC<QuoteBuilderProps> = ({ mode }) => {
                           <div>
                             <span className="text-2xl font-bold tracking-tight text-[#1A1A1A]">{fmt(b.price)}</span>
                           </div>
-                          <p className="m-0 text-xs text-[#5C5F62]">
-                            <s>{fmt(b.value)}</s> if bought separately
-                          </p>
+                          {separateTotal > b.price && (
+                            <p className="m-0 text-xs text-[#5C5F62]">
+                              <s>{fmt(separateTotal)}</s> if bought separately
+                            </p>
+                          )}
                           <ul className="m-0 p-0 pl-4 text-xs text-[#1A1A1A] flex flex-col gap-1 flex-grow">
                             {b.items.map((id) => (
-                              <li key={id}>{AB[id].name}</li>
+                              <li key={id}>{AB[id]?.name || id}</li>
                             ))}
                           </ul>
                           <button
@@ -1796,7 +1849,7 @@ export const QuoteBuilder: React.FC<QuoteBuilderProps> = ({ mode }) => {
                       const curWeb = WEBS.find((w) => w.id === selection.web);
                       return (
                         <>
-                          {curWeb && curWeb.extra && (
+                          {curWeb && curWeb.extra && webAddons.page && (
                             <div
                               className={`rounded-xl p-4 flex flex-wrap gap-3 items-center justify-between ${
                                 selection.extraPages > 0
@@ -1846,6 +1899,7 @@ export const QuoteBuilder: React.FC<QuoteBuilderProps> = ({ mode }) => {
                           )}
 
                           {/* Tracking Setup */}
+                          {webAddons.tracking && (
                           <div
                             className={`rounded-xl p-4 flex flex-wrap gap-3 items-center justify-between ${
                               selection.webAdd.tracking
@@ -1882,6 +1936,7 @@ export const QuoteBuilder: React.FC<QuoteBuilderProps> = ({ mode }) => {
                               {selection.webAdd.tracking ? 'Added' : 'Add'}
                             </button>
                           </div>
+                          )}
 
                           {/* Website Care Plan */}
                           <div

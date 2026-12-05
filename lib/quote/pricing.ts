@@ -1,222 +1,391 @@
-/**
- * AdsPeek Quote Builder — Core Pricing Engine
- * Ported faithfully from quote-system/prototype/quote-builder-prototype.html
- */
+import { CatalogueData, CatalogueItem, FALLBACK_CATALOGUE } from './catalogue-types';
+import {
+  APP_DISPLAY_META,
+  AUTO_DISPLAY_META,
+  catalogueById,
+  DEFAULT_PLAN_INCLUDES,
+  DESIGN_ID_MAP,
+  extractAfterDot,
+  META_GOAL_DISPLAY,
+  PLAN_ID_MAP,
+  REVERSE_TOOL_ID_MAP,
+  SHOPIFY_QTY_IDS,
+  SX_ID_MAP,
+  TOOL_ID_MAP,
+  TOOL_THIRD_PARTY_META,
+  WEB_DISPLAY_META,
+} from './catalogue-map';
 
-// ================= CONSTANTS & RATES =================
+// ================= CURRENCY & SETTINGS =================
 export const RATES = {
-  INR: 1,
-  USD: 94.85,
-  EUR: 108.68,
+  INR: FALLBACK_CATALOGUE.settings.fx.INR,
+  USD: FALLBACK_CATALOGUE.settings.fx.USD,
+  EUR: FALLBACK_CATALOGUE.settings.fx.EUR,
 } as const;
 
-export type Currency = keyof typeof RATES;
+export type Currency = 'INR' | 'USD' | 'EUR';
 
-export const PLAN_OFF = 0.15;
-export const BUNDLE_OFF = 0.15;
-export const FREE_DISC = 10; // Discounts above this require a note
-
-export const BATCH = 2500;
 export const BATCH_SIZE = 25;
-export const COLL = 250;
-export const INSTALL = 1000;
-export const PAGE = 3000;
-export const TRACKING = 7500;
 
-export const MILESTONES = [
-  { label: 'To book', percent: 10 },
-  { label: 'At scope / design sign-off', percent: 30 },
-  { label: 'Before launch', percent: 60 },
-] as const;
-
-// Helper: midpoint rounded to nearest r
-export function mid(a: number, b: number, r: number): number {
-  return Math.round((a + b) / 2 / r) * r;
+export function getFreeDiscount(catalogue: CatalogueData = FALLBACK_CATALOGUE): number {
+  return catalogue.settings?.freeDiscount ?? 10;
 }
 
-// Currency formatting helpers
+export function getMilestones(catalogue: CatalogueData = FALLBACK_CATALOGUE) {
+  const m = catalogue.settings?.milestones ?? [10, 30, 60];
+  return [
+    { label: 'To book', percent: m[0] },
+    { label: 'At scope / design sign-off', percent: m[1] },
+    { label: 'Before launch', percent: m[2] },
+  ] as const;
+}
+
+export const MILESTONES = getMilestones(FALLBACK_CATALOGUE);
+export const FREE_DISC = getFreeDiscount(FALLBACK_CATALOGUE);
+
 export function formatINR(n: number): string {
   return '₹' + Math.round(n).toLocaleString('en-IN');
 }
 
-export function formatCurrency(n: number, cur: Currency = 'INR'): string {
+export function formatCurrency(
+  n: number,
+  cur: Currency = 'INR',
+  catalogue: CatalogueData = FALLBACK_CATALOGUE
+): string {
   if (cur === 'INR') return formatINR(n);
-  const rate = RATES[cur];
+  const fx = catalogue.settings?.fx ?? RATES;
+  const rate = fx[cur] || RATES[cur];
   const symbol = cur === 'USD' ? '$' : '€';
   return symbol + Math.round(n / rate).toLocaleString('en-US');
 }
 
-// ================= SHOPIFY DATA =================
+// ================= SHOPIFY DATA (CATALOGUE-DRIVEN) =================
 export interface DesignOption {
   id: 'theme' | 'premium' | 'custom';
+  itemId: string;
   name: string;
   why: string;
   fee: number;
 }
 
-export const DESIGNS: DesignOption[] = [
-  { id: 'theme', name: 'Theme store design', why: 'A free Shopify theme customised to your brand: homepage, core pages and policies.', fee: 14000 },
-  { id: 'premium', name: 'Premium custom design', why: 'Custom-designed homepage, collection and product page templates.', fee: 25000 },
-  { id: 'custom', name: 'Fully custom design', why: 'Every template custom-designed with conversion-focused layouts.', fee: 45000 },
-];
-
-export const DZ: Record<string, DesignOption> = Object.fromEntries(DESIGNS.map((d) => [d.id, d]));
+export function getShopifyDesigns(catalogue: CatalogueData = FALLBACK_CATALOGUE): DesignOption[] {
+  const byId = catalogueById(catalogue);
+  const order: Array<'theme' | 'premium' | 'custom'> = ['theme', 'premium', 'custom'];
+  const list: DesignOption[] = [];
+  for (const id of order) {
+    const itemId = DESIGN_ID_MAP[id];
+    const row = byId[itemId];
+    if (row) {
+      list.push({
+        id,
+        itemId,
+        name: row.name,
+        why: row.description,
+        fee: row.price,
+      });
+    }
+  }
+  return list;
+}
 
 export interface ToolOption {
-  id: string;
+  id: string; // key used in selection.tools (legacy key if mapped, else catalogue id)
+  itemId: string; // catalogue item id
   name: string;
   cat: string;
   why: string;
   fee: number;
+  unit: string;
   min: number;
   typ: number;
 }
 
-export const TOOLS: ToolOption[] = [
-  ['shopify', 'Shopify Basic setup', 'Store platform', 'Store, checkout, products, orders and inventory set up on Shopify.', 3000, 1499, 1994],
-  ['domain', 'Custom domain', 'Store platform', 'Connect your own .com or .in domain.', 500, 70, 120],
-  ['razorpay', 'Razorpay payments', 'Payments & shipping', 'Accept UPI, cards, netbanking and wallets.', 1500, 0, 0],
-  ['shiprocket', 'Shiprocket shipping', 'Payments & shipping', 'Compare couriers, print labels and track shipments.', 2000, 0, 0],
-  ['ga4', 'Google Analytics 4', 'Tracking & analytics', 'See where visitors come from and what they buy.', 2500, 0, 0],
-  ['pixel', 'Meta Pixel + Conversions API', 'Tracking & analytics', 'Track sales from Facebook and Instagram ads.', 2500, 0, 0],
-  ['gads', 'Google Ads conversion tracking', 'Tracking & analytics', 'Measure purchases from Google Ads.', 2000, 0, 0],
-  ['clarity', 'Microsoft Clarity heatmaps', 'Tracking & analytics', 'Session recordings and heatmaps to spot friction.', 2500, 0, 0],
-  ['looker', 'Looker Studio dashboard', 'Tracking & analytics', 'Ads, traffic and sales in one report.', 5000, 0, 0],
-  ['judgeme', 'Judge.me reviews', 'Sales & conversion', 'Star ratings and photo reviews to build trust.', 1500, 0, 1500],
-  ['reconvert', 'ReConvert post-purchase upsells', 'Sales & conversion', 'Thank-you-page offers to raise order value.', 3000, 0, 1500],
-  ['inbox', 'Shopify Inbox live chat', 'Customer chat & support', 'Live chat from your Shopify admin.', 1000, 0, 0],
-  ['wabiz', 'WhatsApp Business App', 'Customer chat & support', 'Reply to customers and share your catalogue on WhatsApp.', 1000, 0, 0],
-  ['freshdesk', 'Freshdesk helpdesk', 'Customer chat & support', 'Ticketing and multi-channel support.', 6000, 0, 2500],
-  ['fbig', 'Facebook & Instagram shop', 'Marketing & automation', 'Sync your catalogue to Facebook and Instagram.', 2000, 0, 0],
-  ['shopemail', 'Shopify Email', 'Marketing & automation', 'Newsletters and simple marketing emails.', 1000, 0, 0],
-  ['interakt', 'Interakt WhatsApp automation', 'Marketing & automation', 'Order updates, cart reminders and broadcasts on WhatsApp.', 5000, 999, 2500],
-  ['klaviyo', 'Klaviyo email flows', 'Marketing & automation', 'Welcome, abandoned checkout and post-purchase flows.', 6000, 0, 3000],
-  ['nector', 'Nector loyalty & rewards', 'Marketing & automation', 'Points, rewards and referrals.', 7000, 0, 3000],
-  ['flow', 'Shopify Flow automations', 'Operations', 'Auto-tag orders, alerts and inventory actions.', 3000, 0, 0],
-  ['make', 'Make automations', 'Operations', 'Connect Shopify to sheets, CRM and accounting.', 5000, 0, 1000],
-  ['codfirm', 'Cashfree CODFIRM', 'Operations', 'Confirm COD orders by OTP to cut fake orders.', 4000, 0, 2000],
-  ['returnprime', 'Return Prime returns portal', 'Operations', 'Self-serve returns and exchanges.', 5000, 0, 2000],
-  ['zohobooks', 'Zoho Books (GST accounting)', 'Operations', 'GST invoicing, accounting and reconciliation.', 3000, 0, 899],
-  ['zohoinv', 'Zoho Inventory', 'Operations', 'Stock, purchase orders and multi-channel inventory.', 6000, 0, 1499],
-].map(([id, name, cat, why, fee, min, typ]) => ({
-  id: id as string,
-  name: name as string,
-  cat: cat as string,
-  why: why as string,
-  fee: fee as number,
-  min: min as number,
-  typ: typ as number,
-}));
+export function getShopifyTools(catalogue: CatalogueData = FALLBACK_CATALOGUE): ToolOption[] {
+  const rows = catalogue.items
+    .filter((it) => it.service === 'Shopify store' && it.id.startsWith('sh-tool-'))
+    .sort((a, b) => a.sort - b.sort);
 
-export const TB: Record<string, ToolOption> = Object.fromEntries(TOOLS.map((t) => [t.id, t]));
-
-export const LAUNCH_TOOLS = ['shopify', 'domain', 'razorpay', 'shiprocket', 'ga4', 'pixel', 'clarity', 'judgeme', 'inbox', 'fbig', 'shopemail', 'wabiz'];
-export const GROWTH_TOOLS = LAUNCH_TOOLS.filter((x) => x !== 'wabiz').concat(['gads', 'interakt', 'klaviyo', 'codfirm', 'returnprime', 'zohobooks', 'flow']);
-export const SCALE_TOOLS = GROWTH_TOOLS.concat(['freshdesk', 'zohoinv', 'nector', 'reconvert', 'looker', 'make']);
+  return rows.map((row) => {
+    const legacyKey = REVERSE_TOOL_ID_MAP[row.id] || row.id;
+    const tp = TOOL_THIRD_PARTY_META[row.id] || { cat: 'More tools', min: 0, typ: 0 };
+    return {
+      id: legacyKey,
+      itemId: row.id,
+      name: row.name,
+      cat: tp.cat,
+      why: row.description,
+      fee: row.price,
+      unit: row.unit,
+      min: tp.min,
+      typ: tp.typ,
+    };
+  });
+}
 
 export interface PlanOption {
   id: 'launch' | 'growth' | 'scale';
+  itemId: string;
   name: string;
   band: string;
   goal: string;
   design: 'theme' | 'premium' | 'custom';
   batches: number;
   collections: number;
-  tools: string[];
-  value: number;
+  includesIds: string[]; // catalogue Item IDs included in plan
+  tools: string[]; // legacy/tool keys included in plan
   price: number;
+  description: string;
 }
 
-export const PLANS: PlanOption[] = ([
-  { id: 'launch' as const, name: 'Launch', band: '₹0–₹1 lakh', goal: 'Launch and win first customers', design: 'theme' as const, batches: 1, collections: 5, tools: LAUNCH_TOOLS },
-  { id: 'growth' as const, name: 'Growth', band: '₹1–₹5 lakh', goal: 'Convert more and recover carts', design: 'premium' as const, batches: 4, collections: 10, tools: GROWTH_TOOLS },
-  { id: 'scale' as const, name: 'Scale', band: '₹5–₹20 lakh', goal: 'Repeat purchases and smooth operations', design: 'custom' as const, batches: 12, collections: 20, tools: SCALE_TOOLS },
-]).map((p) => {
-  const value = DZ[p.design].fee + p.batches * BATCH + p.collections * COLL + p.tools.reduce((a, id) => a + TB[id].fee, 0);
-  const price = Math.round(value * (1 - PLAN_OFF));
-  return { ...p, value, price };
-});
+const PLAN_META: Record<'launch' | 'growth' | 'scale', { band: string; goal: string }> = {
+  launch: { band: '₹0–₹1 lakh', goal: 'Launch and win first customers' },
+  growth: { band: '₹1–₹5 lakh', goal: 'Convert more and recover carts' },
+  scale: { band: '₹5–₹20 lakh', goal: 'Repeat purchases and smooth operations' },
+};
+
+export function getShopifyPlans(catalogue: CatalogueData = FALLBACK_CATALOGUE): PlanOption[] {
+  const byId = catalogueById(catalogue);
+  const order: Array<'launch' | 'growth' | 'scale'> = ['launch', 'growth', 'scale'];
+  const list: PlanOption[] = [];
+
+  for (const id of order) {
+    const itemId = PLAN_ID_MAP[id];
+    const row = byId[itemId];
+    if (!row) continue;
+
+    const defaults = DEFAULT_PLAN_INCLUDES[id];
+    const includesIds = row.includes && row.includes.length > 0 ? row.includes : defaults.tools;
+    const toolKeys = includesIds.map((cid) => REVERSE_TOOL_ID_MAP[cid] || cid);
+
+    list.push({
+      id,
+      itemId,
+      name: row.name.replace(/\s+plan$/i, ''),
+      band: PLAN_META[id].band,
+      goal: PLAN_META[id].goal,
+      design: defaults.design,
+      batches: defaults.batches,
+      collections: defaults.collections,
+      includesIds,
+      tools: toolKeys,
+      price: row.price,
+      description: row.description,
+    });
+  }
+  return list;
+}
 
 export interface ExtraServiceOption {
   id: string;
+  itemId: string;
   name: string;
   why: string;
-  fee?: number;
-  from?: number;
+  fee: number;
+  unit: string;
 }
 
-export const SX: ExtraServiceOption[] = [
-  { id: 'acct', name: 'Accounting / inventory integration', why: 'Connect one standard app with basic product and order sync.', fee: 6000 },
-  { id: 'crm', name: 'CRM / ERP integration', why: 'Discovery, field mapping, testing and data migration.', from: 25000 },
-  { id: 'api', name: 'Custom API / middleware work', why: 'A small, scoped integration built for your workflow.', from: 15000 },
-  { id: 'care', name: 'Monthly store care', why: 'Updates, fixes, new banners and small changes every month.' },
-];
+export function getShopifyExtras(catalogue: CatalogueData = FALLBACK_CATALOGUE): ExtraServiceOption[] {
+  const byId = catalogueById(catalogue);
+  const list: ExtraServiceOption[] = [];
+  const seen = new Set<string>();
 
-// ================= META ADS DATA =================
-export interface MetaGoal {
-  id: string;
-  name: string;
-  kpi: string;
-  setup: number;
-  m: [number, number];
-  c: [number, number];
+  // Legacy SX keys that exist in catalogue
+  for (const [key, itemId] of Object.entries(SX_ID_MAP)) {
+    const row = byId[itemId];
+    if (row) {
+      seen.add(itemId);
+      list.push({
+        id: key,
+        itemId,
+        name: row.name,
+        why: row.description,
+        fee: row.price,
+        unit: row.unit,
+      });
+    }
+  }
+
+  // Unmapped sh-* rows (not design, not plan, not qty, not sh-tool-*)
+  const reserved = new Set<string>([
+    ...Object.values(DESIGN_ID_MAP),
+    ...Object.values(PLAN_ID_MAP),
+    ...Object.values(SHOPIFY_QTY_IDS),
+  ]);
+
+  const unmapped = catalogue.items
+    .filter(
+      (it) =>
+        it.service === 'Shopify store' &&
+        !it.id.startsWith('sh-tool-') &&
+        !reserved.has(it.id) &&
+        !seen.has(it.id)
+    )
+    .sort((a, b) => a.sort - b.sort);
+
+  for (const row of unmapped) {
+    list.push({
+      id: row.id,
+      itemId: row.id,
+      name: row.name,
+      why: row.description,
+      fee: row.price,
+      unit: row.unit,
+    });
+  }
+
+  return list;
 }
 
-export const GOALS: MetaGoal[] = [
-  ['ecom', 'Sell products online', 'purchases and ROAS', 7500, [10000, 25000], [8000, 30000]],
-  ['leads', 'Enquiries & quote requests', 'qualified leads', 5000, [8000, 20000], [5000, 20000]],
-  ['whatsapp', 'WhatsApp conversations', 'qualified chats', 4000, [7000, 18000], [5000, 18000]],
-  ['local', 'Local calls & visits', 'calls and enquiries', 4000, [7000, 15000], [4000, 15000]],
-  ['brand', 'Brand launch & awareness', 'reach and video views', 4000, [7000, 15000], [8000, 30000]],
-  ['traffic', 'Website traffic', 'engaged visits', 4000, [7000, 15000], [4000, 12000]],
-  ['app', 'App installs', 'activated users', 10000, [12000, 30000], [8000, 25000]],
-  ['event', 'Event & webinar sign-ups', 'registrations', 5000, [8000, 18000], [5000, 15000]],
-  ['hiring', 'Hiring & applications', 'qualified applicants', 5000, [8000, 20000], [5000, 15000]],
-  ['consult', 'High-ticket consultations', 'booked appointments', 7500, [10000, 25000], [8000, 25000]],
-].map(([id, name, kpi, setup, m, c]) => ({
-  id: id as string,
-  name: name as string,
-  kpi: kpi as string,
-  setup: setup as number,
-  m: m as [number, number],
-  c: c as [number, number],
-}));
+export function getShopifyQtyRates(catalogue: CatalogueData = FALLBACK_CATALOGUE) {
+  const byId = catalogueById(catalogue);
+  const prod = byId[SHOPIFY_QTY_IDS.batches];
+  const coll = byId[SHOPIFY_QTY_IDS.collections];
+  const inst = byId[SHOPIFY_QTY_IDS.installs];
+  return {
+    batch: prod ? { itemId: prod.id, name: prod.name, description: prod.description, price: prod.price } : null,
+    collection: coll ? { itemId: coll.id, name: coll.name, description: coll.description, price: coll.price } : null,
+    install: inst ? { itemId: inst.id, name: inst.name, description: inst.description, price: inst.price } : null,
+  };
+}
 
+// ================= META ADS DATA (CATALOGUE-DRIVEN) =================
 export interface MetaTier {
   id: 'starter' | 'growth' | 'scale';
+  itemId: string;
   name: string;
   band: string;
   fee: number;
   what: string[];
 }
 
-export function getTiers(goal: MetaGoal): MetaTier[] {
-  return [
-    { id: 'starter', name: 'Starter', band: 'up to ₹50,000', fee: goal.m[0], what: ['1–2 campaigns', 'Weekly optimisation', 'Monthly report'] },
-    { id: 'growth', name: 'Growth', band: '₹50,000–₹1.5 lakh', fee: mid(goal.m[0], goal.m[1], 500), what: ['Up to 4 campaigns', 'A/B tests and retargeting', 'Fortnightly report'] },
-    { id: 'scale', name: 'Scale', band: '₹1.5–₹3 lakh', fee: goal.m[1], what: ['Full-funnel campaigns', 'Weekly review call', 'CRM feedback loop'] },
-  ];
-}
-
 export interface MetaCreative {
   id: 'none' | 'lite' | 'standard' | 'pro';
+  itemId: string;
   name: string;
   what: string;
   fee: number;
 }
 
-export function getCreatives(goal: MetaGoal): MetaCreative[] {
-  return [
-    { id: 'none', name: 'Own creatives', what: 'You supply the ad designs', fee: 0 },
-    { id: 'lite', name: 'Lite', what: '4 static ads a month', fee: goal.c[0] },
-    { id: 'standard', name: 'Standard', what: '8 static ads + 2 short videos a month', fee: mid(goal.c[0], goal.c[1], 500) },
-    { id: 'pro', name: 'Pro', what: '12 static ads + 4 short videos a month', fee: goal.c[1] },
-  ];
+export interface MetaGoal {
+  id: string;
+  name: string;
+  kpi: string;
+  setupItemId: string;
+  setup: number;
+  setupName: string;
+  setupDesc: string;
+  tiers: MetaTier[];
+  creatives: MetaCreative[];
 }
 
-// ================= AUTOMATIONS DATA =================
+const TIER_BANDS: Record<'starter' | 'growth' | 'scale', { name: string; band: string; what: string[] }> = {
+  starter: { name: 'Starter', band: 'up to ₹50,000', what: ['1–2 campaigns', 'Weekly optimisation', 'Monthly report'] },
+  growth: { name: 'Growth', band: '₹50,000–₹1.5 lakh', what: ['Up to 4 campaigns', 'A/B tests and retargeting', 'Fortnightly report'] },
+  scale: { name: 'Scale', band: '₹1.5–₹3 lakh', what: ['Full-funnel campaigns', 'Weekly review call', 'CRM feedback loop'] },
+};
+
+const CREATIVE_META: Record<'lite' | 'standard' | 'pro', { name: string; what: string }> = {
+  lite: { name: 'Lite', what: '4 static ads a month' },
+  standard: { name: 'Standard', what: '8 static ads + 2 short videos a month' },
+  pro: { name: 'Pro', what: '12 static ads + 4 short videos a month' },
+};
+
+export function getMetaGoals(catalogue: CatalogueData = FALLBACK_CATALOGUE): MetaGoal[] {
+  const metaRows = catalogue.items
+    .filter((it) => it.service === 'Meta Ads')
+    .sort((a, b) => a.sort - b.sort);
+
+  const grouped: Record<string, Record<string, CatalogueItem>> = {};
+  const goalOrder: string[] = [];
+
+  for (const row of metaRows) {
+    const match = /^m-([a-z0-9]+)-(setup|starter|growth|scale|cr-lite|cr-std|cr-pro)$/.exec(row.id);
+    if (!match) continue;
+    const [, goalId, suffix] = match;
+    if (!grouped[goalId]) {
+      grouped[goalId] = {};
+      goalOrder.push(goalId);
+    }
+    grouped[goalId][suffix] = row;
+  }
+
+  const goals: MetaGoal[] = [];
+  for (const goalId of goalOrder) {
+    const map = grouped[goalId];
+    const setupRow = map.setup;
+    const anyRow = setupRow || map.starter || map.growth || map.scale;
+    if (!anyRow) continue;
+
+    const display = META_GOAL_DISPLAY[goalId];
+    const name = display ? display.name : extractAfterDot(anyRow.name);
+    const kpi = display ? display.kpi : 'campaign results';
+
+    const tiers: MetaTier[] = [];
+    for (const tId of ['starter', 'growth', 'scale'] as const) {
+      const r = map[tId];
+      if (r) {
+        tiers.push({
+          id: tId,
+          itemId: r.id,
+          name: TIER_BANDS[tId].name,
+          band: TIER_BANDS[tId].band,
+          fee: r.price,
+          what: TIER_BANDS[tId].what,
+        });
+      }
+    }
+
+    const creatives: MetaCreative[] = [
+      { id: 'none', itemId: '', name: 'Own creatives', what: 'You supply the ad designs', fee: 0 },
+    ];
+    for (const [suffix, cId] of [
+      ['cr-lite', 'lite'],
+      ['cr-std', 'standard'],
+      ['cr-pro', 'pro'],
+    ] as const) {
+      const r = map[suffix];
+      if (r) {
+        creatives.push({
+          id: cId,
+          itemId: r.id,
+          name: CREATIVE_META[cId].name,
+          what: r.description || CREATIVE_META[cId].what,
+          fee: r.price,
+        });
+      }
+    }
+
+    if (tiers.length === 0) continue;
+
+    goals.push({
+      id: goalId,
+      name,
+      kpi,
+      setupItemId: setupRow ? setupRow.id : '',
+      setup: setupRow ? setupRow.price : 0,
+      setupName: setupRow ? setupRow.name : `Meta Ads setup · ${name}`,
+      setupDesc: setupRow ? setupRow.description : 'Account, pixel, events, campaigns',
+      tiers,
+      creatives,
+    });
+  }
+
+  return goals;
+}
+
+export function getTiers(goal: MetaGoal): MetaTier[] {
+  return goal.tiers;
+}
+
+export function getCreatives(goal: MetaGoal): MetaCreative[] {
+  return goal.creatives;
+}
+
+// ================= AUTOMATIONS DATA (CATALOGUE-DRIVEN) =================
 export interface AutomationOption {
-  id: string;
+  id: string; // e.g., 'leadcrm' or 'a-newthing'
+  itemId: string; // 'a-leadcrm'
+  monItemId: string; // 'a-leadcrm-mon'
   name: string;
   cat: string;
   why: string;
@@ -226,54 +395,73 @@ export interface AutomationOption {
   soft: string;
 }
 
-export const AUTOS: AutomationOption[] = [
-  ['leadcrm', 'Lead capture to CRM', 'Leads & sales', 'Capture each lead, check details, assign an owner and notify sales.', 5000, 1500, 'Low', '₹0–₹3,000'],
-  ['alert', 'Instant lead alerts', 'Leads & sales', 'Alert the right salesperson and escalate if nobody responds.', 3000, 1000, 'Low', '₹0–₹2,500'],
-  ['report', 'Daily performance report', 'Leads & sales', 'Spend, leads, cost per lead and sales every morning.', 10000, 3000, 'Medium', '₹0–₹5,000'],
-  ['waorders', 'WhatsApp order updates', 'Online store', 'Order, shipping and delivery updates on WhatsApp.', 5000, 2000, 'Medium', '₹1,000–₹5,000+'],
-  ['abandoned', 'Abandoned checkout recovery', 'Online store', 'Timed reminders that bring shoppers back.', 5000, 2000, 'Medium', '₹0–₹5,000+'],
-  ['invoice', 'Invoice & accounting sync', 'Online store', 'Invoices with customer and GST details, automatically.', 8000, 2500, 'Medium', '₹500–₹3,000'],
-  ['stock', 'Low-stock alerts', 'Online store', 'Alert and reorder task when stock runs low.', 4000, 1000, 'Low', '₹0–₹2,000'],
-  ['booking', 'Appointment reminders', 'Operations', 'Confirm bookings and remind customers and staff.', 6000, 2000, 'Medium', '₹500–₹4,000'],
-  ['docs', 'Document generation', 'Operations', 'Fill templates, create PDFs, save and email them.', 8000, 2500, 'Medium', '₹0–₹3,000'],
-  ['approval', 'Approval workflows', 'Operations', 'Route requests to approvers and record decisions.', 10000, 3000, 'Medium', '₹1,000–₹5,000'],
-  ['sync', 'Cross-system data sync', 'Operations', 'Keep CRM, ERP, sheets and databases in step.', 15000, 5000, 'High', '₹1,000–₹10,000+'],
-  ['ai', 'AI email & document processing', 'Operations', 'Sort emails and documents, pull out fields, draft replies for review.', 15000, 5000, 'High', '₹2,000–₹15,000+'],
-].map(([id, name, cat, why, fee, mon, level, soft]) => ({
-  id: id as string,
-  name: name as string,
-  cat: cat as string,
-  why: why as string,
-  fee: fee as number,
-  mon: mon as number,
-  level: level as string,
-  soft: soft as string,
-}));
+export function getAutoOptions(catalogue: CatalogueData = FALLBACK_CATALOGUE): AutomationOption[] {
+  const byId = catalogueById(catalogue);
+  const setupRows = catalogue.items
+    .filter(
+      (it) =>
+        it.service === 'Automations' &&
+        it.id.startsWith('a-') &&
+        !it.id.startsWith('a-b-') &&
+        !it.id.endsWith('-mon')
+    )
+    .sort((a, b) => a.sort - b.sort);
 
-export const AB: Record<string, AutomationOption> = Object.fromEntries(AUTOS.map((a) => [a.id, a]));
+  return setupRows.map((row) => {
+    const key = row.id.slice(2); // strip 'a-'
+    const monRow = byId[`${row.id}-mon`];
+    const meta = AUTO_DISPLAY_META[row.id] || { cat: 'Operations', level: 'Medium', soft: 'varies by usage' };
+    return {
+      id: key,
+      itemId: row.id,
+      monItemId: monRow ? monRow.id : '',
+      name: row.name,
+      cat: meta.cat,
+      why: row.description,
+      fee: row.price,
+      mon: monRow ? monRow.price : 0,
+      level: meta.level,
+      soft: meta.soft,
+    };
+  });
+}
 
 export interface AutomationBundle {
-  id: string;
+  id: string; // e.g., 'lead'
+  itemId: string; // 'a-b-lead'
   name: string;
   who: string;
-  items: string[];
-  value: number;
+  items: string[]; // automation option keys (without 'a-')
+  includesIds: string[]; // raw catalogue IDs
   price: number;
 }
 
-export const BUNDLES: AutomationBundle[] = [
-  { id: 'lead', name: 'Lead engine', who: 'For businesses running ads for enquiries', items: ['leadcrm', 'alert', 'report'] },
-  { id: 'store', name: 'Store autopilot', who: 'For online stores', items: ['waorders', 'abandoned', 'invoice', 'stock'] },
-  { id: 'office', name: 'Back-office autopilot', who: 'For teams buried in admin', items: ['docs', 'approval', 'sync'] },
-].map((b) => {
-  const value = b.items.reduce((a, id) => a + AB[id].fee, 0);
-  const price = Math.round(value * (1 - BUNDLE_OFF));
-  return { ...b, value, price };
-});
+export function getAutoBundles(catalogue: CatalogueData = FALLBACK_CATALOGUE): AutomationBundle[] {
+  const bundleRows = catalogue.items
+    .filter((it) => it.service === 'Automations' && it.id.startsWith('a-b-'))
+    .sort((a, b) => a.sort - b.sort);
 
-// ================= WEBSITES DATA =================
+  return bundleRows.map((row) => {
+    const key = row.id.slice(4); // strip 'a-b-'
+    const includesIds = row.includes || [];
+    const items = includesIds.map((id) => (id.startsWith('a-') ? id.slice(2) : id));
+    return {
+      id: key,
+      itemId: row.id,
+      name: row.name.replace(/\s+bundle$/i, ''),
+      who: row.description,
+      items,
+      includesIds,
+      price: row.price,
+    };
+  });
+}
+
+// ================= WEBSITES DATA (CATALOGUE-DRIVEN) =================
 export interface WebsiteOption {
-  id: 'landing' | 'business' | 'corporate';
+  id: string; // 'landing' | 'business' | 'corporate' | etc.
+  itemId: string;
+  careItemId: string;
   name: string;
   goal: string;
   price: number;
@@ -283,13 +471,65 @@ export interface WebsiteOption {
   extra: boolean;
 }
 
-export const WEBS: WebsiteOption[] = [
-  { id: 'landing', name: 'Landing page', goal: 'Turn ad traffic into enquiries', price: 12000, pages: 'One page: offer, proof, benefits, FAQs, form, thank-you page', time: '3–7 days', maint: 1500, extra: false },
-  { id: 'business', name: 'Business website', goal: 'Credibility and enquiries', price: 25000, pages: 'Up to 6 pages: home, services, about, case studies, contact, blog', time: '1–3 weeks', maint: 2500, extra: true },
-  { id: 'corporate', name: 'Corporate website', goal: 'Several service lines, team-managed', price: 60000, pages: 'Up to 15 pages with CMS, blog, forms and SEO foundations', time: '3–6 weeks', maint: 5000, extra: true },
-];
+export function getWebOptions(catalogue: CatalogueData = FALLBACK_CATALOGUE): WebsiteOption[] {
+  const byId = catalogueById(catalogue);
+  const webRows = catalogue.items
+    .filter(
+      (it) =>
+        it.service === 'Website' &&
+        it.id.startsWith('w-') &&
+        !it.id.endsWith('-care') &&
+        it.id !== 'w-page' &&
+        it.id !== 'w-tracking'
+    )
+    .sort((a, b) => a.sort - b.sort);
 
-// ================= APPS DATA =================
+  return webRows.map((row) => {
+    const key = row.id.slice(2);
+    const careRow = byId[`${row.id}-care`];
+    const meta = WEB_DISPLAY_META[row.id] || {
+      goal: row.description,
+      pages: row.description,
+      time: '1–3 weeks',
+      extra: true,
+    };
+    return {
+      id: key,
+      itemId: row.id,
+      careItemId: careRow ? careRow.id : '',
+      name: row.name,
+      goal: meta.goal,
+      price: row.price,
+      pages: meta.pages,
+      time: meta.time,
+      maint: careRow ? careRow.price : 0,
+      extra: meta.extra,
+    };
+  });
+}
+
+export function getWebAddons(catalogue: CatalogueData = FALLBACK_CATALOGUE) {
+  const byId = catalogueById(catalogue);
+  const page = byId['w-page'];
+  const tracking = byId['w-tracking'];
+  return {
+    page: page ? { itemId: page.id, name: page.name, description: page.description, price: page.price } : null,
+    tracking: tracking ? { itemId: tracking.id, name: tracking.name, description: tracking.description, price: tracking.price } : null,
+  };
+}
+
+// ================= APPS DATA (CATALOGUE-DRIVEN) =================
+export interface AppTierOption {
+  id: 'essential' | 'standard' | 'advanced';
+  itemId: string;
+  supItemId: string;
+  name: string;
+  price: number;
+  weeks: string;
+  sup: number;
+  what: string[];
+}
+
 export interface AppOption {
   id: string;
   name: string;
@@ -299,45 +539,107 @@ export interface AppOption {
   w: [number, number];
   sup: [number, number];
   soft: string;
+  tiers: AppTierOption[];
 }
 
-export const APPS: AppOption[] = [
-  ['mvp', 'MVP web app', 'Validate an idea with the core features', 75000, 250000, [3, 8], [5000, 20000], '₹0–₹8,000'],
-  ['portal', 'Customer portal / dashboard', 'Customers log in to see status, documents, invoices', 150000, 400000, [5, 10], [10000, 30000], '₹2,000–₹15,000'],
-  ['booking', 'Booking / appointment app', 'Slots, bookings, reminders and rescheduling', 150000, 450000, [6, 12], [10000, 35000], '₹3,000–₹20,000'],
-  ['internal', 'Internal business tool', 'Replace spreadsheets and manual work', 50000, 250000, [2, 8], [5000, 25000], '₹1,000–₹12,000'],
-  ['integration', 'Custom integration / API', 'Connect your business systems reliably', 50000, 300000, [2, 8], [5000, 30000], '₹1,000–₹15,000'],
-  ['mobile', 'Mobile app (iOS + Android)', 'One cross-platform app with a backend', 250000, 1000000, [8, 20], [15000, 60000], '₹2,000–₹20,000'],
-  ['ai', 'AI-enabled app', 'Assistant, search, extraction or copilot', 200000, 1000000, [6, 16], [15000, 75000], '₹5,000–₹50,000+'],
-  ['saas', 'SaaS product', 'Software with teams, plans and billing', 300000, 1200000, [10, 20], [20000, 80000], '₹5,000–₹40,000'],
-  ['marketplace', 'Marketplace / multi-vendor', 'Buyers, sellers, orders and commissions', 400000, 1500000, [12, 24], [25000, 100000], '₹8,000–₹50,000'],
-].map(([id, name, need, lo, hi, w, sup, soft]) => ({
-  id: id as string,
-  name: name as string,
-  need: need as string,
-  lo: lo as number,
-  hi: hi as number,
-  w: w as [number, number],
-  sup: sup as [number, number],
-  soft: soft as string,
-}));
+export function getAppOptions(catalogue: CatalogueData = FALLBACK_CATALOGUE): AppOption[] {
+  const byId = catalogueById(catalogue);
+  const appRows = catalogue.items
+    .filter((it) => it.service === 'Web & mobile apps')
+    .sort((a, b) => a.sort - b.sort);
 
-export interface AppTierOption {
-  id: 'essential' | 'standard' | 'advanced';
-  name: string;
-  price: number;
-  weeks: string;
-  sup: number;
-  what: string[];
+  const grouped: Record<string, Record<string, CatalogueItem>> = {};
+  const appOrder: string[] = [];
+
+  for (const row of appRows) {
+    const match = /^ap-([a-z0-9]+)-(essential|standard|advanced)$/.exec(row.id);
+    if (!match) continue;
+    const [, appId, tierId] = match;
+    if (!grouped[appId]) {
+      grouped[appId] = {};
+      appOrder.push(appId);
+    }
+    grouped[appId][tierId] = row;
+  }
+
+  const list: AppOption[] = [];
+  for (const appId of appOrder) {
+    const map = grouped[appId];
+    const meta = APP_DISPLAY_META[appId] || { w: [4, 12] as [number, number], soft: 'varies by usage' };
+    const wm = Math.round((meta.w[0] + meta.w[1]) / 2);
+
+    const tiers: AppTierOption[] = [];
+    const tierDefs: Array<{ id: 'essential' | 'standard' | 'advanced'; name: string; weeks: string; what: string[] }> = [
+      { id: 'essential', name: 'Essential', weeks: `${meta.w[0]}–${wm}`, what: ['Core workflow', 'One user type', 'Basic admin and analytics'] },
+      { id: 'standard', name: 'Standard', weeks: `${wm}–${meta.w[1]}`, what: ['Everything in Essential', 'User roles and notifications', 'Payments or 2 integrations, reports'] },
+      { id: 'advanced', name: 'Advanced', weeks: `${meta.w[1]}+`, what: ['Everything in Standard', 'More integrations and audit logs', 'Security and performance hardening'] },
+    ];
+
+    for (const td of tierDefs) {
+      const r = map[td.id];
+      if (!r) continue;
+      const supRow = byId[`${r.id}-sup`];
+      tiers.push({
+        id: td.id,
+        itemId: r.id,
+        supItemId: supRow ? supRow.id : '',
+        name: td.name,
+        price: r.price,
+        weeks: td.weeks,
+        sup: supRow ? supRow.price : 0,
+        what: td.what,
+      });
+    }
+
+    if (tiers.length === 0) continue;
+    const firstRow = map.essential || map.standard || map.advanced;
+    const baseName = firstRow.name.split('·')[0].trim();
+
+    list.push({
+      id: appId,
+      name: baseName,
+      need: firstRow.description || 'Custom software scoped for your workflow',
+      lo: tiers[0].price,
+      hi: tiers[tiers.length - 1].price,
+      w: meta.w,
+      sup: [tiers[0].sup, tiers[tiers.length - 1].sup],
+      soft: meta.soft,
+      tiers,
+    });
+  }
+
+  return list;
 }
 
 export function getAppTiers(app: AppOption): AppTierOption[] {
-  const wm = Math.round((app.w[0] + app.w[1]) / 2);
-  return [
-    { id: 'essential', name: 'Essential', price: app.lo, weeks: `${app.w[0]}–${wm}`, sup: app.sup[0], what: ['Core workflow', 'One user type', 'Basic admin and analytics'] },
-    { id: 'standard', name: 'Standard', price: mid(app.lo, app.hi, 5000), weeks: `${wm}–${app.w[1]}`, sup: mid(app.sup[0], app.sup[1], 500), what: ['Everything in Essential', 'User roles and notifications', 'Payments or 2 integrations, reports'] },
-    { id: 'advanced', name: 'Advanced', price: app.hi, weeks: `${app.w[1]}+`, sup: app.sup[1], what: ['Everything in Standard', 'More integrations and audit logs', 'Security and performance hardening'] },
-  ];
+  return app.tiers;
+}
+
+// ================= MORE ADD-ONS (UNMATCHED ACTIVE ROWS) =================
+export function getMoreAddons(serviceKey: ServiceKey, catalogue: CatalogueData = FALLBACK_CATALOGUE): CatalogueItem[] {
+  const svcName = SERVICES[serviceKey].name;
+  return catalogue.items
+    .filter((it) => {
+      if (it.service !== svcName) return false;
+      if (serviceKey === 'shopify') {
+        // Shopify unmatched rows already go into Tools/Extras
+        return false;
+      }
+      if (serviceKey === 'meta') {
+        return !/^m-[a-z0-9]+-(setup|starter|growth|scale|cr-lite|cr-std|cr-pro)$/.test(it.id);
+      }
+      if (serviceKey === 'auto') {
+        return !it.id.startsWith('a-');
+      }
+      if (serviceKey === 'web') {
+        return !it.id.startsWith('w-');
+      }
+      if (serviceKey === 'app') {
+        return !/^ap-[a-z0-9]+-(essential|standard|advanced)(-sup)?$/.test(it.id);
+      }
+      return true;
+    })
+    .sort((a, b) => a.sort - b.sort);
 }
 
 // ================= SERVICES META =================
@@ -356,8 +658,8 @@ export const SERVICES: Record<ServiceKey, ServiceMeta> = {
   shopify: {
     name: 'Shopify store',
     billing: 'One-time',
-    why: 'Store design, products, collections and 25 tools. Plans save 15%.',
-    from: PLANS[0].price,
+    why: 'Store design, products, collections and tools. Plans save 15%.',
+    from: getShopifyPlans(FALLBACK_CATALOGUE)[0]?.price ?? 19338,
     unit: '',
     steps: [['sh-plan', 'Plan'], ['sh-store', 'Store'], ['sh-tools', 'Tools'], ['sh-extras', 'Extras']],
   },
@@ -395,7 +697,48 @@ export const SERVICES: Record<ServiceKey, ServiceMeta> = {
   },
 };
 
+export function getServicesMeta(catalogue: CatalogueData = FALLBACK_CATALOGUE): Record<ServiceKey, ServiceMeta> {
+  const plans = getShopifyPlans(catalogue);
+  const designs = getShopifyDesigns(catalogue);
+  const shopifyMin = Math.min(
+    ...[...plans.map((p) => p.price), ...designs.map((d) => d.fee)].filter((n) => n > 0),
+    SERVICES.shopify.from
+  );
+
+  const metaGoals = getMetaGoals(catalogue);
+  const metaPrices = metaGoals.flatMap((g) => g.tiers.map((t) => t.fee)).filter((n) => n > 0);
+  const metaMin = metaPrices.length ? Math.min(...metaPrices) : SERVICES.meta.from;
+
+  const autoOpts = getAutoOptions(catalogue);
+  const autoMin = autoOpts.length ? Math.min(...autoOpts.map((a) => a.fee).filter((n) => n > 0)) : SERVICES.auto.from;
+
+  const webOpts = getWebOptions(catalogue);
+  const webMin = webOpts.length ? Math.min(...webOpts.map((w) => w.price).filter((n) => n > 0)) : SERVICES.web.from;
+
+  const appOpts = getAppOptions(catalogue);
+  const appMin = appOpts.length ? Math.min(...appOpts.map((a) => a.lo).filter((n) => n > 0)) : SERVICES.app.from;
+
+  return {
+    shopify: { ...SERVICES.shopify, from: shopifyMin },
+    meta: { ...SERVICES.meta, from: metaMin },
+    auto: { ...SERVICES.auto, from: autoMin },
+    web: { ...SERVICES.web, from: webMin },
+    app: { ...SERVICES.app, from: appMin },
+  };
+}
+
 export const ORDER_SERVICES: ServiceKey[] = ['shopify', 'meta', 'auto', 'web', 'app'];
+
+// Legacy snapshot exports for backwards compatibility in tests/imports
+export const PLANS = getShopifyPlans(FALLBACK_CATALOGUE);
+export const BUNDLES = getAutoBundles(FALLBACK_CATALOGUE);
+export const TOOLS = getShopifyTools(FALLBACK_CATALOGUE);
+export const DESIGNS = getShopifyDesigns(FALLBACK_CATALOGUE);
+export const GOALS = getMetaGoals(FALLBACK_CATALOGUE);
+export const AUTOS = getAutoOptions(FALLBACK_CATALOGUE);
+export const WEBS = getWebOptions(FALLBACK_CATALOGUE);
+export const APPS = getAppOptions(FALLBACK_CATALOGUE);
+export const SX = getShopifyExtras(FALLBACK_CATALOGUE);
 
 // ================= SELECTION TYPE =================
 export interface Selection {
@@ -419,7 +762,7 @@ export interface Selection {
   autos: Record<string, boolean>;
   monitor: boolean;
   // Website
-  web: 'landing' | 'business' | 'corporate' | null;
+  web: string | null;
   extraPages: number;
   webAdd: {
     tracking?: boolean;
@@ -429,6 +772,8 @@ export interface Selection {
   appType: string;
   appTier: 'essential' | 'standard' | 'advanced';
   support: boolean;
+  // Dynamic add-ons / extra item quantities (keyed by catalogue itemId)
+  addons?: Record<string, number>;
   // Global / Financial
   gst: '0' | '9' | '18';
   currency: Currency;
@@ -459,6 +804,7 @@ export const DEFAULT_SELECTION: Selection = {
   appType: 'mvp',
   appTier: 'standard',
   support: false,
+  addons: {},
   gst: '18',
   currency: 'INR',
   discount: 0,
@@ -467,138 +813,270 @@ export const DEFAULT_SELECTION: Selection = {
 
 // ================= LINE ITEMS GENERATION =================
 export interface QuoteLine {
+  itemId: string;
   service: string;
   serviceKey: ServiceKey;
   item: string;
   detail: string;
   billing: 'One-time' | 'Monthly' | 'Setup';
+  quantity: number;
+  listAmount: number;
   amount: number;
   quote?: boolean;
 }
 
-export function linesForService(k: ServiceKey, s: Selection): QuoteLine[] {
+export function linesForService(
+  k: ServiceKey,
+  s: Selection,
+  catalogue: CatalogueData = FALLBACK_CATALOGUE
+): QuoteLine[] {
   const L: QuoteLine[] = [];
   const serviceName = SERVICES[k].name;
 
-  const add = (item: string, detail: string, amount: number, billing: 'One-time' | 'Monthly' | 'Setup', quote?: boolean) => {
-    L.push({ service: serviceName, serviceKey: k, item, detail, billing, amount, quote: !!quote });
+  const add = (
+    itemId: string,
+    item: string,
+    detail: string,
+    amount: number,
+    billing: 'One-time' | 'Monthly' | 'Setup',
+    quantity = 1,
+    quote?: boolean
+  ) => {
+    L.push({
+      itemId,
+      service: serviceName,
+      serviceKey: k,
+      item,
+      detail,
+      billing,
+      quantity,
+      listAmount: amount,
+      amount,
+      quote: !!quote,
+    });
   };
 
   if (k === 'shopify') {
-    const plan = PLANS.find((p) => p.id === s.plan) || null;
-    const inPlan = (id: string) => !!plan && plan.tools.includes(id);
+    const plans = getShopifyPlans(catalogue);
+    const designs = getShopifyDesigns(catalogue);
+    const tools = getShopifyTools(catalogue);
+    const extras = getShopifyExtras(catalogue);
+    const qtyRates = getShopifyQtyRates(catalogue);
+
+    const plan = plans.find((p) => p.id === s.plan) || null;
+    const inPlan = (tool: ToolOption) =>
+      !!plan && (plan.includesIds.includes(tool.itemId) || plan.tools.includes(tool.id));
+
     const bMin = plan ? plan.batches : 0;
     const cMin = plan ? plan.collections : 0;
     const eb = Math.max(0, s.batches - bMin);
     const ec = Math.max(0, s.collections - cMin);
 
     if (s.enterprise) {
-      add('Enterprise Shopify', 'Call requested · quoted separately', 0, 'One-time', true);
+      add('sh-enterprise', 'Enterprise Shopify', 'Call requested · quoted separately', 0, 'One-time', 1, true);
     }
     if (plan) {
       add(
+        plan.itemId,
         plan.name + ' plan',
-        DZ[plan.design].name + ', ' + plan.batches * BATCH_SIZE + ' products, ' + plan.collections + ' collections, ' + plan.tools.length + ' tools · 15% off',
+        plan.description,
         plan.price,
-        'One-time'
+        'One-time',
+        1
       );
     }
     if (!plan && s.design) {
-      add(DZ[s.design].name, 'Store design', DZ[s.design].fee, 'One-time');
+      const d = designs.find((x) => x.id === s.design);
+      if (d) {
+        add(d.itemId, d.name, d.why || 'Store design', d.fee, 'One-time', 1);
+      }
     }
-    if (eb) {
-      add((plan ? 'Extra products' : 'Products') + ' (' + eb * BATCH_SIZE + ')', eb + ' × batch of 25', eb * BATCH, 'One-time');
+    if (eb && qtyRates.batch) {
+      add(
+        qtyRates.batch.itemId,
+        (plan ? 'Extra products' : 'Products') + ' (' + eb * BATCH_SIZE + ')',
+        `${eb} × batch of ${BATCH_SIZE}`,
+        eb * qtyRates.batch.price,
+        'One-time',
+        eb
+      );
     }
-    if (ec) {
-      add((plan ? 'Extra collections' : 'Collections') + ' (' + ec + ')', `₹${COLL} each`, ec * COLL, 'One-time');
+    if (ec && qtyRates.collection) {
+      add(
+        qtyRates.collection.itemId,
+        (plan ? 'Extra collections' : 'Collections') + ' (' + ec + ')',
+        `${formatINR(qtyRates.collection.price)} each`,
+        ec * qtyRates.collection.price,
+        'One-time',
+        ec
+      );
     }
-    TOOLS.forEach((t) => {
-      if (s.tools[t.id] && !inPlan(t.id)) {
-        add(t.name, 'Tool setup', t.fee, 'One-time');
+    tools.forEach((t) => {
+      const isChecked = !!s.tools[t.id] || !!s.tools[t.itemId];
+      if (isChecked && !inPlan(t)) {
+        add(t.itemId, t.name, 'Tool setup', t.fee, 'One-time', 1);
       }
     });
-    if (s.installs) {
-      add('Extra app installs (' + s.installs + ')', `₹${INSTALL} each`, s.installs * INSTALL, 'One-time');
+    if (s.installs && qtyRates.install) {
+      add(
+        qtyRates.install.itemId,
+        'Extra app installs (' + s.installs + ')',
+        `${formatINR(qtyRates.install.price)} each`,
+        s.installs * qtyRates.install.price,
+        'One-time',
+        s.installs
+      );
     }
     if (s.startPoint === 'migrate') {
-      add('Store migration', 'Quoted separately after a call', 0, 'One-time', true);
+      add('sh-migrate', 'Store migration', 'Quoted separately after a call', 0, 'One-time', 1, true);
     }
-    SX.forEach((x) => {
-      if (s.sx[x.id]) {
-        add(x.name, x.fee ? 'Service' : 'Quoted separately after a call', x.fee || 0, 'One-time', !x.fee);
+    extras.forEach((x) => {
+      const qty = s.addons?.[x.itemId] ?? (s.sx[x.id] || s.sx[x.itemId] ? 1 : 0);
+      if (qty > 0) {
+        const isEach = x.unit === 'each' || x.unit === 'per batch';
+        const effectiveQty = isEach ? qty : 1;
+        add(
+          x.itemId,
+          effectiveQty > 1 ? `${x.name} × ${effectiveQty}` : x.name,
+          isEach ? `${formatINR(x.fee)} each` : x.why || 'Service',
+          x.fee * effectiveQty,
+          'One-time',
+          effectiveQty
+        );
       }
     });
   }
 
   if (k === 'meta') {
-    const goal = GOALS.find((x) => x.id === s.goal) || GOALS[1];
-    const tiers = getTiers(goal);
-    const tier = tiers.find((x) => x.id === s.tier) || tiers[0];
-    const creatives = getCreatives(goal);
-    const creative = creatives.find((x) => x.id === s.creative) || creatives[0];
+    const goals = getMetaGoals(catalogue);
+    const goal = goals.find((x) => x.id === s.goal) || goals[1] || goals[0];
+    if (goal) {
+      const tier = goal.tiers.find((x) => x.id === s.tier) || goal.tiers[0];
+      const creative = goal.creatives.find((x) => x.id === s.creative) || goal.creatives[0];
 
-    add('Meta Ads ' + tier.name, goal.name + ' · ad spend ' + tier.band + '/mo', tier.fee, 'Monthly');
-    if (creative.fee) {
-      add('Creatives: ' + creative.name, creative.what, creative.fee, 'Monthly');
+      if (tier) {
+        add(tier.itemId, 'Meta Ads ' + tier.name, goal.name + ' · ad spend ' + tier.band + '/mo', tier.fee, 'Monthly', 1);
+      }
+      if (creative && creative.fee > 0) {
+        add(creative.itemId, 'Creatives: ' + creative.name, creative.what, creative.fee, 'Monthly', 1);
+      }
+      if (goal.setupItemId && goal.setup > 0) {
+        add(goal.setupItemId, goal.setupName, goal.setupDesc, goal.setup, 'Setup', 1);
+      }
     }
-    add('Meta Ads setup', 'Account, pixel, events, campaigns', goal.setup, 'Setup');
   }
 
   if (k === 'auto') {
-    const inBundle = (id: string) => BUNDLES.some((b) => s.bundles[b.id] && b.items.includes(id));
-    const selAutos = AUTOS.filter((a) => s.autos[a.id] || inBundle(a.id));
-    const monitorFee = selAutos.reduce((a, x) => a + x.mon, 0);
+    const bundles = getAutoBundles(catalogue);
+    const autos = getAutoOptions(catalogue);
+    const inBundle = (a: AutomationOption) =>
+      bundles.some((b) => (s.bundles[b.id] || s.bundles[b.itemId]) && (b.includesIds.includes(a.itemId) || b.items.includes(a.id)));
 
-    BUNDLES.forEach((b) => {
-      if (s.bundles[b.id]) {
-        add(b.name + ' bundle', b.items.length + ' automations · 15% off', b.price, 'One-time');
+    const selAutos = autos.filter((a) => s.autos[a.id] || s.autos[a.itemId] || inBundle(a));
+
+    bundles.forEach((b) => {
+      if (s.bundles[b.id] || s.bundles[b.itemId]) {
+        add(b.itemId, b.name + ' bundle', b.items.length + ' automations · 15% off', b.price, 'One-time', 1);
       }
     });
-    AUTOS.forEach((a) => {
-      if (s.autos[a.id] && !inBundle(a.id)) {
-        add(a.name, 'Automation setup', a.fee, 'One-time');
+    autos.forEach((a) => {
+      if ((s.autos[a.id] || s.autos[a.itemId]) && !inBundle(a)) {
+        add(a.itemId, a.name, 'Automation setup', a.fee, 'One-time', 1);
       }
     });
-    if (s.monitor && monitorFee) {
-      add('Monitoring & support', selAutos.length + ' automations', monitorFee, 'Monthly');
+    if (s.monitor) {
+      selAutos.forEach((a) => {
+        if (a.monItemId && a.mon > 0) {
+          add(a.monItemId, `Monitoring: ${a.name}`, 'Monthly monitoring & support', a.mon, 'Monthly', 1);
+        }
+      });
     }
   }
 
   if (k === 'web') {
-    const web = WEBS.find((w) => w.id === s.web) || null;
+    const webs = getWebOptions(catalogue);
+    const webAddons = getWebAddons(catalogue);
+    const web = webs.find((w) => w.id === s.web) || null;
     if (web) {
-      add(web.name, web.time, web.price, 'One-time');
-      if (s.extraPages && web.extra) {
-        add('Extra pages (' + s.extraPages + ')', `₹${PAGE} each`, s.extraPages * PAGE, 'One-time');
+      add(web.itemId, web.name, web.time, web.price, 'One-time', 1);
+      if (s.extraPages && web.extra && webAddons.page) {
+        add(
+          webAddons.page.itemId,
+          'Extra pages (' + s.extraPages + ')',
+          `${formatINR(webAddons.page.price)} each`,
+          s.extraPages * webAddons.page.price,
+          'One-time',
+          s.extraPages
+        );
       }
-      if (s.webAdd?.tracking) {
-        add('Tracking setup', 'GA4, Meta Pixel, Clarity', TRACKING, 'One-time');
+      if (s.webAdd?.tracking && webAddons.tracking) {
+        add(
+          webAddons.tracking.itemId,
+          webAddons.tracking.name,
+          webAddons.tracking.description || 'GA4, Meta Pixel, Clarity',
+          webAddons.tracking.price,
+          'One-time',
+          1
+        );
       }
-      if (s.webAdd?.maint) {
-        add('Website care plan', 'Updates, backups, small changes', web.maint, 'Monthly');
+      if (s.webAdd?.maint && web.careItemId && web.maint > 0) {
+        add(web.careItemId, 'Website care plan', 'Updates, backups, small changes', web.maint, 'Monthly', 1);
       }
     }
   }
 
   if (k === 'app') {
-    const app = APPS.find((a) => a.id === s.appType) || APPS[0];
-    const appTiers = getAppTiers(app);
-    const appT = appTiers.find((t) => t.id === s.appTier) || appTiers[1];
+    const apps = getAppOptions(catalogue);
+    const app = apps.find((a) => a.id === s.appType) || apps[0];
+    if (app) {
+      const appT = app.tiers.find((t) => t.id === s.appTier) || app.tiers[1] || app.tiers[0];
+      if (appT) {
+        add(
+          appT.itemId,
+          app.name + ' · ' + appT.name,
+          'About ' + appT.weeks + ' weeks · confirmed on a scoping call',
+          appT.price,
+          'One-time',
+          1
+        );
+        if (s.support && appT.supItemId && appT.sup > 0) {
+          add(appT.supItemId, 'App support', 'Fixes, updates, backups', appT.sup, 'Monthly', 1);
+        }
+      }
+    }
+  }
 
-    add(app.name + ' · ' + appT.name, 'About ' + appT.weeks + ' weeks · confirmed on a scoping call', appT.price, 'One-time');
-    if (s.support) {
-      add('App support', 'Fixes, updates, backups', appT.sup, 'Monthly');
+  // Unmatched "More add-ons" for non-Shopify services (Shopify extras are already handled above)
+  if (k !== 'shopify' && s.addons) {
+    const more = getMoreAddons(k, catalogue);
+    for (const row of more) {
+      const qty = s.addons[row.id] || 0;
+      if (qty > 0) {
+        const isEach = row.unit === 'each' || row.unit === 'per batch';
+        const effectiveQty = isEach ? qty : 1;
+        add(
+          row.id,
+          effectiveQty > 1 ? `${row.name} × ${effectiveQty}` : row.name,
+          row.description || 'Add-on',
+          row.price * effectiveQty,
+          row.billing,
+          effectiveQty
+        );
+      }
     }
   }
 
   return L;
 }
 
-export function buildLines(s: Selection): QuoteLine[] {
+export function buildLines(
+  s: Selection,
+  catalogue: CatalogueData = FALLBACK_CATALOGUE
+): QuoteLine[] {
   const lines: QuoteLine[] = [];
   ORDER_SERVICES.forEach((k) => {
     if (s.cart[k]) {
-      lines.push(...linesForService(k, s));
+      lines.push(...linesForService(k, s, catalogue));
     }
   });
   return lines;
@@ -636,7 +1114,11 @@ export interface QuoteTotals {
   milestones: MilestoneSummary[];
 }
 
-export function totals(lines: QuoteLine[], s: Selection): QuoteTotals {
+export function totals(
+  lines: QuoteLine[],
+  s: Selection,
+  catalogue: CatalogueData = FALLBACK_CATALOGUE
+): QuoteTotals {
   const sum = (billing: 'One-time' | 'Monthly' | 'Setup') =>
     lines.filter((l) => l.billing === billing && !l.quote).reduce((a, l) => a + l.amount, 0);
 
@@ -656,7 +1138,6 @@ export function totals(lines: QuoteLine[], s: Selection): QuoteTotals {
   const setupDiscounted = setupRaw * discountMultiplier;
   const discountAmt = subtotalRaw * (d / 100);
 
-  // Adjusted amounts (after discount and with GST)
   const once = onceDiscounted * gstMultiplier;
   const monthly = monthlyDiscounted * gstMultiplier;
   const setup = setupDiscounted * gstMultiplier;
@@ -664,10 +1145,10 @@ export function totals(lines: QuoteLine[], s: Selection): QuoteTotals {
 
   const gstAmt = (onceDiscounted + monthlyDiscounted + setupDiscounted) * (g / 100);
 
-  // Due to start: 10% of one-time (after disc + gst) + first month + setup
-  const dueToStart = (once * MILESTONES[0].percent) / 100 + monthly + setup;
+  const milestonesCfg = getMilestones(catalogue);
+  const dueToStart = (once * milestonesCfg[0].percent) / 100 + monthly + setup;
 
-  const milestones: MilestoneSummary[] = MILESTONES.map((m) => ({
+  const milestones: MilestoneSummary[] = milestonesCfg.map((m) => ({
     label: m.label,
     percent: m.percent,
     amount: (once * m.percent) / 100,
@@ -700,17 +1181,25 @@ export interface ThirdPartyCost {
   amount: string;
 }
 
-export function thirdPartyCosts(s: Selection, currency: Currency = 'INR'): ThirdPartyCost[] {
+export function thirdPartyCosts(
+  s: Selection,
+  currency: Currency = 'INR',
+  catalogue: CatalogueData = FALLBACK_CATALOGUE
+): ThirdPartyCost[] {
   const list: ThirdPartyCost[] = [];
-  const fmt = (n: number) => formatCurrency(n, currency);
+  const fmt = (n: number) => formatCurrency(n, currency, catalogue);
 
   if (s.cart.shopify) {
     let a = 0;
     let b = 0;
-    const plan = PLANS.find((p) => p.id === s.plan) || null;
-    const inPlan = (id: string) => !!plan && plan.tools.includes(id);
-    TOOLS.forEach((t) => {
-      if (inPlan(t.id) || s.tools[t.id]) {
+    const plans = getShopifyPlans(catalogue);
+    const tools = getShopifyTools(catalogue);
+    const plan = plans.find((p) => p.id === s.plan) || null;
+    const inPlan = (t: ToolOption) =>
+      !!plan && (plan.includesIds.includes(t.itemId) || plan.tools.includes(t.id));
+
+    tools.forEach((t) => {
+      if (inPlan(t) || s.tools[t.id] || s.tools[t.itemId]) {
         a += t.min;
         b += t.typ;
       }
@@ -721,15 +1210,22 @@ export function thirdPartyCosts(s: Selection, currency: Currency = 'INR'): Third
   }
 
   if (s.cart.meta) {
-    const goal = GOALS.find((x) => x.id === s.goal) || GOALS[1];
-    const tiers = getTiers(goal);
-    const tier = tiers.find((x) => x.id === s.tier) || tiers[0];
-    list.push({ name: 'Meta ad spend (to Meta)', amount: tier.band });
+    const goals = getMetaGoals(catalogue);
+    const goal = goals.find((x) => x.id === s.goal) || goals[1] || goals[0];
+    if (goal) {
+      const tier = goal.tiers.find((x) => x.id === s.tier) || goal.tiers[0];
+      if (tier) {
+        list.push({ name: 'Meta ad spend (to Meta)', amount: tier.band });
+      }
+    }
   }
 
   if (s.cart.auto) {
-    const inBundle = (id: string) => BUNDLES.some((b) => s.bundles[b.id] && b.items.includes(id));
-    const selAutos = AUTOS.filter((a) => s.autos[a.id] || inBundle(a.id));
+    const bundles = getAutoBundles(catalogue);
+    const autos = getAutoOptions(catalogue);
+    const inBundle = (a: AutomationOption) =>
+      bundles.some((b) => (s.bundles[b.id] || s.bundles[b.itemId]) && (b.includesIds.includes(a.itemId) || b.items.includes(a.id)));
+    const selAutos = autos.filter((a) => s.autos[a.id] || s.autos[a.itemId] || inBundle(a));
     if (selAutos.length) {
       list.push({ name: 'Automation tools and APIs', amount: 'varies by usage' });
     }
@@ -740,32 +1236,41 @@ export function thirdPartyCosts(s: Selection, currency: Currency = 'INR'): Third
   }
 
   if (s.cart.app) {
-    const app = APPS.find((a) => a.id === s.appType) || APPS[0];
-    list.push({ name: 'App hosting and services', amount: app.soft });
+    const apps = getAppOptions(catalogue);
+    const app = apps.find((a) => a.id === s.appType) || apps[0];
+    if (app) {
+      list.push({ name: 'App hosting and services', amount: app.soft });
+    }
   }
 
   return list;
 }
 
 // ================= VALIDATION HELPERS =================
-export function isDiscountNoteRequired(discount: number, mode: 'customer' | 'team'): boolean {
+export function isDiscountNoteRequired(
+  discount: number,
+  mode: 'customer' | 'team',
+  catalogue: CatalogueData = FALLBACK_CATALOGUE
+): boolean {
   if (mode !== 'team') return false;
-  return discount > FREE_DISC;
+  return discount > getFreeDiscount(catalogue);
 }
 
 export function validateQuoteDiscount(
   discount: number,
   note: string,
-  mode: 'customer' | 'team'
+  mode: 'customer' | 'team',
+  catalogue: CatalogueData = FALLBACK_CATALOGUE
 ): { ok: boolean; error?: string } {
+  const freeDisc = getFreeDiscount(catalogue);
   if (mode === 'customer' && discount > 0) {
-    return { ok: false, error: 'Only the AdsPeek team can give discounts' };
+    return { ok: false, error: 'Only the adspeek team can give discounts' };
   }
   if (discount < 0 || discount > 100) {
     return { ok: false, error: 'Discount must be between 0% and 100%' };
   }
-  if (mode === 'team' && discount > FREE_DISC && !note.trim()) {
-    return { ok: false, error: 'Discounts above 10% need a note' };
+  if (mode === 'team' && discount > freeDisc && !note.trim()) {
+    return { ok: false, error: `Discounts above ${freeDisc}% need a note` };
   }
   return { ok: true };
 }

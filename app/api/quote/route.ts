@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { buildLines, Selection } from '@/lib/quote/pricing';
+import { getCatalogue } from '@/lib/quote/catalogue';
 import { verifySessionToken, COOKIE_NAME } from '@/lib/quote/auth';
 
 export const maxDuration = 60;
@@ -23,7 +24,7 @@ const submissionSchema = z.object({
     bundles: z.record(z.boolean()).default({}),
     autos: z.record(z.boolean()).default({}),
     monitor: z.boolean().default(false),
-    web: z.enum(['landing', 'business', 'corporate']).nullable().optional(),
+    web: z.string().nullable().optional(),
     extraPages: z.number().default(0),
     webAdd: z
       .object({
@@ -34,6 +35,7 @@ const submissionSchema = z.object({
     appType: z.string().default('mvp'),
     appTier: z.enum(['essential', 'standard', 'advanced']).default('standard'),
     support: z.boolean().default(false),
+    addons: z.record(z.number()).optional().default({}),
     gst: z.enum(['0', '9', '18']).default('18'),
     currency: z.enum(['INR', 'USD', 'EUR']).default('INR'),
     discount: z.number().min(0).max(100).default(0),
@@ -152,8 +154,9 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    // 4. Server-side reconstruction of lines (never trust client prices)
-    const lines = buildLines(selection as Selection);
+    // 4. Server-side reconstruction of lines from live catalogue (never trust client prices)
+    const catalogue = await getCatalogue();
+    const lines = buildLines(selection as Selection, catalogue);
     if (lines.length === 0) {
       return NextResponse.json(
         { ok: false, error: 'Cannot create quote: no services selected.' },
@@ -161,12 +164,14 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // 5. Build items for Apps Script
+    // 5. Build items for Apps Script (with itemId & listAmount)
     const items = lines.map((l) => ({
+      itemId: l.itemId,
       service: l.service,
       item: l.item,
       detail: l.quote ? 'Quoted separately after a call' : l.detail,
       billing: l.billing,
+      listAmount: l.quote ? 0 : l.listAmount,
       amount: l.quote ? 0 : l.amount,
     }));
 
