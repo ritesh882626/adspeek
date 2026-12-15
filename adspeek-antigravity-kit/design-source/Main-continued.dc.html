@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>adspeek — Home (continued)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;family=Caveat:wght@600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F4F6FB}
+a{color:#2B59FF}a:hover{color:#1A3FD6}
+button{font-family:inherit;cursor:pointer}input,textarea{font-family:inherit}
+.grid-bg{background-image:linear-gradient(rgba(255,255,255,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.09) 1px,transparent 1px);background-size:56px 56px}
+.lift{transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s}.lift:hover{transform:translateY(-6px) rotate(-1deg);box-shadow:0 22px 44px rgba(11,21,51,.16)}
+.wig:hover{animation:wig .5s ease}@keyframes wig{25%{transform:rotate(-5deg)}75%{transform:rotate(5deg)}}
+@keyframes spin{to{transform:rotate(360deg)}}.spin{animation:spin 16s linear infinite}
+@keyframes marq{to{transform:translateX(-50%)}}.marq{display:flex;width:max-content;animation:marq 45s linear infinite}.marq.rev{animation-direction:reverse}.marq-wrap:hover .marq{animation-play-state:paused}
+@keyframes ring{to{transform:rotateY(-360deg)}}.ring{animation:ring 80s linear infinite}.ring-stage:hover .ring{animation-play-state:paused}
+@keyframes bob{50%{transform:translateY(-10px)}}.bob{animation:bob 3.5s ease-in-out infinite}
+.burger{display:none!important}
+@media (max-width:900px){.nav-links,.nav-cta{display:none!important}.burger{display:grid!important}}
+@media (max-width:700px){.hide-sm{display:none!important}.ring-scale{transform:scale(.5)}.ring-stage{height:300px!important}.p-sm{padding:32px 18px!important}.fly-x{display:none!important}
+.hs{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:visible;scroll-snap-type:x mandatory;gap:12px!important;grid-template-columns:none!important;grid-template-rows:none!important;justify-content:flex-start!important;padding:8px 2px 14px!important;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.hs::-webkit-scrollbar{display:none}.hs>*{flex:0 0 auto!important;scroll-snap-align:start;min-width:0}
+.hs-auto>*{width:auto!important}.hs-40>*{width:40%!important}.hs-62>*{width:62%!important}.hs-70>*{width:70%!important}.hs-78>*{width:78%!important}.hs-86>*{width:86%!important}
+.sec{padding-top:40px!important;padding-bottom:12px!important}.ar-wide{aspect-ratio:16/9!important}.sub-sm{font-size:15px!important}.tile-sm{min-height:0!important;padding:10px!important;gap:10px!important;flex-direction:row!important;align-items:center!important}.tiles-sm{grid-template-columns:repeat(2,minmax(0,1fr))!important}.tile-sm>span:first-child{width:36px!important;height:36px!important;border-radius:11px!important}.tile-sm>span:nth-child(2){top:6px!important;right:6px!important;width:18px!important;height:18px!important}.tile-sm>span:last-child{font-size:13px!important;padding-right:10px!important}.hs.pad-keep{padding:26px 16px!important}}
+</style>
+</helmet>
+<div style="width: 1440px; height: 1400px; overflow: hidden; position: relative; background: #F4F6FB">
+<div style="margin-top: -7900px"><dc-import name="Main" hint-size="1440px,9660px"></dc-import></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1400}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>

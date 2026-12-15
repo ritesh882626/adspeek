@@ -1,22 +1,25 @@
+@import './tokens.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+/* Legacy RGB tokens kept for /quote and existing routes until replaced */
 :root {
-  --ink: #111410;
-  --ink-rgb: 17 20 16;
-  --night: #0E100D;
-  --night-rgb: 14 16 13;
-  --paper: #F4F4F0;
-  --paper-rgb: 244 244 240;
+  --ink: #0B1533;
+  --ink-rgb: 11 21 51;
+  --night: #0B1533;
+  --night-rgb: 11 21 51;
+  --paper: #F4F6FB;
+  --paper-rgb: 244 246 251;
   --card: #FFFFFF;
   --card-rgb: 255 255 255;
-  --line: #DADBD4;
-  --line-rgb: 218 219 212;
-  --muted: #6B7068;
+  --line: #E3E7F0;
+  --line-rgb: 227 231 240;
+  --muted: #556079;
   --dim: #A4A89F;
   --forest: #0F3D2E;
-  --accent: #C8F03C;
+  --accent: #D7F75B;
 }
 
 *, *::before, *::after {
@@ -33,15 +36,21 @@ html {
 }
 
 body {
-  font-family: var(--font-sans);
-  background-color: var(--paper);
-  color: var(--ink);
+  font-family: var(--font-body);
+  background-color: var(--ground);
+  color: var(--text);
   margin: 0;
   padding: 0;
   width: 100%;
   min-width: 0;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+/* Focus-visible ring: 3px lime outline, 2px navy offset (01-design-system.md) */
+:focus-visible {
+  outline: 3px solid #D7F75B;
+  outline-offset: 2px;
 }
 
 a {
@@ -55,48 +64,45 @@ img {
   display: block;
 }
 
-/* Base utility classes from v2 design reference */
-.wrap {
-  width: 100%;
-  max-width: 1440px;
-  margin: 0 auto;
-  padding-left: 32px;
-  padding-right: 32px;
+/* Kit utility patterns */
+.grid-bg {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.09) 1px, transparent 1px);
+  background-size: 56px 56px;
 }
 
-@media (max-width: 1023px) {
-  .wrap {
-    padding-left: 28px;
-    padding-right: 28px;
+/* Mobile horizontal swipe row (03-mobile.md & BUILD-SPEC.md §3) */
+@media (max-width: 700px) {
+  .hs {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    overflow-y: visible;
+    scroll-snap-type: x mandatory;
+    gap: 12px !important;
+    grid-template-columns: none !important;
+    grid-template-rows: none !important;
+    justify-content: flex-start !important;
+    padding: 8px 2px 14px !important;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
   }
-}
-
-@media (max-width: 639px) {
-  .wrap {
-    padding-left: 20px;
-    padding-right: 20px;
+  .hs::-webkit-scrollbar {
+    display: none;
   }
-}
-
-.lbl {
-  font-size: 14px;
-  font-weight: 500;
-  letter-spacing: -0.01em;
-  color: var(--muted);
-}
-
-.serif {
-  font-family: var(--font-serif);
-  font-weight: 400;
-  font-style: italic;
-  letter-spacing: -0.01em;
-}
-
-/* Motion start states */
-html.js-motion [data-anim="fade-up"],
-html.js-motion [data-anim="stagger"] > *,
-html.js-motion [data-anim="card"] {
-  opacity: 0;
+  .hs > * {
+    flex: 0 0 auto !important;
+    scroll-snap-align: start;
+    min-width: 0;
+  }
+  .hs-auto > * { width: auto !important; }
+  .hs-40 > * { width: 40% !important; }
+  .hs-62 > * { width: 62% !important; }
+  .hs-70 > * { width: 70% !important; }
+  .hs-78 > * { width: 78% !important; }
+  .hs-86 > * { width: 86% !important; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -105,6 +111,9 @@ html.js-motion [data-anim="card"] {
     opacity: 1 !important;
     transform: none !important;
     clip-path: none !important;
+  }
+  .animate-marquee {
+    animation: none !important;
   }
 }
 
@@ -117,34 +126,3 @@ html.js-motion [data-anim="card"] {
     scrollbar-width: none;
   }
 }
-
-/* Work Card static image hover scale (U1) */
-.work-cover {
-  transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
-}
-.group:hover .work-cover,
-.work-card:hover .work-cover {
-  transform: scale(1.04);
-}
-
-/* Infinite Brand Marquee */
-@keyframes marquee {
-  0% {
-    transform: translateX(0);
-  }
-  100% {
-    transform: translateX(-50%);
-  }
-}
-
-.animate-marquee {
-  animation: marquee 40s linear infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .animate-marquee {
-    animation: none !important;
-  }
-}
-
-

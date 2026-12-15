@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>adspeek — Requirement form</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;family=Caveat:wght@600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #0B1533; background: #FFFFFF; border: 2px solid #0B1533; border-radius: 28px; padding: clamp(20px, 4vw, 36px); box-shadow: 8px 8px 0 #0B1533; position: relative">
+<sc-if value="{{notSent}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px">
+<span style="font-size: 13px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #2B59FF">Question {{qn}} of 3</span>
+<span style="font-family: 'Caveat', cursive; font-size: 20px; color: #556079">takes ~30 seconds</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 26px">
+<sc-for list="{{bars}}" as="b" hint-placeholder-count="3"><span style="height: 8px; border-radius: 999px; {{b.style}}"></span></sc-for>
+</div>
+
+<sc-if value="{{q1}}" hint-placeholder-val="{{ true }}">
+<h3 style="margin: 0 0 6px; font-family: 'Space Grotesk', sans-serif; font-size: clamp(24px, 3vw, 30px); letter-spacing: -0.02em; font-weight: 600">What can we help you with?</h3>
+<p style="margin: 0 0 20px; font-size: 15px; color: #556079">Pick one or more.</p>
+<div class="tiles-sm" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px">
+<sc-for list="{{svcs}}" as="s" hint-placeholder-count="5">
+<button class="tile-sm" onClick="{{s.pick}}" style="position: relative; text-align: left; border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 12px; min-height: 120px; transition: transform .15s; {{s.style}}"><span style="width: 46px; height: 46px; flex: none; border-radius: 14px; display: grid; place-items: center; {{s.tile}}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0B1533" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{s.icon}}"></path><path d="{{s.icon2}}" stroke="#2B59FF"></path></svg></span><span style="position: absolute; top: 10px; right: 10px; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; {{s.tick}}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></span><span style="font-size: 15px; font-weight: 700; line-height: 1.25; padding-right: 18px">{{s.id}}</span></button>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{q2}}" hint-placeholder-val="{{ false }}">
+<h3 style="margin: 0 0 6px; font-family: 'Space Grotesk', sans-serif; font-size: clamp(24px, 3vw, 30px); letter-spacing: -0.02em; font-weight: 600">What's the main goal?</h3>
+<p style="margin: 0 0 20px; font-size: 15px; color: #556079">Pick the closest one. Add details if you like.</p>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 16px">
+<sc-for list="{{goals}}" as="g" hint-placeholder-count="4">
+<button onClick="{{g.pick}}" style="text-align: left; border-radius: 18px; padding: 16px 18px; display: flex; gap: 12px; align-items: center; {{g.style}}"><span style="font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 700; flex: none; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; {{g.numStyle}}">{{g.n}}</span><span style="display: flex; flex-direction: column; gap: 2px"><b style="font-size: 15px">{{g.l}}</b><span style="font-size: 13px; opacity: .75">{{g.d}}</span></span></button>
+</sc-for>
+</div>
+<label for="lf-note" style="display: block; font-size: 14px; font-weight: 600; margin-bottom: 8px">Anything else? <span style="font-weight: 400; color: #556079">(optional)</span></label>
+<textarea id="lf-note" rows="3" placeholder="e.g. We sell handmade candles and want a Shopify store + Meta ads before Diwali" style="width: 100%; box-sizing: border-box; border-radius: 16px; border: 2px solid #E3E7F0; padding: 14px 16px; font-size: 15px; background: #F9FAFD; resize: vertical; color: #0B1533"></textarea>
+</sc-if>
+
+<sc-if value="{{q3}}" hint-placeholder-val="{{ false }}">
+<h3 style="margin: 0 0 6px; font-family: 'Space Grotesk', sans-serif; font-size: clamp(24px, 3vw, 30px); letter-spacing: -0.02em; font-weight: 600">How should we reach you?</h3>
+<p style="margin: 0 0 20px; font-size: 15px; color: #556079">A real human replies within 1 working day.</p>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px">
+<div style="display: flex; flex-direction: column; gap: 8px"><label for="lf-name" style="font-size: 14px; font-weight: 600">Your name</label><input id="lf-name" type="text" value="{{name}}" onChange="{{onName}}" placeholder="Full name" style="height: 54px; border-radius: 16px; border: 2px solid #E3E7F0; padding: 0 16px; font-size: 16px; background: #F9FAFD; color: #0B1533"></div>
+<div style="display: flex; flex-direction: column; gap: 8px"><label for="lf-phone" style="font-size: 14px; font-weight: 600">WhatsApp number</label><input id="lf-phone" type="tel" value="{{phone}}" onChange="{{onPhone}}" placeholder="+91" style="height: 54px; border-radius: 16px; border: 2px solid #E3E7F0; padding: 0 16px; font-size: 16px; background: #F9FAFD; color: #0B1533"></div>
+</div>
+<div style="margin-top: 14px"><div style="display: flex; flex-direction: column; gap: 8px"><label for="lf-email" style="font-size: 14px; font-weight: 600">Email <span style="font-weight: 400; color: #556079">(optional)</span></label><input id="lf-email" type="email" value="{{email}}" onChange="{{onEmail}}" placeholder="you@brand.com" style="height: 54px; border-radius: 16px; border: 2px solid #E3E7F0; padding: 0 16px; font-size: 16px; background: #F9FAFD; color: #0B1533"></div></div>
+</sc-if>
+
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 26px; flex-wrap: wrap">
+<button onClick="{{back}}" style="height: 52px; padding: 0 20px; border-radius: 999px; border: 2px solid #E3E7F0; background: #FFFFFF; font-size: 15px; font-weight: 600; color: #0B1533; {{backStyle}}">← Back</button>
+<button onClick="{{next}}" style="height: 54px; padding: 0 28px; border-radius: 999px; font-size: 16px; font-weight: 700; {{nextStyle}}">{{nextLabel}}</button>
+</div>
+</sc-if>
+
+<sc-if value="{{sent}}" hint-placeholder-val="{{ false }}">
+<div style="text-align: center; padding: 28px 0; display: flex; flex-direction: column; align-items: center; gap: 14px">
+<div class="bob" style="width: 120px; height: 120px; position: relative"><svg width="120" height="120" viewBox="0 0 100 100" aria-hidden="true" style="position: absolute; inset: 0"><path d="M50.0 0.0 L59.8 13.3 L75.0 6.7 L76.9 23.1 L93.3 25.0 L86.7 40.2 L100.0 50.0 L86.7 59.8 L93.3 75.0 L76.9 76.9 L75.0 93.3 L59.8 86.7 L50.0 100.0 L40.2 86.7 L25.0 93.3 L23.1 76.9 L6.7 75.0 L13.3 59.8 L0.0 50.0 L13.3 40.2 L6.7 25.0 L23.1 23.1 L25.0 6.7 L40.2 13.3Z" fill="#D7F75B" stroke="#0B1533" stroke-width="2"></path></svg><span style="position: absolute; inset: 0; display: grid; place-items: center"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#0B1533" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></span></div>
+<h3 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 32px; font-weight: 600; letter-spacing: -0.02em">Got it, {{firstName}}!</h3>
+<p style="margin: 0; max-width: 400px; font-size: 16px; line-height: 1.6; color: #556079">We'll WhatsApp you within 1 working day with next steps for <b style="color: #0B1533">{{svcText}}</b>.</p>
+<span style="font-family: 'Caveat', cursive; font-size: 24px; color: #2B59FF">talk soon ✌</span>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":720,"height":640}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = { step: 0, svcs: [], goal: -1, name: '', phone: '', email: '', sent: false }; }
+  renderVals() {
+    const st = this.state;
+    const SV = [{"k": "Shopify Store", "i": "M4 8h16l-1.2 11.2a2 2 0 0 1-2 1.8H7.2a2 2 0 0 1-2-1.8L4 8z", "i2": "M9 8V6.5a3 3 0 0 1 6 0V8M9.5 13.5l1.8 1.8 3.4-3.6", "bg": "#D7F75B"}, {"k": "App Development", "i": "M8 2.5h8a2 2 0 0 1 2 2v15a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-15a2 2 0 0 1 2-2zM11 18.5h2", "i2": "M10.5 8.5L8.5 10.5l2 2M13.5 8.5l2 2-2 2", "bg": "#E8EEFF"}, {"k": "Marketing", "i": "M3 10.5v3a1 1 0 0 0 1 1h2.5l6.5 4.5v-14L6.5 9.5H4a1 1 0 0 0-1 1z", "i2": "M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11", "bg": "#FFD6E8"}, {"k": "Automation & Tracking", "i": "M4 4v16h16", "i2": "M7.5 14.5l3.5-3.5 3 3 5-5.5M16 8.5h3v3", "bg": "#FFE3B8"}];
+    SV.push({ k: 'Not sure yet', i: 'M9.2 9a2.9 2.9 0 1 1 3.9 2.7c-.7.3-1.1.9-1.1 1.6v.7M12 17.5v.01M12 2.5a9.5 9.5 0 1 0 0 19 9.5 9.5 0 0 0 0-19z', i2: '', bg: '#F1F3F8' });
+    const svcs = SV.map((s) => { const on = st.svcs.includes(s.k); return { id: s.k, icon: s.i, icon2: s.i2,
+      tile: 'background:' + s.bg,
+      style: on ? 'background:#0B1533;color:#FFFFFF;border:2px solid #0B1533;transform:rotate(-1.5deg)' : 'background:#FFFFFF;color:#0B1533;border:2px solid #E3E7F0',
+      tick: on ? 'background:#D7F75B;color:#0B1533' : 'border:2px solid #D5DBE8;color:transparent',
+      pick: () => this.setState({ svcs: on ? st.svcs.filter((x) => x !== s.k) : [...st.svcs, s.k] }) }; });
+    const G = [['Launch something new','A new store, app or campaign'],['Grow sales or leads','Scale what is already working'],['Fix what is not working','Low sales, broken tracking, slow app'],['Just exploring','Want ideas and a rough plan']];
+    const goals = G.map(([l, d], i) => { const on = st.goal === i; return { l, d, n: i + 1, pick: () => this.setState({ goal: i }),
+      style: on ? 'background:#2B59FF;color:#FFFFFF;border:2px solid #2B59FF' : 'background:#F9FAFD;color:#0B1533;border:2px solid #E3E7F0',
+      numStyle: on ? 'background:#D7F75B;color:#0B1533' : 'background:#E8EEFF;color:#2B59FF' }; });
+    const ok = st.step === 0 ? st.svcs.length > 0 : st.step === 1 ? st.goal >= 0 : (st.name.trim() && st.phone.trim());
+    const bars = [0, 1, 2].map((i) => ({ style: i <= st.step ? 'background:#2B59FF' : 'background:#E3E7F0' }));
+    return { notSent: !st.sent, sent: st.sent, qn: st.step + 1, q1: st.step === 0, q2: st.step === 1, q3: st.step === 2, bars, svcs, goals,
+      name: st.name, phone: st.phone, email: st.email,
+      onName: (e) => this.setState({ name: e.target.value }), onPhone: (e) => this.setState({ phone: e.target.value }), onEmail: (e) => this.setState({ email: e.target.value }),
+      back: () => st.step > 0 && this.setState({ step: st.step - 1 }),
+      next: () => { if (!ok) return; if (st.step < 2) this.setState({ step: st.step + 1 }); else this.setState({ sent: true }); },
+      backStyle: st.step === 0 ? 'visibility:hidden' : '',
+      nextStyle: ok ? 'background:#D7F75B;color:#0B1533;border:2px solid #0B1533;box-shadow:4px 4px 0 #0B1533' : 'background:#EEF1F7;color:#556079;border:2px solid #E3E7F0;cursor:not-allowed',
+      nextLabel: st.step === 2 ? 'Send it our way →' : 'Next →',
+      firstName: st.name.trim().split(' ')[0] || 'friend', svcText: st.svcs.join(', ') || 'your project' };
+  }
+}
+</script>
+</body>
+</html>

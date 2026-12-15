@@ -1,32 +1,36 @@
 import type { Metadata } from 'next';
-import { Inter_Tight, Instrument_Serif } from 'next/font/google';
-import Script from 'next/script';
+import { Space_Grotesk, Inter, Caveat } from 'next/font/google';
 import './globals.css';
 import MetaPixel from '@/components/MetaPixel';
 import SiteShell from '@/components/layout/SiteShell';
-import MotionProvider from '@/components/motion/MotionProvider';
+import SmoothScroll from '@/components/layout/SmoothScroll';
 
-const interTight = Inter_Tight({
+const spaceGrotesk = Space_Grotesk({
   subsets: ['latin'],
-  weight: ['300', '400', '500', '600', '700', '800'],
-  style: ['normal', 'italic'],
+  weight: ['500', '600', '700'],
   display: 'swap',
-  variable: '--font-sans',
+  variable: '--font-space-grotesk',
 });
 
-const instrumentSerif = Instrument_Serif({
+const inter = Inter({
   subsets: ['latin'],
-  weight: ['400'],
-  style: ['normal', 'italic'],
+  weight: ['400', '500', '600', '700'],
   display: 'swap',
-  variable: '--font-serif',
+  variable: '--font-inter',
+});
+
+const caveat = Caveat({
+  subsets: ['latin'],
+  weight: ['600', '700'],
+  display: 'swap',
+  variable: '--font-caveat',
 });
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://www.adspeek.in'),
-  title: 'adspeek — Shopify Development & Growth Studio, Gurugram',
+  title: 'adspeek — Shopify, Apps, Marketing & Automation Studio',
   description:
-    'Custom Shopify storefronts, migrations, and growth systems built for ambitious direct-to-consumer brands.',
+    'Stores that sell, apps people keep, ads that stop thumbs and automation that saves hours — from one fun, very nerdy team in India.',
   icons: {
     icon: [
       { url: '/favicon.svg', type: 'image/svg+xml' },
@@ -35,9 +39,9 @@ export const metadata: Metadata = {
     apple: [{ url: '/apple-touch-icon.png', sizes: '180x180' }],
   },
   openGraph: {
-    title: 'adspeek — Shopify Development & Growth Studio, Gurugram',
+    title: 'adspeek — Shopify, Apps, Marketing & Automation Studio',
     description:
-      'Custom Shopify storefronts, migrations, and growth systems built for ambitious direct-to-consumer brands.',
+      'Stores that sell, apps people keep, ads that stop thumbs and automation that saves hours — from one fun, very nerdy team in India.',
     url: 'https://www.adspeek.in/',
     siteName: 'adspeek',
     images: [{ url: 'https://www.adspeek.in/og-image.jpg', width: 1200, height: 630 }],
@@ -50,27 +54,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${interTight.variable} ${instrumentSerif.variable}`}>
+    <html
+      lang="en-IN"
+      className={`${spaceGrotesk.variable} ${inter.variable} ${caveat.variable}`}
+    >
       <head>
-        {/* Hero no-flash script */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `
-              (function() {
-                try {
-                  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-                    document.documentElement.classList.add('js-motion');
-                    setTimeout(function() {
-                      if (!document.documentElement.hasAttribute('data-hero-ready')) {
-                        document.documentElement.classList.remove('js-motion');
-                      }
-                    }, 3000);
-                  }
-                } catch(e) {}
-              })();
-            `,
-          }}
-        />
         {/* Google Tag (gtag.js) */}
         <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS7KK8PM" />
         <script
@@ -83,11 +71,10 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className="font-sans bg-paper text-ink min-h-screen flex flex-col">
+      <body className="font-body bg-brand-ground text-brand-navy min-h-screen flex flex-col">
         <MetaPixel />
-        <MotionProvider>
-          <SiteShell>{children}</SiteShell>
-        </MotionProvider>
+        <SmoothScroll />
+        <SiteShell>{children}</SiteShell>
       </body>
     </html>
   );
