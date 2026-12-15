@@ -4,6 +4,7 @@ import { KitButton } from '@/components/ui/KitButton';
 import { StarburstSticker, NoteSticker } from '@/components/ui/Sticker';
 import { RotatingBadge } from '@/components/ui/RotatingBadge';
 import { IPhoneFrame } from '@/components/ui/IPhoneFrame';
+import { LeadForm } from '@/components/forms/LeadForm';
 
 export const metadata: Metadata = {
   title: 'Styleguide (Dev) | adspeek',
@@ -156,6 +157,14 @@ export default function StyleguidePage() {
               </IPhoneFrame>
             </div>
           </div>
+        </section>
+
+        {/* 6. 3-Question LeadForm */}
+        <section className="bg-brand-blue border-2 border-brand-navy rounded-section p-6 sm:p-10 shadow-hard-sm grid-bg">
+          <h2 className="font-display font-bold text-2xl tracking-[-0.03em] text-white mb-6">
+            6. LeadForm (3 Questions)
+          </h2>
+          <LeadForm page="/dev/styleguide" />
         </section>
       </div>
     </div>
