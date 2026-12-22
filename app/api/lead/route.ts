@@ -1,11 +1,12 @@
-// app/api/lead/route.ts
-// Handles both:
-//  1) New 3-question LeadForm ({ services[], goal, note, name, phone, email, page, utm_*, referrer, timestamp }) -> LEAD_WEBHOOK_URL
-//  2) Legacy /start quiz ({ leadId, business, ... }) -> Meta CAPI + LEAD_SHEET_URL
-// Also supports application/x-www-form-urlencoded for the no-JS <form> fallback.
-
 import { createHash } from 'crypto';
 import { z } from 'zod';
+import {
+  checkRateLimit,
+  forwardToSheet,
+  getClientIp,
+  isValidPhone,
+  normalizePhone,
+} from '@/lib/v4/forward';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -14,8 +15,6 @@ const PIXEL_ID = process.env.NEXT_PUBLIC_META_PIXEL_ID || '2230033094610484';
 const TOKEN = process.env.META_CAPI_TOKEN || '';
 const API_VERSION = process.env.META_API_VERSION || 'v27.0';
 const TEST_CODE = process.env.META_TEST_EVENT_CODE || '';
-const SHEET_URL = process.env.LEAD_SHEET_URL || '';
-const WEBHOOK_URL = process.env.LEAD_WEBHOOK_URL || SHEET_URL;
 
 type LeadBody = {
   leadId?: string;
@@ -42,22 +41,26 @@ type LeadBody = {
   hp?: string;
 };
 
-const newLeadSchema = z.object({
+const v4LeadSchema = z.object({
+  eventId: z.string().optional().default(''),
   services: z.array(z.string()).min(1, 'Pick at least one service'),
   goal: z.string().min(1, 'Pick your main goal'),
+  when: z.string().optional().default('This month'),
   note: z.string().max(1000).optional().default(''),
   name: z.string().trim().min(2, 'Name is required'),
   phone: z
     .string()
     .trim()
-    .regex(/^\+91[6-9]\d{9}$/, 'Valid Indian WhatsApp number (+91...) is required'),
+    .refine(isValidPhone, 'Valid WhatsApp number (+91 or +country code) is required'),
   email: z
     .string()
     .trim()
     .optional()
     .default('')
     .refine((v) => !v || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v), 'Invalid email'),
-  page: z.string().optional().default('/'),
+  website: z.string().max(240).optional().default(''),
+  whatsappOptIn: z.boolean().optional().default(true),
+  page: z.string().optional().default('/start'),
   landingPage: z.string().optional().default(''),
   utm_source: z.string().optional().default(''),
   utm_medium: z.string().optional().default(''),
@@ -67,53 +70,13 @@ const newLeadSchema = z.object({
   gclid: z.string().optional().default(''),
   fbclid: z.string().optional().default(''),
   referrer: z.string().optional().default(''),
-  timestamp: z.string().optional(),
+  device: z.string().optional().default(''),
   hp: z.string().optional().default(''),
   elapsedMs: z.number().optional(),
 });
 
 const str = (v: unknown, max = 500) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 const sha = (v: string) => createHash('sha256').update(v.trim().toLowerCase()).digest('hex');
-
-function clientIp(req: Request): string {
-  const h = req.headers;
-  const xff = h.get('x-forwarded-for');
-  if (xff) return xff.split(',')[0].trim();
-  return h.get('x-real-ip') || h.get('cf-connecting-ip') || '';
-}
-
-function normalizePhoneServer(raw: string): string {
-  const digits = raw.replace(/\D/g, '');
-  if (digits.length === 10 && /^[6-9]/.test(digits)) return `+91${digits}`;
-  if (digits.length === 12 && digits.startsWith('91') && /^[6-9]/.test(digits.slice(2))) return `+${digits}`;
-  if (digits.length === 11 && digits.startsWith('0') && /^[6-9]/.test(digits.slice(1))) return `+91${digits.slice(1)}`;
-  return raw.trim();
-}
-
-async function forwardToWebhook(payload: Record<string, unknown>): Promise<boolean> {
-  if (!WEBHOOK_URL) {
-    if (process.env.NODE_ENV !== 'production') {
-      console.warn('[lead] LEAD_WEBHOOK_URL missing — accepting lead in dev mode');
-      return true;
-    }
-    console.warn('[lead] LEAD_WEBHOOK_URL missing');
-    return false;
-  }
-  try {
-    const res = await fetch(WEBHOOK_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-      redirect: 'follow',
-      signal: AbortSignal.timeout(10000),
-    });
-    return res.ok;
-  } catch (err) {
-    const msg = err instanceof Error ? err.message : String(err);
-    console.error('[lead] Webhook error:', msg);
-    return false;
-  }
-}
 
 async function sendLeadToMeta(b: LeadBody, ip: string, ua: string): Promise<boolean> {
   if (!TOKEN) return false;
@@ -144,48 +107,58 @@ async function sendLeadToMeta(b: LeadBody, ip: string, ua: string): Promise<bool
         event_source_url: b.pageUrl,
         user_data,
         custom_data: {
-          content_name: 'lead_quiz',
+          content_name: 'lead_form',
           lead_source: 'adspeek_start_form',
-          business_type: b.business,
-          product: b.product,
-          monthly_sales: b.sales,
-          start: b.timeline,
-          lead_quality: b.quality,
+          business_type: b.business || 'v4',
         },
       },
     ],
   };
   if (TEST_CODE) body.test_event_code = TEST_CODE;
 
-  const res = await fetch(
-    `https://graph.facebook.com/${API_VERSION}/${PIXEL_ID}/events?access_token=${encodeURIComponent(TOKEN)}`,
-    {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-      signal: AbortSignal.timeout(4000),
-    }
-  );
-  return res.ok;
+  try {
+    const res = await fetch(
+      `https://graph.facebook.com/${API_VERSION}/${PIXEL_ID}/events?access_token=${encodeURIComponent(TOKEN)}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+        signal: AbortSignal.timeout(4000),
+      }
+    );
+    return res.ok;
+  } catch {
+    return false;
+  }
 }
 
 export async function POST(req: Request) {
+  const ip = getClientIp(req);
+  if (!checkRateLimit(ip)) {
+    return Response.json(
+      { ok: false, error: 'Too many requests. Please wait a minute and try again.' },
+      { status: 429 }
+    );
+  }
+
   const ct = req.headers.get('content-type') || '';
   let raw: Record<string, unknown> = {};
-  const isFormPost = ct.includes('application/x-www-form-urlencoded') || ct.includes('multipart/form-data');
+  const isFormPost =
+    ct.includes('application/x-www-form-urlencoded') || ct.includes('multipart/form-data');
 
   try {
     if (isFormPost) {
       const fd = await req.formData();
-      const services = fd.getAll('services').map(String);
       raw = {
-        services,
+        services: fd.getAll('services').map(String),
         goal: String(fd.get('goal') || ''),
+        when: String(fd.get('when') || 'This month'),
         note: String(fd.get('note') || ''),
         name: String(fd.get('name') || ''),
-        phone: normalizePhoneServer(String(fd.get('phone') || '')),
+        phone: normalizePhone(String(fd.get('phone') || '')),
         email: String(fd.get('email') || ''),
-        page: String(fd.get('page') || '/'),
+        website: String(fd.get('website') || ''),
+        page: String(fd.get('page') || '/start'),
         hp: String(fd.get('hp') || ''),
       };
     } else {
@@ -195,7 +168,7 @@ export async function POST(req: Request) {
     return Response.json({ ok: false, error: 'Invalid request body' }, { status: 400 });
   }
 
-  // Bot trap: honeypot
+  // Honeypot
   if (str(raw.hp)) {
     return Response.json({ ok: true });
   }
@@ -234,47 +207,61 @@ export async function POST(req: Request) {
       !!b.business;
     if (!valid) return Response.json({ ok: false, error: 'invalid' }, { status: 400 });
 
-    const ip = clientIp(req);
     const ua = (req.headers.get('user-agent') || '').slice(0, 400);
     const [meta, sheet] = await Promise.allSettled([
       sendLeadToMeta(b, ip, ua),
-      forwardToWebhook({ ...b, ip, userAgent: ua }),
+      forwardToSheet('lead', { ...b, ip, userAgent: ua }),
     ]);
     return Response.json({
       ok: true,
       meta: meta.status === 'fulfilled' && meta.value,
-      sheet: sheet.status === 'fulfilled' && sheet.value,
+      sheet: sheet.status === 'fulfilled' && sheet.value.ok,
     });
   }
 
-  // New 3-question LeadForm branch
+  // v4 LeadForm branch
   if (typeof raw.phone === 'string') {
-    raw.phone = normalizePhoneServer(raw.phone);
+    raw.phone = normalizePhone(raw.phone);
   }
 
-  // Time-to-submit spam check (< 1.2s is likely automated)
-  if (typeof raw.elapsedMs === 'number' && raw.elapsedMs < 1200) {
+  // Drop silently if submitted faster than 3s (bot trap)
+  if (typeof raw.elapsedMs === 'number' && raw.elapsedMs < 3000) {
     return Response.json({ ok: true });
   }
 
-  const parsed = newLeadSchema.safeParse(raw);
+  const parsed = v4LeadSchema.safeParse(raw);
   if (!parsed.success) {
     const errMsg = parsed.error.errors.map((e) => e.message).join(', ');
     return Response.json({ ok: false, error: errMsg }, { status: 400 });
   }
 
-  const ip = clientIp(req);
   const ua = (req.headers.get('user-agent') || '').slice(0, 400);
-  const okWebhook = await forwardToWebhook({
-    ...parsed.data,
-    timestamp: parsed.data.timestamp || new Date().toISOString(),
-    ip,
-    userAgent: ua,
-  });
+  const eventId = parsed.data.eventId || `lead_${Date.now()}`;
 
-  if (!okWebhook && process.env.NODE_ENV === 'production') {
+  const [sheetResult] = await Promise.all([
+    forwardToSheet('lead', {
+      ...parsed.data,
+      eventId,
+      timestamp: new Date().toISOString(),
+      ip,
+      userAgent: ua,
+    }),
+    sendLeadToMeta(
+      {
+        leadId: eventId,
+        name: parsed.data.name,
+        phone: parsed.data.phone,
+        email: parsed.data.email,
+        pageUrl: `https://www.adspeek.in${parsed.data.page}`,
+      },
+      ip,
+      ua
+    ),
+  ]);
+
+  if (!sheetResult.ok) {
     return Response.json(
-      { ok: false, error: 'Could not reach our team right now. Please WhatsApp us.' },
+      { ok: false, error: sheetResult.error || 'Could not save your request.' },
       { status: 502 }
     );
   }
@@ -286,5 +273,5 @@ export async function POST(req: Request) {
     );
   }
 
-  return Response.json({ ok: true });
+  return Response.json({ ok: true, eventId });
 }
