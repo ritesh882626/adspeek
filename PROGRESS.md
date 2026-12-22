@@ -1,6 +1,7 @@
 # PROGRESS — adspeek.in v4 Redesign
 
 Branch: `feat/v4-redesign`
+Preview URL: `https://adspeek-cwispb3p2-singhritesh882626-4820s-projects.vercel.app`
 
 ## Completed (Steps 01–12)
 - **Step 1 (`01-foundation`):** Added `--v4-*` tokens, `Anton`/`Inter Tight`/`Inter`, custom SVG icons (`components/icons/`), v4 UI kit (`components/v4/ui/`), `Header`, `Footer`, `SiteShellV4`, `/dev/v4`.
