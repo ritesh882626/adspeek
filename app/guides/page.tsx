@@ -1,54 +1,57 @@
-import React from 'react';
-import { Metadata } from 'next';
-import { GUIDES, CATEGORIES } from '@/data/guides';
-import { GuidesHero } from '@/components/guides/GuidesHero';
-import { CategoryBar } from '@/components/guides/CategoryBar';
-import { FeaturedGuide } from '@/components/guides/FeaturedGuide';
-import { GuideGrid } from '@/components/guides/GuideGrid';
-import { Newsletter } from '@/components/guides/Newsletter';
-import { CtaBand } from '@/components/sections/CtaBand';
+import type { Metadata } from 'next';
+import { getAllGuides } from '@/lib/guides';
+import { SiteShellV4 } from '@/components/v4/layout/SiteShellV4';
+import { Breadcrumb, Container, CtaBand, Label, Section } from '@/components/v4/ui';
+import { BlogGridClient, BlogNewsletterCard } from '@/components/v4/blog/BlogClient';
 
 export const metadata: Metadata = {
-  title: 'Shopify & D2C Growth Guides | adspeek',
+  title: 'Blog & Guides — Shopify, Apps, Ads & Tracking | adspeek',
   description:
-    'Honest notes on Shopify development, theme speed, Meta ads and automations. Written by the team building the stores.',
-  alternates: {
-    canonical: 'https://www.adspeek.in/guides/',
-  },
+    'Practical guides from our team on Shopify stores, Meta & Google ads, server-side tracking, and D2C growth in India.',
+  alternates: { canonical: 'https://www.adspeek.in/guides' },
 };
 
-interface GuidesPageProps {
-  searchParams: Promise<{
-    category?: string;
-    q?: string;
-  }>;
-}
-
-export default async function GuidesPage({ searchParams }: GuidesPageProps) {
-  const resolvedParams = await searchParams;
-  const activeCategory = resolvedParams.category || 'All';
-  const searchQuery = resolvedParams.q || '';
-
-  const featured = GUIDES.find((g) => g.featured);
-  const showFeatured = featured && activeCategory === 'All' && !searchQuery.trim();
+export default function GuidesBlogPage() {
+  const guides = getAllGuides();
 
   return (
-    <>
-      <GuidesHero />
-      <CategoryBar categories={CATEGORIES} />
-      {showFeatured && featured && <FeaturedGuide guide={featured} />}
-      <GuideGrid
-        guides={GUIDES}
-        activeCategory={activeCategory}
-        searchQuery={searchQuery}
-      />
-      <Newsletter />
-      <CtaBand
-        heading="Read enough? Let's build it."
-        primary={{ label: 'Build your package', href: '/quote/' }}
-        secondary={{ label: 'WhatsApp us', href: 'https://wa.me/919999999999' }}
-      />
-    </>
+    <SiteShellV4 headerVariant="onBlue">
+      <section className="bg-v4-blue text-white v4-dots pt-[112px] md:pt-[144px] pb-[64px] md:pb-[96px]">
+        <Container>
+          <Breadcrumb
+            tone="onBlue"
+            className="mb-6"
+            items={[{ label: 'Home', href: '/' }, { label: 'Blog' }]}
+          />
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+            <div className="lg:col-span-7">
+              <Label tone="onBlue" className="mb-4">
+                Insights &amp; playbooks
+              </Label>
+              <h1 className="font-display uppercase text-[56px] sm:text-[84px] md:text-[124px] leading-[0.9] mb-6">
+                The <span className="text-v4-lime">blog.</span>
+              </h1>
+              <p className="text-[17px] md:text-[19px] leading-[1.6] text-white/85 max-w-[580px]">
+                Plain-language guides on building stores that convert, ads that lower CPA, and
+                tracking you can trust.
+              </p>
+            </div>
+
+            <div className="lg:col-span-5">
+              <BlogNewsletterCard />
+            </div>
+          </div>
+        </Container>
+      </section>
+
+      <Section bg="off">
+        <Container>
+          <BlogGridClient guides={guides} />
+        </Container>
+      </Section>
+
+      <CtaBand />
+    </SiteShellV4>
   );
 }
-
