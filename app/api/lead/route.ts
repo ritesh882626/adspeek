@@ -43,8 +43,10 @@ type LeadBody = {
 
 const v4LeadSchema = z.object({
   eventId: z.string().optional().default(''),
-  services: z.array(z.string()).min(1, 'Pick at least one service'),
-  goal: z.string().min(1, 'Pick your main goal'),
+  source: z.string().optional().default(''),
+  client: z.string().optional().default(''),
+  services: z.array(z.string()).min(1, 'Pick at least one option'),
+  goal: z.string().optional().default('NDA walkthrough'),
   when: z.string().optional().default('This month'),
   note: z.string().max(1000).optional().default(''),
   name: z.string().trim().min(2, 'Name is required'),

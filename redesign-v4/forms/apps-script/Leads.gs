@@ -60,6 +60,7 @@ function mapRow_(type, b, now) {
     'Name': s(b.name, 120), 'WhatsApp': s(b.phone, 30), 'Email': s(b.email, 160), 'Brand or website': s(b.website, 200),
     'Services': list(b.services), 'Goal': s(b.goal, 200), 'Start timing': s(b.when, 80), 'Message': s(b.note || b.message, 2000),
     'WhatsApp updates OK': b.whatsappOptIn === false ? 'No' : 'Yes', 'Landing page': s(b.landingPage),
+    'Source': s(b.source, 60), 'Client viewed': s(b.client, 120),
     'UTM content': s(b.utm_content), 'UTM term': s(b.utm_term), 'gclid': s(b.gclid), 'fbclid': s(b.fbclid), 'Status': 'New'
   });
   if (type === 'contact') return Object.assign(common, {

@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import caseStudies from '@/content/case-studies.json';
 import { SiteShellV4 } from '@/components/v4/layout/SiteShellV4';
 import {
   Breadcrumb,
@@ -66,7 +65,7 @@ export default function WorkPage() {
 
       <Section bg="off">
         <Container>
-          <WorkGrid items={caseStudies} />
+          <WorkGrid />
         </Container>
       </Section>
 

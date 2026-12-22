@@ -4,6 +4,7 @@ import { SiteShellV4 } from '@/components/v4/layout/SiteShellV4';
 import { ToolsStrip, Safeguards } from '@/components/v4/ui';
 import { Hero } from '@/components/v4/home/Hero';
 import { ServicesPanels } from '@/components/v4/home/ServicesPanels';
+import { ClientMarquee } from '@/components/v4/home/ClientMarquee';
 import { WhoWeAre } from '@/components/v4/home/WhoWeAre';
 import { Manifesto } from '@/components/v4/home/Manifesto';
 import { SelectedWork } from '@/components/v4/home/SelectedWork';
@@ -62,6 +63,7 @@ export default function HomePage() {
       />
       <Hero />
       <ServicesPanels />
+      <ClientMarquee />
       <WhoWeAre />
       <ToolsStrip />
       <Manifesto />

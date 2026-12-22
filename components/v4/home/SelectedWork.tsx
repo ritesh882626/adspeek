@@ -1,17 +1,28 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import Image from 'next/image';
-import Link from 'next/link';
 import { ArrowDiag, Spark } from '@/components/icons';
 import { Button, Container, Highlight, Label, Section } from '@/components/v4/ui';
-import caseStudies from '@/content/case-studies.json';
+import {
+  CLIENTS,
+  SELECTED_WORK_FALLBACK_IMAGES,
+  type NdaClient,
+} from '@/lib/v4/clients';
+import { ProjectEnquiryModal } from '@/components/v4/modals/ProjectEnquiryModal';
 import { pushDataLayer } from '@/lib/analytics';
 
 export function SelectedWork() {
-  const col1 = caseStudies.slice(0, 2);
-  const col2 = caseStudies.slice(2, 4);
-  const col3 = caseStudies.slice(4, 6);
+  const [activeClient, setActiveClient] = useState<NdaClient | null>(null);
+
+  const items = CLIENTS.slice(0, 6).map((c, idx) => ({
+    ...c,
+    photo: c.image || SELECTED_WORK_FALLBACK_IMAGES[idx],
+  }));
+
+  const col1 = items.slice(0, 2);
+  const col2 = items.slice(2, 4);
+  const col3 = items.slice(4, 6);
 
   return (
     <Section bg="off" id="work">
@@ -35,7 +46,14 @@ export function SelectedWork() {
         <div className="flex flex-col md:grid md:grid-cols-3 gap-4 md:gap-6 md:mb-[120px]">
           <div data-par="a" className="contents md:flex md:flex-col md:gap-6">
             {col1.map((item) => (
-              <WorkCard key={item.slug} item={item} />
+              <WorkCard
+                key={item.slug}
+                item={item}
+                onOpen={() => {
+                  pushDataLayer('work_click', { slug: item.slug });
+                  setActiveClient(item);
+                }}
+              />
             ))}
           </div>
 
@@ -47,63 +65,83 @@ export function SelectedWork() {
                   Our work speaks for itself.
                 </h3>
                 <p className="text-[14.5px] leading-[1.55] text-white/85">
-                  Each project page shows the brief, what we built, and how we kept it on track.
+                  Each project is under NDA — ask us for a private walkthrough of the build.
                 </p>
               </div>
             </div>
             {col2.map((item) => (
-              <WorkCard key={item.slug} item={item} />
+              <WorkCard
+                key={item.slug}
+                item={item}
+                onOpen={() => {
+                  pushDataLayer('work_click', { slug: item.slug });
+                  setActiveClient(item);
+                }}
+              />
             ))}
           </div>
 
           <div data-par="a" className="contents md:flex md:flex-col md:gap-6">
             {col3.map((item) => (
-              <WorkCard key={item.slug} item={item} />
+              <WorkCard
+                key={item.slug}
+                item={item}
+                onOpen={() => {
+                  pushDataLayer('work_click', { slug: item.slug });
+                  setActiveClient(item);
+                }}
+              />
             ))}
           </div>
         </div>
-
-        <p className="mt-8 text-[13.5px] text-v4-muted">
-          Placeholder projects: real client work goes here once you add it to the sheet.
-        </p>
       </Container>
+
+      <ProjectEnquiryModal client={activeClient} onClose={() => setActiveClient(null)} />
     </Section>
   );
 }
 
-function WorkCard({ item }: { item: (typeof caseStudies)[number] }) {
-  const href = item.published ? `/work/${item.slug}` : '/work';
+function WorkCard({
+  item,
+  onOpen,
+}: {
+  item: NdaClient & { photo: string };
+  onOpen: () => void;
+}) {
+  const badge = item.service || item.category;
 
   return (
-    <Link
-      href={href}
-      onClick={() => pushDataLayer('work_click', { slug: item.slug })}
-      className="v4-cardx group relative rounded-[24px] overflow-hidden bg-v4-card border border-v4-line-light flex flex-col justify-between min-h-[340px] md:min-h-[380px]"
+    <button
+      type="button"
+      onClick={onOpen}
+      className="v4-cardx group relative rounded-[24px] overflow-hidden bg-v4-card border border-v4-line-light flex flex-col justify-between min-h-[340px] md:min-h-[380px] text-left cursor-pointer w-full"
     >
       <div className="relative h-[240px] md:h-[270px] w-full overflow-hidden">
         <Image
-          src={item.image}
-          alt={item.what}
+          src={item.photo}
+          alt={item.name}
           fill
           sizes="(max-width: 768px) 92vw, 33vw"
           className="object-cover"
         />
-        <span className="absolute top-4 left-4 rounded-full bg-v4-ink/85 text-white px-3.5 py-1.5 font-ui font-bold text-[12px] uppercase tracking-[0.08em]">
-          {item.what}
-        </span>
+        {badge && (
+          <span className="absolute top-4 left-4 rounded-full bg-v4-ink/85 text-white px-3.5 py-1.5 font-ui font-bold text-[12px] uppercase tracking-[0.08em]">
+            {badge}
+          </span>
+        )}
       </div>
 
-      <div className="p-5 bg-white text-v4-ink flex items-center justify-between gap-4">
+      <div className="p-5 bg-white text-v4-ink flex items-center justify-between gap-4 w-full">
         <div>
           <div className="font-ui font-extrabold text-[17px] leading-snug">
-            {item.client}
+            {item.name}
           </div>
-          <div className="text-[13px] text-v4-muted mt-0.5">View project →</div>
+          <div className="text-[13px] text-v4-muted mt-0.5">Ask about this project →</div>
         </div>
         <span className="v4-ar w-10 h-10 rounded-full bg-v4-off border border-v4-line-light grid place-items-center shrink-0">
           <ArrowDiag size={16} color="#0E0F13" />
         </span>
       </div>
-    </Link>
+    </button>
   );
 }

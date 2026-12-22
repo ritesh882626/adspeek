@@ -7,9 +7,9 @@ import { gsap, ScrollTrigger, useGSAP } from '@/lib/gsap';
 export function V4Motion() {
   const pathname = usePathname() || '/';
 
-  // Pause CSS animations (.v4-spin, .v4-roll) when off-screen
+  // Pause CSS animations (.v4-spin, .v4-roll, .v4-marquee) when off-screen
   useEffect(() => {
-    const els = document.querySelectorAll<HTMLElement>('.v4-spin, .v4-roll');
+    const els = document.querySelectorAll<HTMLElement>('.v4-spin, .v4-roll, .v4-marquee');
     if (els.length === 0) return;
 
     const io = new IntersectionObserver(
