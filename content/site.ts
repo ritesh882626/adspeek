@@ -1,14 +1,23 @@
 export const SITE_CONFIG = {
   brand: 'adspeek',
-  domain: 'https://adspeek.in',
+  domain: 'https://www.adspeek.in',
   tagline:
-    'Shopify stores, apps, marketing and automation & tracking — built by one team that measures everything.',
+    'Shopify stores, apps, performance marketing and tracking for growing brands in India and abroad.',
   contact: {
-    email: '[hello@adspeek.in]',
-    phone: '[+91 XXXXX XXXXX]',
-    city: '[City]',
-    officeAddress: '[Office address]',
-    whatsappNumber: '91XXXXXXXXXX',
+    email: 'hello@adspeek.in',
+    phone: '+91 87962 79223',
+    phoneDisplay: '+91 87962 79223',
+    city: 'Gurugram, India',
+    officeAddress: 'Sector 22, Gurugram 122015, Haryana, India',
+    whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '918796279223',
+  },
+  office: {
+    line: 'Sector 22, Gurugram 122015',
+    mapsUrl: 'https://maps.google.com/?q=Sector+22+Gurugram+122015',
+  },
+  reviews: {
+    googleWriteUrl: 'https://g.page/r/adspeek/review',
+    trustpilotUrl: 'https://www.trustpilot.com/',
   },
   ratings: {
     google: { score: '[4.9]', count: '[X]' },
@@ -22,7 +31,12 @@ export const SITE_CONFIG = {
     reached: '[X]M+',
   },
   socials: {
-    instagram: '#',
-    linkedin: '#',
+    instagram: 'https://www.instagram.com/adspeek/',
+    linkedin: 'https://www.linkedin.com/in/adspeek-marketing-agency-74a742366/',
   },
 } as const;
+
+export function getWhatsAppUrl(message: string): string {
+  const num = SITE_CONFIG.contact.whatsappNumber;
+  return `https://wa.me/${num}?text=${encodeURIComponent(message)}`;
+}

@@ -4,22 +4,22 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Legacy RGB tokens kept for /quote and existing routes until replaced */
+/* Legacy RGB tokens kept for /quote and existing routes */
 :root {
-  --ink: #0B1533;
-  --ink-rgb: 11 21 51;
-  --night: #0B1533;
-  --night-rgb: 11 21 51;
-  --paper: #F4F6FB;
-  --paper-rgb: 244 246 251;
+  --ink: #0E0F13;
+  --ink-rgb: 14 15 19;
+  --night: #0E0F13;
+  --night-rgb: 14 15 19;
+  --paper: #F1F1EC;
+  --paper-rgb: 241 241 236;
   --card: #FFFFFF;
   --card-rgb: 255 255 255;
-  --line: #E3E7F0;
-  --line-rgb: 227 231 240;
-  --muted: #556079;
+  --line: #D4D4CC;
+  --line-rgb: 212 212 204;
+  --muted: #4A4D57;
   --dim: #A4A89F;
   --forest: #0F3D2E;
-  --accent: #D7F75B;
+  --accent: #D7FF3A;
 }
 
 *, *::before, *::after {
@@ -37,8 +37,8 @@ html {
 
 body {
   font-family: var(--font-body);
-  background-color: var(--ground);
-  color: var(--text);
+  background-color: var(--v4-off);
+  color: var(--v4-ink);
   margin: 0;
   padding: 0;
   width: 100%;
@@ -47,10 +47,10 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Focus-visible ring: 3px lime outline, 2px navy offset (01-design-system.md) */
+/* Focus-visible ring: 2px blue #2540FF, 3px offset (INTERACTIONS.md) */
 :focus-visible {
-  outline: 3px solid #D7F75B;
-  outline-offset: 2px;
+  outline: 2px solid #2540FF;
+  outline-offset: 3px;
 }
 
 a {
@@ -64,15 +64,158 @@ img {
   display: block;
 }
 
-/* Kit utility patterns */
-.grid-bg {
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.09) 1px, transparent 1px);
-  background-size: 56px 56px;
+/* v4 Blue dot texture */
+.v4-dots {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.18) 1px, transparent 1.4px);
+  background-size: 26px 26px;
 }
 
-/* Mobile horizontal swipe row (03-mobile.md & BUILD-SPEC.md §3) */
+/* v4 Interactive button & card hover */
+@media (hover: hover) {
+  .v4-btn {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .v4-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
+  }
+  .v4-btn:hover .v4-ar {
+    transform: rotate(45deg);
+  }
+  .v4-cardx .v4-ar {
+    transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), background 0.25s;
+  }
+  .v4-cardx:hover .v4-ar {
+    transform: rotate(45deg);
+    background: #FFFFFF;
+    color: #0E0F13;
+  }
+  .v4-cardx img {
+    transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .v4-cardx:hover img {
+    transform: scale(1.06);
+  }
+  .v4-row {
+    transition: background 0.25s, color 0.25s, padding-left 0.25s;
+  }
+  .v4-row:hover {
+    background: #D7FF3A;
+    color: #0E0F13;
+    padding-left: 22px;
+  }
+}
+
+.v4-ar {
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Spin badge */
+@keyframes v4-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.v4-spin {
+  animation: v4-spin 18s linear infinite;
+}
+
+/* Rolling word */
+@keyframes v4-roll {
+  0%, 18% { transform: translateY(0%); }
+  25%, 43% { transform: translateY(-25%); }
+  50%, 68% { transform: translateY(-50%); }
+  75%, 93% { transform: translateY(-75%); }
+  100% { transform: translateY(0%); }
+}
+.v4-roll {
+  animation: v4-roll 10s cubic-bezier(0.7, 0, 0.2, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v4-spin,
+  .v4-roll {
+    animation: none !important;
+  }
+}
+
+/* Expanding service panels (desktop >= 701px) */
+@media (min-width: 701px) {
+  .v4-acc {
+    display: flex;
+    gap: 14px;
+    height: 560px;
+  }
+  .v4-acc .v4-pn {
+    flex: 1 1 0;
+    min-width: 0;
+    position: relative;
+    border-radius: 26px;
+    overflow: hidden;
+    transition: flex-grow 0.7s cubic-bezier(0.7, 0, 0.2, 1);
+    cursor: pointer;
+  }
+  .v4-acc .v4-pn[data-active='true'] {
+    flex-grow: 3.6;
+  }
+  .v4-acc:hover .v4-pn,
+  .v4-acc:focus-within .v4-pn {
+    flex-grow: 1;
+  }
+  .v4-acc .v4-pn:hover,
+  .v4-acc .v4-pn:focus-visible {
+    flex-grow: 3.6 !important;
+  }
+  .v4-acc .v4-pn .v4-pn-full {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.35s, transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+    pointer-events: none;
+  }
+  .v4-acc .v4-pn[data-active='true'] .v4-pn-full,
+  .v4-acc .v4-pn:hover .v4-pn-full,
+  .v4-acc .v4-pn:focus-visible .v4-pn-full {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+  .v4-acc .v4-pn .v4-pn-vt {
+    opacity: 1;
+    transition: opacity 0.3s;
+  }
+  .v4-acc .v4-pn[data-active='true'] .v4-pn-vt,
+  .v4-acc .v4-pn:hover .v4-pn-vt,
+  .v4-acc .v4-pn:focus-visible .v4-pn-vt {
+    opacity: 0;
+  }
+}
+
+/* Mobile horizontal swipe row */
+@media (max-width: 700px) {
+  .v4-hs {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    scroll-snap-type: x mandatory;
+    gap: 14px !important;
+    margin-left: -20px;
+    margin-right: -20px;
+    padding: 4px 20px 14px !important;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .v4-hs::-webkit-scrollbar {
+    display: none;
+  }
+  .v4-hs > * {
+    flex: 0 0 82% !important;
+    scroll-snap-align: start;
+    min-width: 0;
+  }
+}
+
+/* Legacy .hs utility */
 @media (max-width: 700px) {
   .hs {
     display: flex !important;
@@ -89,40 +232,7 @@ img {
     scrollbar-width: none;
     -webkit-overflow-scrolling: touch;
   }
-  .hs::-webkit-scrollbar {
-    display: none;
-  }
-  .hs > * {
-    flex: 0 0 auto !important;
-    scroll-snap-align: start;
-    min-width: 0;
-  }
+  .hs::-webkit-scrollbar { display: none; }
+  .hs > * { flex: 0 0 auto !important; scroll-snap-align: start; min-width: 0; }
   .hs-auto > * { width: auto !important; }
-  .hs-40 > * { width: 40% !important; }
-  .hs-62 > * { width: 62% !important; }
-  .hs-70 > * { width: 70% !important; }
-  .hs-78 > * { width: 78% !important; }
-  .hs-86 > * { width: 86% !important; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html.js-motion [data-anim],
-  html.js-motion [data-anim] > * {
-    opacity: 1 !important;
-    transform: none !important;
-    clip-path: none !important;
-  }
-  .animate-marquee {
-    animation: none !important;
-  }
-}
-
-@layer utilities {
-  .no-scrollbar::-webkit-scrollbar {
-    display: none;
-  }
-  .no-scrollbar {
-    -ms-overflow-style: none;
-    scrollbar-width: none;
-  }
 }

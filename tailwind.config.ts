@@ -18,15 +18,27 @@ const config: Config = {
     },
     extend: {
       fontFamily: {
-        display: ['var(--font-space-grotesk)', 'Space Grotesk', 'sans-serif'],
-        body: ['var(--font-inter)', 'Inter', 'system-ui', 'sans-serif'],
-        hand: ['var(--font-caveat)', 'Caveat', 'cursive'],
-        sans: ['var(--font-inter)', 'Inter', 'system-ui', '-apple-system', 'sans-serif'],
+        display: ['var(--font-display)', 'Anton', 'sans-serif'],
+        ui: ['var(--font-ui)', 'Inter Tight', 'Inter', 'sans-serif'],
+        body: ['var(--font-body)', 'Inter', 'system-ui', 'sans-serif'],
+        sans: ['var(--font-body)', 'Inter', 'system-ui', '-apple-system', 'sans-serif'],
         serif: ['var(--font-serif)', 'Instrument Serif', 'Georgia', 'serif'],
         mono: ['var(--font-mono)', 'ui-monospace', 'monospace'],
       },
       colors: {
-        // adspeek v3 kit tokens
+        // adspeek v4 tokens
+        v4: {
+          blue: '#2540FF',
+          lime: '#D7FF3A',
+          ink: '#0E0F13',
+          dark: '#121318',
+          card: '#1B1C22',
+          off: '#F1F1EC',
+          'line-dark': '#2A2C34',
+          'line-light': '#D4D4CC',
+          muted: '#4A4D57',
+        },
+        // adspeek v3 kit tokens (kept for /quote & legacy pages until migrated)
         brand: {
           blue: '#2B59FF',
           'blue-dark': '#1A3FD6',
@@ -55,10 +67,10 @@ const config: Config = {
         paper: 'rgb(var(--paper-rgb) / <alpha-value>)',
         card: 'rgb(var(--card-rgb) / <alpha-value>)',
         line: 'rgb(var(--line-rgb) / <alpha-value>)',
-        muted: 'var(--muted, #6B7068)',
+        muted: 'var(--muted, #4A4D57)',
         dim: 'var(--dim, #A4A89F)',
         forest: 'var(--forest, #0F3D2E)',
-        accent: 'var(--accent, #C8F03C)',
+        accent: 'var(--accent, #D7FF3A)',
         white: '#FFFFFF',
         'line-strong': '#C9CCC3',
         body: '#3A3F38',
@@ -71,11 +83,11 @@ const config: Config = {
         sticky: '6px',
       },
       boxShadow: {
-        'hard-sm': '4px 4px 0 #0B1533',
-        'hard-md': '5px 5px 0 #0B1533',
-        hard: '8px 8px 0 #0B1533',
-        'hard-lg': '10px 10px 0 #0B1533',
-        soft: '0 18px 40px rgba(11, 21, 51, 0.18)',
+        'hard-sm': '4px 4px 0 #0E0F13',
+        'hard-md': '5px 5px 0 #0E0F13',
+        hard: '8px 8px 0 #0E0F13',
+        'hard-lg': '10px 10px 0 #0E0F13',
+        soft: '0 18px 40px rgba(14, 15, 19, 0.18)',
       },
       maxWidth: {
         wrap: '1240px',

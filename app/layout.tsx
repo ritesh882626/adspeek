@@ -1,36 +1,35 @@
 import type { Metadata } from 'next';
-import { Space_Grotesk, Inter, Caveat } from 'next/font/google';
+import { Anton, Inter_Tight, Inter } from 'next/font/google';
 import './globals.css';
 import MetaPixel from '@/components/MetaPixel';
-import SiteShell from '@/components/layout/SiteShell';
 import SmoothScroll from '@/components/layout/SmoothScroll';
 
-const spaceGrotesk = Space_Grotesk({
+const anton = Anton({
   subsets: ['latin'],
-  weight: ['500', '600', '700'],
+  weight: '400',
   display: 'swap',
-  variable: '--font-space-grotesk',
+  variable: '--font-display',
+});
+
+const interTight = Inter_Tight({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700', '800'],
+  display: 'swap',
+  variable: '--font-ui',
 });
 
 const inter = Inter({
   subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
+  weight: ['400', '500', '600'],
   display: 'swap',
-  variable: '--font-inter',
-});
-
-const caveat = Caveat({
-  subsets: ['latin'],
-  weight: ['600', '700'],
-  display: 'swap',
-  variable: '--font-caveat',
+  variable: '--font-body',
 });
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://www.adspeek.in'),
-  title: 'adspeek — Shopify, Apps, Marketing & Automation Studio',
+  title: 'adspeek — Growth Studio for Shopify, Apps, Ads & Automation',
   description:
-    'Stores that sell, apps people keep, ads that stop thumbs and automation that saves hours — from one fun, very nerdy team in India.',
+    'Shopify stores, mobile apps, performance marketing and automation & tracking for growing brands in India and abroad.',
   icons: {
     icon: [
       { url: '/favicon.svg', type: 'image/svg+xml' },
@@ -39,9 +38,9 @@ export const metadata: Metadata = {
     apple: [{ url: '/apple-touch-icon.png', sizes: '180x180' }],
   },
   openGraph: {
-    title: 'adspeek — Shopify, Apps, Marketing & Automation Studio',
+    title: 'adspeek — Growth Studio for Shopify, Apps, Ads & Automation',
     description:
-      'Stores that sell, apps people keep, ads that stop thumbs and automation that saves hours — from one fun, very nerdy team in India.',
+      'Shopify stores, mobile apps, performance marketing and automation & tracking for growing brands in India and abroad.',
     url: 'https://www.adspeek.in/',
     siteName: 'adspeek',
     images: [{ url: 'https://www.adspeek.in/og-image.jpg', width: 1200, height: 630 }],
@@ -56,7 +55,7 @@ export default function RootLayout({
   return (
     <html
       lang="en-IN"
-      className={`${spaceGrotesk.variable} ${inter.variable} ${caveat.variable}`}
+      className={`${anton.variable} ${interTight.variable} ${inter.variable}`}
     >
       <head>
         {/* Google Tag (gtag.js) */}
@@ -71,10 +70,10 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className="font-body bg-brand-ground text-brand-navy min-h-screen flex flex-col">
+      <body className="font-body bg-v4-off text-v4-ink min-h-screen flex flex-col">
         <MetaPixel />
         <SmoothScroll />
-        <SiteShell>{children}</SiteShell>
+        {children}
       </body>
     </html>
   );
