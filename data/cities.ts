@@ -26,6 +26,9 @@ export type City = {
   faq: { q: string; a: string }[];
   nearby: string[];
   sources: { label: string; url: string }[];
+  region?: string;
+  country?: string;
+  code?: string;
 };
 
 export const CITIES: Record<string, City> = {
@@ -260,4 +263,39 @@ export const CITIES: Record<string, City> = {
   },
 };
 
-export const CITY_ORDER = ['gurugram', 'delhi', 'noida', 'mumbai', 'bangalore'];
+export const EXISTING_CITY_META: Record<string, { region: string; country: string; code: string }> = {
+  gurugram: { region: 'Haryana', country: 'India', code: 'GUR' },
+  delhi: { region: 'Delhi NCR', country: 'India', code: 'DEL' },
+  noida: { region: 'Uttar Pradesh', country: 'India', code: 'NOI' },
+  mumbai: { region: 'Maharashtra', country: 'India', code: 'MUM' },
+  bangalore: { region: 'Karnataka', country: 'India', code: 'BEN' },
+};
+
+export const CITY_ORDER = [
+  'mumbai',
+  'delhi',
+  'bangalore',
+  'gurugram',
+  'noida',
+  'hyderabad',
+  'chennai',
+  'pune',
+  'ahmedabad',
+  'kolkata',
+  'jaipur',
+  'surat',
+  'chandigarh',
+  'indore',
+  'lucknow',
+  'kochi',
+  'coimbatore',
+  'vadodara',
+  'nagpur',
+  'bhopal',
+  'dubai',
+  'singapore',
+  'london',
+  'new-york',
+  'toronto',
+  'sydney',
+];
