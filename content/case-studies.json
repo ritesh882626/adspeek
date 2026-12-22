@@ -1,1 +1,101 @@
-[]
+[
+  {
+    "slug": "ice-pop-ad-creatives",
+    "category": "Ad creatives",
+    "service": "marketing",
+    "brand": "[Client brand] · Ice Pop",
+    "title": "Scroll-stopping summer static & reel campaign",
+    "image": "/v4/icepop.jpg",
+    "placeholder": true,
+    "placeholderNote": "Shows another brand's creative — replace before production launch",
+    "brief": "High-thumbstop creative system built to lower cost per purchase across Meta feed and Reels placements.",
+    "built": [
+      "12 static & motion hooks tested in weekly sprints",
+      "Modular Canva/Figma templates for rapid offer swaps",
+      "Unified UTM naming mapped to Shopify order tags"
+    ],
+    "outcome": "Placeholder case study — replace with verified client metrics."
+  },
+  {
+    "slug": "outdoor-meta-launch",
+    "category": "Outdoor + Meta",
+    "service": "marketing",
+    "brand": "[Client brand]",
+    "title": "Unified brand campaign across OOH & paid social",
+    "image": "/v4/billboard-green.jpg",
+    "placeholder": true,
+    "placeholderNote": "Shows another brand's billboard — replace before production launch",
+    "brief": "Paired street-level brand visibility with retargeting funnels on Instagram and Meta.",
+    "built": [
+      "Full-funnel creative direction from outdoor to PDP",
+      "View-through and click-through cohort tracking",
+      "Creative refresh cadence every 14 days"
+    ],
+    "outcome": "Placeholder case study — replace with verified client metrics."
+  },
+  {
+    "slug": "street-brand-campaign",
+    "category": "Brand campaign",
+    "service": "marketing",
+    "brand": "[Client brand]",
+    "title": "Identity-first launch campaign for D2C drop",
+    "image": "/v4/wall-lime.jpg",
+    "placeholder": false,
+    "brief": "Launch sequence and high-contrast visual system for a fast-moving D2C brand.",
+    "built": [
+      "Drop countdown landing page on Shopify",
+      "Waitlist capture integrated with WhatsApp alerts",
+      "Paid social creative suite for launch week"
+    ],
+    "outcome": "Placeholder case study — replace with verified client metrics."
+  },
+  {
+    "slug": "product-shoot-ads",
+    "category": "Product shoot + ads",
+    "service": "marketing",
+    "brand": "[Client brand]",
+    "title": "Studio lookbook & conversion-focused ad sets",
+    "image": "/v4/shoot-tees.jpg",
+    "placeholder": false,
+    "brief": "End-to-end art direction from product shoot to Meta Advantage+ shopping campaigns.",
+    "built": [
+      "PDP and ad-ready square & vertical cutdowns",
+      "Hook rate & hold rate creative scoring",
+      "Server-side CAPI purchase verification"
+    ],
+    "outcome": "Placeholder case study — replace with verified client metrics."
+  },
+  {
+    "slug": "shopify-store-rebuild",
+    "category": "Shopify store",
+    "service": "shopify",
+    "brand": "[Client brand]",
+    "title": "Custom Online Store 2.0 storefront built for Indian checkout",
+    "image": "/v4/laptop-chair.jpg",
+    "placeholder": false,
+    "brief": "Complete storefront rebuild focused on mobile speed, UPI/COD trust, and clean merchandising.",
+    "built": [
+      "Custom Shopify theme with sub-2s mobile LCP",
+      "Razorpay/PayU UPI + WhatsApp COD confirmation",
+      "Post-purchase tracking & GA4 enhanced ecommerce"
+    ],
+    "outcome": "Placeholder case study — replace with verified client metrics."
+  },
+  {
+    "slug": "launch-campaign-app",
+    "category": "Launch campaign",
+    "service": "apps",
+    "brand": "[Client brand]",
+    "title": "Mobile app & retention engine for repeat buyers",
+    "image": "/v4/sticker-sky.jpg",
+    "placeholder": true,
+    "placeholderNote": "Shows another brand's sticker — replace before production launch",
+    "brief": "Native iOS & Android companion experience synced in real time with Shopify inventory and CRM.",
+    "built": [
+      "React Native app with one-tap repeat ordering",
+      "Push notification & WhatsApp order status flows",
+      "Deep-linked attribution tracking"
+    ],
+    "outcome": "Placeholder case study — replace with verified client metrics."
+  }
+]
