@@ -1,0 +1,52 @@
+:root {
+  /* adspeek v4 design system tokens */
+  --v4-blue: #2540FF;
+  --v4-lime: #D7FF3A;
+  --v4-ink: #0E0F13;
+  --v4-dark: #121318;
+  --v4-card: #1B1C22;
+  --v4-off: #F1F1EC;
+  --v4-line-dark: #2A2C34;
+  --v4-line-light: #D4D4CC;
+  --v4-muted: #4A4D57;
+  --v4-muted-dark: rgba(255, 255, 255, 0.75);
+  --v4-white: #FFFFFF;
+
+  --v4-gutter-desktop: 64px;
+  --v4-gutter-mobile: 20px;
+  --v4-sec-desktop: 120px;
+  --v4-sec-mobile: 64px;
+  --v4-r-card: 24px;
+  --v4-r-panel: 30px;
+  --v4-r-pill: 999px;
+  --v4-r-tile: 16px;
+
+  /* Legacy v3 /quote tokens preserved so /quote & /quote/team stay untouched */
+  --blue-500: #2B59FF;
+  --blue-600: #1A3FD6;
+  --blue-100: #E8EEFF;
+  --lime-400: #D7F75B;
+  --navy-900: #0B1533;
+  --navy-800: #131F45;
+  --navy-line: #243056;
+  --pink-400: #FF5C8A;
+  --pink-100: #FFD6E8;
+  --peach-100: #FFE3B8;
+  --butter-100: #FFF7B1;
+  --cork: #F4E9D8;
+  --ground: #F1F1EC;
+  --surface: #FFFFFF;
+  --border: #D4D4CC;
+  --border-strong: #D5DBE8;
+  --text: #0E0F13;
+  --text-muted: #4A4D57;
+  --text-on-dark-muted: rgba(255, 255, 255, 0.75);
+  --google-star: #F5B301;
+  --trustpilot-green: #00B67A;
+  --r-pill: 999px;
+  --r-card: 24px;
+  --r-section: 36px;
+  --shadow-hard-sm: 4px 4px 0 var(--navy-900);
+  --shadow-hard: 8px 8px 0 var(--navy-900);
+  --border-chunky: 2px solid var(--navy-900);
+}

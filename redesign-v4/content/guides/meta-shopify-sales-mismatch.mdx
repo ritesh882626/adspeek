@@ -1,0 +1,83 @@
+---
+title: "Why Meta and Shopify never show the same sales (and how to fix it)"
+slug: "meta-shopify-sales-mismatch"
+description: "Meta Ads Manager, Google Analytics and Shopify count sales differently. Learn the three real causes of the mismatch and the setup that brings your numbers close enough to trust."
+category: "Tracking"
+service: "automation"
+cover: "/v4/studio-flatlay.jpg"
+featured: false
+readMinutes: 7
+date: "2026-12-23"
+updated: "2026-12-23"
+author: "adspeek"
+authorRole: "Shopify & growth studio"
+primaryKeyword: "meta shopify sales mismatch"
+secondaryKeywords: ["facebook ads purchases not matching shopify", "meta conversions api shopify", "meta pixel duplicate purchases", "attribution window meta"]
+faq:
+  - q: "Why does Meta show more purchases than Shopify?"
+    a: "Usually duplicate events (the pixel installed twice, or pixel and Conversions API sending the same purchase without a shared event ID) or view-through attribution, where Meta credits a sale to someone who saw an ad but didn't click it."
+  - q: "Why does Meta show fewer purchases than Shopify?"
+    a: "Browsers and ad blockers stop the pixel from firing, some buyers come from other channels, and COD or payment-redirect flows can skip the thank-you page. Server-side events through the Conversions API recover much of this."
+  - q: "Will Meta and Shopify numbers ever match exactly?"
+    a: "No, and they don't need to. They answer different questions. The goal is a stable, explainable gap so you can trust trends and make budget decisions."
+---
+
+**Short answer:** Shopify counts orders. Meta counts purchases it can connect to an ad, using its own attribution rules. Google Analytics uses yet another set of rules. The numbers will never be identical — but with clean tracking they should move together and differ by a gap you can explain.
+
+## Three tools, three questions
+
+| Tool | Counts | Question it answers |
+|---|---|---|
+| Shopify | Every order placed | How much did we actually sell? |
+| Meta Ads Manager | Purchases it attributes to an ad within its attribution window | Which ads deserve credit? |
+| Google Analytics 4 | Purchases attributed by session and its own model | Where did buyers come from across channels? |
+
+Shopify is your truth for revenue. The ad platforms are tools for deciding where to spend. Problems start when people expect them to agree.
+
+## Cause 1: events that never arrive
+
+The browser pixel only fires if the buyer's browser lets it. Private browsing, Safari's tracking limits, ad blockers, slow connections and in-app browsers all lose events. On Indian stores, a common extra leak is the **payment redirect**: the buyer pays in a UPI app or bank page and never returns to the thank-you page, so the browser purchase event never fires.
+
+**Fix:** send purchases from the server with Meta's **Conversions API** (CAPI) and Google's server-side tagging. Shopify's Meta channel app can send server events; a server-side tag manager gives more control.
+
+## Cause 2: events that arrive twice
+
+The opposite problem inflates Meta's numbers:
+
+- The pixel was added through the Facebook channel **and** pasted into the theme.
+- A tracking app and the channel app both send purchases.
+- Pixel and CAPI both send the same purchase without a shared `event_id`, so Meta can't deduplicate.
+
+**Fix:** keep exactly one source for each event type, and make sure browser and server events carry the same `event_id`. Meta Events Manager shows a deduplication warning when this is wrong.
+
+## Cause 3: different attribution rules
+
+Meta's default credits a purchase to an ad if the buyer clicked it within 7 days or viewed it within 1 day. A buyer who saw an ad, then searched your brand on Google and bought, may be counted by Meta **and** by Google. Neither is lying; each tool claims its part.
+
+**Fix:** pick one attribution setting for reporting and keep it. Compare "7-day click" numbers week to week instead of mixing settings.
+
+## How to line the numbers up
+
+1. **Audit what's installed.** Open your theme code, apps and Events Manager. List every place a purchase event comes from.
+2. **Remove duplicates.** One pixel, one CAPI source, shared event IDs.
+3. **Add server-side purchases** so redirect and blocked-browser sales are counted.
+4. **Send the right value and currency** with every purchase, and include customer data (hashed email and phone) to improve matching.
+5. **Check event match quality** in Events Manager and improve it.
+6. **Reconcile weekly for a month.** Put Shopify orders, Meta purchases and GA4 purchases side by side. Note the gap and whether it's stable.
+
+## What "good enough" looks like
+
+- Meta purchases move up and down with Shopify orders.
+- The gap is stable week to week and you can explain it (COD, organic, repeat buyers).
+- No duplicate-event warnings in Events Manager.
+- GA4 revenue is close to Shopify's for tracked sessions.
+
+When those are true, you can trust your ad decisions even though the totals differ.
+
+## A five-minute self-check
+
+- Place a test order and watch Events Manager's Test Events tab. Do you see **one** purchase, from both browser and server, deduplicated?
+- In Shopify's theme code, search for `fbq(`. More than one pixel init is a problem.
+- In GA4 DebugView, does the purchase show the right value?
+
+If any answer is no, [ask us for a free tracking audit](/start?service=automation). We check pixel, CAPI and GA4 and show you exactly where the numbers break.

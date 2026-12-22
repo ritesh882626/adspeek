@@ -1,241 +1,177 @@
 'use client';
 
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import Link from 'next/link';
-import Button from '../shared/Button';
-import { gsap, useGSAP } from '@/lib/motion/gsap';
+import { usePathname } from 'next/navigation';
+import { gsap, useGSAP, GSAP_MM_CONDITIONS } from '@/lib/gsap';
+import { SITE_CONFIG } from '@/content/site';
 
-export const Footer: React.FC = () => {
+export function Footer() {
+  const pathname = usePathname() || '/';
   const footerRef = useRef<HTMLElement>(null);
-  const wordmarkRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const [email, setEmail] = useState('');
+  const [subscribed, setSubscribed] = useState(false);
+
+  const isQuote = pathname.startsWith('/quote');
 
   useGSAP(
     () => {
-      const footer = footerRef.current;
-      const wordmark = wordmarkRef.current;
-      if (!footer || !wordmark) return;
-
-      const chars = wordmark.querySelectorAll<HTMLElement>('.footer-char');
-      if (chars.length === 0) return;
+      if (isQuote || !panelRef.current) return;
+      const panel = panelRef.current;
 
       const mm = gsap.matchMedia();
-
-      // Desktop: scrubbed rise + cursor proximity lift
-      mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
-        gsap.fromTo(
-          chars,
-          { yPercent: 100, opacity: 0.3 },
-          {
-            yPercent: 0,
-            opacity: 1,
-            stagger: 0.06,
-            ease: 'power2.out',
-            scrollTrigger: {
-              trigger: footer,
-              start: 'top 90%',
-              end: 'bottom bottom',
-              scrub: 0.8,
-            },
-          }
-        );
-
-        const handleMouseMove = (e: MouseEvent) => {
-          const mouseX = e.clientX;
-
-          chars.forEach((char) => {
-            const charRect = char.getBoundingClientRect();
-            const charCenter = charRect.left + charRect.width / 2;
-            const distance = Math.abs(mouseX - charCenter);
-            const maxDistance = 240;
-
-            if (distance < maxDistance) {
-              const intensity = (1 - distance / maxDistance) ** 2;
-              gsap.to(char, { y: -14 * intensity, duration: 0.25, ease: 'power2.out', overwrite: 'auto' });
-            } else {
-              gsap.to(char, { y: 0, duration: 0.4, ease: 'power2.out', overwrite: 'auto' });
-            }
-          });
-        };
-
-        const handleMouseLeave = () => {
-          chars.forEach((char) => {
-            gsap.to(char, { y: 0, duration: 0.4, ease: 'power2.out', overwrite: 'auto' });
-          });
-        };
-
-        wordmark.addEventListener('mousemove', handleMouseMove);
-        wordmark.addEventListener('mouseleave', handleMouseLeave);
-
-        return () => {
-          wordmark.removeEventListener('mousemove', handleMouseMove);
-          wordmark.removeEventListener('mouseleave', handleMouseLeave);
-        };
-      });
-
-      // Mobile and tablet: letters rise once on enter (0.8s, stagger 0.04, no scrub)
-      mm.add('(max-width: 1023px) and (prefers-reduced-motion: no-preference)', () => {
-        gsap.fromTo(
-          chars,
-          { yPercent: 100, opacity: 0 },
-          {
-            yPercent: 0,
-            opacity: 1,
-            duration: 0.8,
-            stagger: 0.04,
-            ease: 'power3.out',
-            scrollTrigger: {
-              trigger: wordmark,
-              start: 'top 88%',
-              once: true,
-            },
-          }
-        );
-
-        const cols = footer.querySelectorAll<HTMLElement>('.footer-col');
-        if (cols.length > 0) {
+      mm.add(GSAP_MM_CONDITIONS, (ctx) => {
+        if (ctx.conditions?.reduce) {
           gsap.fromTo(
-            cols,
-            { y: 20, opacity: 0 },
+            panel,
+            { autoAlpha: 0 },
             {
-              y: 0,
-              opacity: 1,
-              duration: 0.7,
-              stagger: 0.05,
-              ease: 'power3.out',
-              scrollTrigger: {
-                trigger: cols[0],
-                start: 'top 88%',
-                once: true,
-              },
+              autoAlpha: 1,
+              duration: 0.2,
+              scrollTrigger: { trigger: panel, start: 'top 90%', once: true },
             }
           );
+          return;
         }
+
+        gsap.fromTo(
+          panel,
+          { y: 40, autoAlpha: 0 },
+          {
+            y: 0,
+            autoAlpha: 1,
+            duration: 0.65,
+            ease: 'power3.out',
+            scrollTrigger: { trigger: panel, start: 'top 90%', once: true },
+          }
+        );
       });
     },
-    { scope: footerRef }
+    { scope: footerRef, dependencies: [isQuote] }
   );
 
-  return (
-    <footer ref={footerRef} className="relative bg-night text-white pt-11 overflow-hidden">
-      <div className="wrap">
-        {/* Top bar with tagline & ghost CTA */}
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6 sm:gap-8 pb-11 border-b border-white/10">
-          <div className="serif text-[26px] sm:text-[32px] italic max-w-[540px] text-white leading-[1.2]">
-            Shopify stores, web apps &amp; growth systems that <em className="text-white">sell.</em>
-          </div>
-          <Button href="/contact" variant="ghost">
-            Start a project
-          </Button>
-        </div>
+  if (isQuote) return null;
 
-        {/* Middle: 3-column navigation and info grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-10 py-12">
-          {/* Column 1: Core Pages */}
-          <div>
-            <div className="lbl text-[#9A9F96] mb-3.5 text-[14px] font-medium tracking-[-0.01em]">
-              (Pages)
+  return (
+    <footer ref={footerRef} className="px-3 sm:px-6 pb-4 sm:pb-6 mt-auto">
+      <div
+        ref={panelRef}
+        className="max-w-[1392px] mx-auto bg-brand-navy text-white rounded-[28px] sm:rounded-[32px] px-6 sm:px-12 pt-10 sm:pt-14 pb-7 sm:pb-8"
+      >
+        <div className="flex flex-col lg:flex-row justify-between gap-10 pb-10 border-b border-brand-navy-line">
+          {/* Brand + Newsletter */}
+          <div className="max-w-[420px] flex flex-col gap-5">
+            <Link
+              href="/"
+              className="inline-flex items-baseline font-display text-[26px] font-bold tracking-[-0.04em] text-white"
+            >
+              adspeek<span className="text-brand-lime">.</span>
+            </Link>
+            <p className="m-0 text-[15px] sm:text-[16px] leading-[1.6] text-brand-dark-muted">
+              {SITE_CONFIG.tagline}
+            </p>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (email.trim()) setSubscribed(true);
+              }}
+              className="flex flex-wrap gap-2"
+            >
+              <label htmlFor="footer-newsletter" className="sr-only">
+                Email for newsletter
+              </label>
+              <input
+                id="footer-newsletter"
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="Your email for growth tips"
+                className="flex-1 min-w-[200px] h-12 rounded-pill border border-[#2E3A63] bg-brand-navy-800 text-white placeholder:text-[#8F9BBE] px-5 text-[16px]"
+              />
+              <button
+                type="submit"
+                className="h-12 px-6 rounded-pill bg-brand-lime text-brand-navy font-display font-bold text-[15px] cursor-pointer hover:opacity-95"
+              >
+                {subscribed ? 'Subscribed ✓' : 'Subscribe'}
+              </button>
+            </form>
+          </div>
+
+          {/* Columns: horizontal swipe on mobile via .hs.hs-auto */}
+          <div className="hs hs-auto flex gap-10 sm:gap-14 flex-wrap">
+            <div className="flex flex-col gap-2.5 text-[15px] min-w-[140px]">
+              <span className="text-[13px] font-semibold uppercase tracking-[0.1em] text-[#8F9BBE]">
+                Services
+              </span>
+              <Link href="/services/shopify-store/" className="text-white hover:text-brand-lime min-h-[44px] sm:min-h-0 flex items-center">
+                Shopify Store
+              </Link>
+              <Link href="/services/app-development/" className="text-white hover:text-brand-lime min-h-[44px] sm:min-h-0 flex items-center">
+                App Development
+              </Link>
+              <Link href="/services/marketing/" className="text-white hover:text-brand-lime min-h-[44px] sm:min-h-0 flex items-center">
+                Marketing
+              </Link>
+              <Link href="/services/automation-tracking/" className="text-white hover:text-brand-lime min-h-[44px] sm:min-h-0 flex items-center">
+                Automation &amp; Tracking
+              </Link>
             </div>
-            <div className="flex flex-col text-[15px]">
-              <Link href="/shopify-development" className="text-line hover:text-white transition-colors min-h-[44px] flex items-center">
-                Shopify development
+
+            <div className="flex flex-col gap-2.5 text-[15px] min-w-[130px]">
+              <span className="text-[13px] font-semibold uppercase tracking-[0.1em] text-[#8F9BBE]">
+                Company
+              </span>
+              <Link href="/about/" className="text-white hover:text-brand-lime min-h-[44px] sm:min-h-0 flex items-center">
+                About us
               </Link>
-              <Link href="/applications" className="text-line hover:text-white transition-colors min-h-[44px] flex items-center">
-                Applications
+              <Link href="/tools/" className="text-white hover:text-brand-lime min-h-[44px] sm:min-h-0 flex items-center">
+                Free tools
               </Link>
-              <Link href="/automation" className="text-line hover:text-white transition-colors min-h-[44px] flex items-center">
-                Automation
+              <Link href="/blog/" className="text-white hover:text-brand-lime min-h-[44px] sm:min-h-0 flex items-center">
+                Blog &amp; Guides
               </Link>
-              <Link href="/performance-marketing" className="text-line hover:text-white transition-colors min-h-[44px] flex items-center">
-                Performance marketing
+              <Link href="/start/" className="text-white hover:text-brand-lime min-h-[44px] sm:min-h-0 flex items-center">
+                Start a project
               </Link>
-              <Link href="/work" className="text-line hover:text-white transition-colors min-h-[44px] flex items-center">
-                Work
-              </Link>
-              <Link href="/about" className="text-line hover:text-white transition-colors min-h-[44px] flex items-center">
-                About
-              </Link>
-              <Link href="/contact" className="text-line hover:text-white transition-colors min-h-[44px] flex items-center">
+              <Link href="/contact/" className="text-white hover:text-brand-lime min-h-[44px] sm:min-h-0 flex items-center">
                 Contact
               </Link>
-              <Link href="/quote" className="text-line hover:text-white transition-colors min-h-[44px] flex items-center">
-                Quote builder
-              </Link>
-              <Link href="/guides" className="text-line hover:text-white transition-colors min-h-[44px] flex items-center">
-                Guides
-              </Link>
             </div>
-          </div>
 
-          {/* Column 2: Connect */}
-          <div>
-            <div className="lbl text-[#9A9F96] mb-3.5 text-[14px] font-medium tracking-[-0.01em]">
-              (Connect)
+            <div className="flex flex-col gap-2.5 text-[15px] min-w-[170px]">
+              <span className="text-[13px] font-semibold uppercase tracking-[0.1em] text-[#8F9BBE]">
+                Reach us
+              </span>
+              <span className="text-white">{SITE_CONFIG.contact.email}</span>
+              <span className="text-white">{SITE_CONFIG.contact.phone}</span>
+              <span className="text-brand-dark-muted">{SITE_CONFIG.contact.city}, India</span>
             </div>
-            <div className="flex flex-col text-[15px]">
-              <a
-                href="https://wa.me/918796279223"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-line hover:text-white transition-colors min-h-[44px] flex items-center"
-              >
-                WhatsApp
-              </a>
-              <a
-                href="https://instagram.com/adspeeek"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-line hover:text-white transition-colors min-h-[44px] flex items-center"
-              >
-                Instagram
-              </a>
-              <a
-                href="mailto:support@adspeek.in"
-                className="text-line hover:text-white transition-colors min-h-[44px] flex items-center"
-              >
-                support@adspeek.in
-              </a>
-              <a
-                href="tel:+918796279223"
-                className="text-line hover:text-white transition-colors min-h-[44px] flex items-center"
-              >
-                +91 87962 79223
-              </a>
-            </div>
-          </div>
-
-          {/* Column 3: Studio & Legal */}
-          <div className="sm:col-span-2 lg:col-span-1">
-            <div className="lbl text-[#9A9F96] mb-3.5 text-[14px] font-medium tracking-[-0.01em]">
-              (Studio)
-            </div>
-            <p className="m-0 text-[#9A9F96] text-[14px] leading-[1.6]">
-              Sector 22, Gurugram
-              <br />
-              Haryana 122015, India
-              <br />
-              <br />
-              &copy; 2026 adspeek.
-              <br />
-              Shopify-first studio.
-            </p>
           </div>
         </div>
 
-        {/* Giant full-width responsive adspeek wordmark with U4 scrubbed rise & proximity lift */}
-        <div
-          ref={wordmarkRef}
-          aria-hidden="true"
-          className="select-none text-white font-semibold tracking-[-0.065em] leading-[0.82] mx-[-4px] pb-[7vw] text-[calc((100vw-40px)/3.62)] sm:text-[calc((100vw-64px)/3.62)] flex justify-between cursor-default"
-        >
-          {['a', 'd', 's', 'p', 'e', 'e', 'k'].map((char, index) => (
-            <span key={index} className="footer-char inline-block transition-colors hover:text-accent">
-              {char}
-            </span>
-          ))}
+        {/* Bottom bar */}
+        <div className="pt-6 flex flex-col sm:flex-row justify-between gap-4 text-[14px] text-[#8F9BBE]">
+          <span>© 2026 adspeek. Made with way too much chai in India.</span>
+          <div className="flex flex-wrap gap-5">
+            <Link href="/privacy-policy/" className="hover:text-white min-h-[44px] sm:min-h-0 flex items-center">
+              Privacy
+            </Link>
+            <Link href="/terms/" className="hover:text-white min-h-[44px] sm:min-h-0 flex items-center">
+              Terms
+            </Link>
+            <a href={SITE_CONFIG.socials.instagram} className="hover:text-white min-h-[44px] sm:min-h-0 flex items-center">
+              Instagram
+            </a>
+            <a href={SITE_CONFIG.socials.linkedin} className="hover:text-white min-h-[44px] sm:min-h-0 flex items-center">
+              LinkedIn
+            </a>
+          </div>
         </div>
       </div>
     </footer>
   );
-};
+}
 
 export default Footer;

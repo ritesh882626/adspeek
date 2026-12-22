@@ -1,75 +1,78 @@
 import type { Metadata } from 'next';
-import OrganizationSchema from '@/components/seo/OrganizationSchema';
-import HomeHero from '@/components/home/v2/HomeHero';
-import ClientTiles from '@/components/home/v2/ClientTiles';
-import HomeAbout from '@/components/home/v2/HomeAbout';
-import MarqueeBand from '@/components/shared/MarqueeBand';
-import HomeShopify from '@/components/home/v2/HomeShopify';
-import HomeApps from '@/components/home/v2/HomeApps';
-import HomeAutomation from '@/components/home/v2/HomeAutomation';
-import HomePerformance from '@/components/home/v2/HomePerformance';
-import HomeProcess from '@/components/home/v2/HomeProcess';
-import HomeCta from '@/components/home/v2/HomeCta';
+import { SITE_CONFIG } from '@/content/site';
+import { SiteShellV4 } from '@/components/v4/layout/SiteShellV4';
+import { ToolsStrip, Safeguards } from '@/components/v4/ui';
+import { Hero } from '@/components/v4/home/Hero';
+import { ServicesPanels } from '@/components/v4/home/ServicesPanels';
+import { WhoWeAre } from '@/components/v4/home/WhoWeAre';
+import { Manifesto } from '@/components/v4/home/Manifesto';
+import { SelectedWork } from '@/components/v4/home/SelectedWork';
+import { ProcessStaircase } from '@/components/v4/home/ProcessStaircase';
+import { WorkingWithUs } from '@/components/v4/home/WorkingWithUs';
+import { LetsTalkBanner } from '@/components/v4/home/LetsTalkBanner';
+import { Reviews } from '@/components/v4/home/Reviews';
+import { HomeFaq } from '@/components/v4/home/HomeFaq';
+import { Insights } from '@/components/v4/home/Insights';
 
 export const metadata: Metadata = {
-  title: 'adspeek — Shopify Development & Growth Studio, Gurugram',
+  title: 'adspeek — Shopify stores, apps, ads & tracking for growing brands',
   description:
-    'Shopify stores, web apps & growth systems that sell. Custom themes, headless builds, automations and performance ads for ambitious D2C brands.',
+    'We build Shopify stores and apps, run performance ads, and wire up tracking, with a process built so nothing slips, breaks or surprises you.',
   alternates: {
     canonical: 'https://www.adspeek.in/',
-  },
-  openGraph: {
-    title: 'adspeek — Shopify Development & Growth Studio, Gurugram',
-    description:
-      'Shopify stores, web apps & growth systems that sell. Custom themes, headless builds, automations and performance ads for ambitious D2C brands.',
-    url: 'https://www.adspeek.in/',
-    siteName: 'adspeek',
-    images: [{ url: 'https://www.adspeek.in/og-image.jpg', width: 1200, height: 630 }],
   },
 };
 
 export default function HomePage() {
+  const orgSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: 'adspeek',
+    url: SITE_CONFIG.domain,
+    logo: `${SITE_CONFIG.domain}/v4/hero-cutout.png`,
+    email: SITE_CONFIG.contact.email,
+    telephone: SITE_CONFIG.contact.phone,
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: 'Sector 22',
+      addressLocality: 'Gurugram',
+      postalCode: '122015',
+      addressRegion: 'HR',
+      addressCountry: 'IN',
+    },
+    sameAs: [SITE_CONFIG.socials.instagram, SITE_CONFIG.socials.linkedin],
+  };
+
+  const websiteSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: 'adspeek',
+    url: SITE_CONFIG.domain,
+  };
+
   return (
-    <>
-      <OrganizationSchema />
-      {/* 1. Hero Card */}
-      <HomeHero />
-
-      {/* 2. Stores we've worked on (12 tiles) */}
-      <ClientTiles />
-
-      {/* 3. About Statement + What we do (2x2 grid) */}
-      <HomeAbout />
-
-      {/* 4. Service Marquee Band */}
-      <MarqueeBand
-        items={[
-          'Shopify development',
-          'Headless storefronts',
-          'Custom applications',
-          'Automation',
-          'Meta Ads',
-          'Google Ads',
-        ]}
+    <SiteShellV4 headerVariant="onBlue" showPhonePill>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(orgSchema) }}
       />
-
-      {/* 5. (01) Shopify Section */}
-      <HomeShopify />
-
-      {/* 6. (02) Applications Section */}
-      <HomeApps />
-
-      {/* 7. (03) Automation Section */}
-      <HomeAutomation />
-
-      {/* 8. (04) Performance Marketing Section */}
-      <HomePerformance />
-
-      {/* 9. Process (5 Steps) */}
-      <HomeProcess />
-
-      {/* 10. Marquee Big + 11. Final CTA */}
-      <HomeCta />
-    </>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema) }}
+      />
+      <Hero />
+      <ServicesPanels />
+      <WhoWeAre />
+      <ToolsStrip />
+      <Manifesto />
+      <Safeguards />
+      <SelectedWork />
+      <ProcessStaircase />
+      <WorkingWithUs />
+      <LetsTalkBanner />
+      <Reviews />
+      <HomeFaq />
+      <Insights />
+    </SiteShellV4>
   );
 }

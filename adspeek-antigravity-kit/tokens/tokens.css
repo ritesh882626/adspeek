@@ -1,0 +1,30 @@
+:root{
+  --blue-500: #2B59FF;
+  --blue-600: #1A3FD6;
+  --blue-100: #E8EEFF;
+  --lime-400: #D7F75B;
+  --navy-900: #0B1533;
+  --navy-800: #131F45;
+  --navy-line: #243056;
+  --pink-400: #FF5C8A;
+  --pink-100: #FFD6E8;
+  --peach-100: #FFE3B8;
+  --butter-100: #FFF7B1;
+  --cork: #F4E9D8;
+  --ground: #F4F6FB;
+  --surface: #FFFFFF;
+  --border: #E3E7F0;
+  --border-strong: #D5DBE8;
+  --text: #0B1533;
+  --text-muted: #556079;
+  --text-on-dark-muted: #C9D2E8;
+  --google-star: #F5B301;
+  --trustpilot-green: #00B67A;
+  --font-display: 'Space Grotesk', sans-serif;
+  --font-body: 'Inter', system-ui, sans-serif;
+  --font-hand: 'Caveat', cursive;
+  --r-pill: 999px; --r-card: 24px; --r-section: 36px;
+  --shadow-hard-sm: 4px 4px 0 var(--navy-900);
+  --shadow-hard: 8px 8px 0 var(--navy-900);
+  --border-chunky: 2px solid var(--navy-900);
+}

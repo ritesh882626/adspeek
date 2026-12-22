@@ -1,12 +1,12 @@
-// app/api/lead/route.ts
-// Receives the quiz submit, then in parallel:
-//   1) sends the server-side Lead to Meta (Conversions API), same event_id as the browser Lead → Meta keeps one
-//   2) saves the lead to the Google Sheet (Apps Script), adding IP + user agent for later Good/Bad events
-// Env (server-only, never NEXT_PUBLIC): META_CAPI_TOKEN, LEAD_SHEET_URL
-// Env (optional): META_API_VERSION (default v27.0), META_TEST_EVENT_CODE (only while testing)
-// Env (public): NEXT_PUBLIC_META_PIXEL_ID
-
 import { createHash } from 'crypto';
+import { z } from 'zod';
+import {
+  checkRateLimit,
+  forwardToSheet,
+  getClientIp,
+  isValidPhone,
+  normalizePhone,
+} from '@/lib/v4/forward';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -15,28 +15,72 @@ const PIXEL_ID = process.env.NEXT_PUBLIC_META_PIXEL_ID || '2230033094610484';
 const TOKEN = process.env.META_CAPI_TOKEN || '';
 const API_VERSION = process.env.META_API_VERSION || 'v27.0';
 const TEST_CODE = process.env.META_TEST_EVENT_CODE || '';
-const SHEET_URL = process.env.LEAD_SHEET_URL || '';
 
 type LeadBody = {
-  leadId?: string; name?: string; phone?: string; email?: string; storeLink?: string;
-  business?: string; product?: string; sales?: string; timeline?: string; quality?: string; variant?: string;
-  utm_source?: string; utm_medium?: string; utm_campaign?: string; utm_content?: string; utm_term?: string;
-  fbclid?: string; fbp?: string; fbc?: string; pageUrl?: string; device?: string; hp?: string;
+  leadId?: string;
+  name?: string;
+  phone?: string;
+  email?: string;
+  storeLink?: string;
+  business?: string;
+  product?: string;
+  sales?: string;
+  timeline?: string;
+  quality?: string;
+  variant?: string;
+  utm_source?: string;
+  utm_medium?: string;
+  utm_campaign?: string;
+  utm_content?: string;
+  utm_term?: string;
+  fbclid?: string;
+  fbp?: string;
+  fbc?: string;
+  pageUrl?: string;
+  device?: string;
+  hp?: string;
 };
+
+const v4LeadSchema = z.object({
+  eventId: z.string().optional().default(''),
+  services: z.array(z.string()).min(1, 'Pick at least one service'),
+  goal: z.string().min(1, 'Pick your main goal'),
+  when: z.string().optional().default('This month'),
+  note: z.string().max(1000).optional().default(''),
+  name: z.string().trim().min(2, 'Name is required'),
+  phone: z
+    .string()
+    .trim()
+    .refine(isValidPhone, 'Valid WhatsApp number (+91 or +country code) is required'),
+  email: z
+    .string()
+    .trim()
+    .optional()
+    .default('')
+    .refine((v) => !v || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v), 'Invalid email'),
+  website: z.string().max(240).optional().default(''),
+  whatsappOptIn: z.boolean().optional().default(true),
+  page: z.string().optional().default('/start'),
+  landingPage: z.string().optional().default(''),
+  utm_source: z.string().optional().default(''),
+  utm_medium: z.string().optional().default(''),
+  utm_campaign: z.string().optional().default(''),
+  utm_content: z.string().optional().default(''),
+  utm_term: z.string().optional().default(''),
+  gclid: z.string().optional().default(''),
+  fbclid: z.string().optional().default(''),
+  referrer: z.string().optional().default(''),
+  device: z.string().optional().default(''),
+  hp: z.string().optional().default(''),
+  elapsedMs: z.number().optional(),
+});
 
 const str = (v: unknown, max = 500) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 const sha = (v: string) => createHash('sha256').update(v.trim().toLowerCase()).digest('hex');
 
-function clientIp(req: Request): string {
-  const h = req.headers;
-  const xff = h.get('x-forwarded-for');
-  if (xff) return xff.split(',')[0].trim();
-  return h.get('x-real-ip') || h.get('cf-connecting-ip') || '';
-}
-
 async function sendLeadToMeta(b: LeadBody, ip: string, ua: string): Promise<boolean> {
-  if (!TOKEN) { console.warn('[lead] META_CAPI_TOKEN missing — server Lead not sent'); return false; }
-  const phoneDigits = (b.phone || '').replace(/\D/g, '');               // "919876543210"
+  if (!TOKEN) return false;
+  const phoneDigits = (b.phone || '').replace(/\D/g, '');
   const [fn, ...rest] = (b.name || '').trim().split(/\s+/);
   const ln = rest.length ? rest[rest.length - 1] : '';
 
@@ -54,86 +98,180 @@ async function sendLeadToMeta(b: LeadBody, ip: string, ua: string): Promise<bool
   if (b.fbc) user_data.fbc = b.fbc;
 
   const body: Record<string, unknown> = {
-    data: [{
-      event_name: 'Lead',
-      event_time: Math.floor(Date.now() / 1000),
-      event_id: b.leadId,                       // SAME id as the browser fbq('track','Lead',…,{eventID})
-      action_source: 'website',
-      event_source_url: b.pageUrl,
-      user_data,
-      custom_data: {
-        content_name: 'lead_quiz', lead_source: 'adspeek_start_form',
-        business_type: b.business, product: b.product, monthly_sales: b.sales,
-        start: b.timeline, lead_quality: b.quality,
+    data: [
+      {
+        event_name: 'Lead',
+        event_time: Math.floor(Date.now() / 1000),
+        event_id: b.leadId,
+        action_source: 'website',
+        event_source_url: b.pageUrl,
+        user_data,
+        custom_data: {
+          content_name: 'lead_form',
+          lead_source: 'adspeek_start_form',
+          business_type: b.business || 'v4',
+        },
       },
-    }],
+    ],
   };
   if (TEST_CODE) body.test_event_code = TEST_CODE;
 
-  const res = await fetch(`https://graph.facebook.com/${API_VERSION}/${PIXEL_ID}/events?access_token=${encodeURIComponent(TOKEN)}`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-    signal: AbortSignal.timeout(4000),
-  });
-  if (!res.ok) console.error('[lead] Meta CAPI error', res.status, await res.text().catch(() => ''));
-  return res.ok;
-}
-
-async function saveToSheet(b: LeadBody, ip: string, ua: string): Promise<boolean> {
-  if (!SHEET_URL) { console.warn('[lead] LEAD_SHEET_URL missing — lead not saved'); return false; }
   try {
-    const res = await fetch(SHEET_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },   // Apps Script reads e.postData.contents
-      body: JSON.stringify({ ...b, ip, userAgent: ua }),
-      redirect: 'follow',
-      signal: AbortSignal.timeout(15000),
-    });
-    if (!res.ok) {
-      console.error('Sheet write failed', res.status, 'leadId:', b.leadId);
-      return false;
-    }
-    return true;
-  } catch (err: unknown) {
-    const msg = err instanceof Error ? err.message : String(err);
-    console.error('Sheet write failed', msg, 'leadId:', b.leadId);
+    const res = await fetch(
+      `https://graph.facebook.com/${API_VERSION}/${PIXEL_ID}/events?access_token=${encodeURIComponent(TOKEN)}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+        signal: AbortSignal.timeout(4000),
+      }
+    );
+    return res.ok;
+  } catch {
     return false;
   }
 }
 
 export async function POST(req: Request) {
-  let raw: unknown;
-  try { raw = await req.json(); } catch { return Response.json({ ok: false, error: 'bad_json' }, { status: 400 }); }
-  const r = (raw || {}) as Record<string, unknown>;
+  const ip = getClientIp(req);
+  if (!checkRateLimit(ip)) {
+    return Response.json(
+      { ok: false, error: 'Too many requests. Please wait a minute and try again.' },
+      { status: 429 }
+    );
+  }
 
-  // Bot trap: pretend success, send nothing.
-  if (str(r.hp)) return Response.json({ ok: true });
+  const ct = req.headers.get('content-type') || '';
+  let raw: Record<string, unknown> = {};
+  const isFormPost =
+    ct.includes('application/x-www-form-urlencoded') || ct.includes('multipart/form-data');
 
-  const b: LeadBody = {
-    leadId: str(r.leadId, 80), name: str(r.name, 80).replace(/\s+/g, ' '), phone: str(r.phone, 20),
-    email: str(r.email, 120).toLowerCase(), storeLink: str(r.storeLink, 200),
-    business: str(r.business, 60), product: str(r.product, 60), sales: str(r.sales, 30), timeline: str(r.timeline, 30),
-    quality: str(r.quality, 30), variant: str(r.variant, 40),
-    utm_source: str(r.utm_source, 100), utm_medium: str(r.utm_medium, 100), utm_campaign: str(r.utm_campaign, 150),
-    utm_content: str(r.utm_content, 150), utm_term: str(r.utm_term, 100), fbclid: str(r.fbclid, 300),
-    fbp: str(r.fbp, 200), fbc: str(r.fbc, 400), pageUrl: str(r.pageUrl, 300), device: str(r.device, 200),
-  };
+  try {
+    if (isFormPost) {
+      const fd = await req.formData();
+      raw = {
+        services: fd.getAll('services').map(String),
+        goal: String(fd.get('goal') || ''),
+        when: String(fd.get('when') || 'This month'),
+        note: String(fd.get('note') || ''),
+        name: String(fd.get('name') || ''),
+        phone: normalizePhone(String(fd.get('phone') || '')),
+        email: String(fd.get('email') || ''),
+        website: String(fd.get('website') || ''),
+        page: String(fd.get('page') || '/start'),
+        hp: String(fd.get('hp') || ''),
+      };
+    } else {
+      raw = ((await req.json()) || {}) as Record<string, unknown>;
+    }
+  } catch {
+    return Response.json({ ok: false, error: 'Invalid request body' }, { status: 400 });
+  }
 
-  const valid =
-    !!b.leadId && (b.name || '').length >= 2 &&
-    /^\+91[6-9]\d{9}$/.test(b.phone || '') &&
-    (!b.email || /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/.test(b.email)) &&
-    !!b.business;
-  if (!valid) return Response.json({ ok: false, error: 'invalid' }, { status: 400 });
+  // Honeypot
+  if (str(raw.hp)) {
+    return Response.json({ ok: true });
+  }
 
-  const ip = clientIp(req);
+  // Legacy /start quiz branch
+  if (raw.business && raw.leadId) {
+    const b: LeadBody = {
+      leadId: str(raw.leadId, 80),
+      name: str(raw.name, 80).replace(/\s+/g, ' '),
+      phone: str(raw.phone, 20),
+      email: str(raw.email, 120).toLowerCase(),
+      storeLink: str(raw.storeLink, 200),
+      business: str(raw.business, 60),
+      product: str(raw.product, 60),
+      sales: str(raw.sales, 30),
+      timeline: str(raw.timeline, 30),
+      quality: str(raw.quality, 30),
+      variant: str(raw.variant, 40),
+      utm_source: str(raw.utm_source, 100),
+      utm_medium: str(raw.utm_medium, 100),
+      utm_campaign: str(raw.utm_campaign, 150),
+      utm_content: str(raw.utm_content, 150),
+      utm_term: str(raw.utm_term, 100),
+      fbclid: str(raw.fbclid, 300),
+      fbp: str(raw.fbp, 200),
+      fbc: str(raw.fbc, 400),
+      pageUrl: str(raw.pageUrl, 300),
+      device: str(raw.device, 200),
+    };
+
+    const valid =
+      !!b.leadId &&
+      (b.name || '').length >= 2 &&
+      /^\+91[6-9]\d{9}$/.test(b.phone || '') &&
+      (!b.email || /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/.test(b.email)) &&
+      !!b.business;
+    if (!valid) return Response.json({ ok: false, error: 'invalid' }, { status: 400 });
+
+    const ua = (req.headers.get('user-agent') || '').slice(0, 400);
+    const [meta, sheet] = await Promise.allSettled([
+      sendLeadToMeta(b, ip, ua),
+      forwardToSheet('lead', { ...b, ip, userAgent: ua }),
+    ]);
+    return Response.json({
+      ok: true,
+      meta: meta.status === 'fulfilled' && meta.value,
+      sheet: sheet.status === 'fulfilled' && sheet.value.ok,
+    });
+  }
+
+  // v4 LeadForm branch
+  if (typeof raw.phone === 'string') {
+    raw.phone = normalizePhone(raw.phone);
+  }
+
+  // Drop silently if submitted faster than 3s (bot trap)
+  if (typeof raw.elapsedMs === 'number' && raw.elapsedMs < 3000) {
+    return Response.json({ ok: true });
+  }
+
+  const parsed = v4LeadSchema.safeParse(raw);
+  if (!parsed.success) {
+    const errMsg = parsed.error.errors.map((e) => e.message).join(', ');
+    return Response.json({ ok: false, error: errMsg }, { status: 400 });
+  }
+
   const ua = (req.headers.get('user-agent') || '').slice(0, 400);
+  const eventId = parsed.data.eventId || `lead_${Date.now()}`;
 
-  const [meta, sheet] = await Promise.allSettled([sendLeadToMeta(b, ip, ua), saveToSheet(b, ip, ua)]);
-  return Response.json({
-    ok: true,
-    meta: meta.status === 'fulfilled' && meta.value,
-    sheet: sheet.status === 'fulfilled' && sheet.value,
-  });
+  const [sheetResult] = await Promise.all([
+    forwardToSheet('lead', {
+      ...parsed.data,
+      eventId,
+      timestamp: new Date().toISOString(),
+      ip,
+      userAgent: ua,
+    }),
+    sendLeadToMeta(
+      {
+        leadId: eventId,
+        name: parsed.data.name,
+        phone: parsed.data.phone,
+        email: parsed.data.email,
+        pageUrl: `https://www.adspeek.in${parsed.data.page}`,
+      },
+      ip,
+      ua
+    ),
+  ]);
+
+  if (!sheetResult.ok) {
+    return Response.json(
+      { ok: false, error: sheetResult.error || 'Could not save your request.' },
+      { status: 502 }
+    );
+  }
+
+  if (isFormPost) {
+    return new Response(
+      '<!doctype html><html><body style="font-family:sans-serif;padding:40px;text-align:center"><h1>Got it!</h1><p>We will WhatsApp you within 1 working day.</p><a href="/">Back to home</a></body></html>',
+      { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } }
+    );
+  }
+
+  return Response.json({ ok: true, eventId });
 }

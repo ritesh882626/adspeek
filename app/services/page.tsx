@@ -1,143 +1,191 @@
-import React from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { CheckCircle2, Shield, Sparkles, Layers } from 'lucide-react';
-import { getServices } from '@/lib/content';
-import { buildMetadata } from '@/lib/seo';
-import { Container } from '@/components/ui/Container';
-import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
-import { CtaBand } from '@/components/ui/CtaBand';
-import RelatedWork from '@/components/shopify/RelatedWork';
+import Image from 'next/image';
+import { SERVICES_LIST } from '@/content/v4/services';
+import { ServiceIcon, ArrowDiag } from '@/components/icons';
+import {
+  Breadcrumb,
+  Button,
+  Chip,
+  Container,
+  CtaBand,
+  Highlight,
+  Label,
+  PhotoCollage,
+  Safeguards,
+  Section,
+  SectionHead,
+  ToolsStrip,
+} from '@/components/v4/ui';
+import { SiteShellV4 } from '@/components/v4/layout/SiteShellV4';
 
-export const metadata: Metadata = buildMetadata({
-  title: 'Shopify Development & eCommerce Services | adspeek',
+export const metadata: Metadata = {
+  title: 'Services — Shopify, Apps, Performance Marketing & Automation | adspeek',
   description:
-    'Comprehensive Shopify store development, bespoke theme design, migrations, speed optimization, and enterprise Shopify Plus engineering.',
-  path: '/services/',
-});
+    'Four core services built to work together: Shopify stores, mobile apps, performance marketing, and server-side automation & tracking.',
+  alternates: {
+    canonical: 'https://www.adspeek.in/services',
+  },
+};
 
-export default function ServicesHubPage() {
-  const services = getServices();
+const FUNNEL_TILES = [
+  { num: '01', title: 'Ads bring the right people', desc: 'Hooks, offers and targeting tuned to buyers.' },
+  { num: '02', title: 'The store turns them into buyers', desc: 'Fast pages, clear PDPs and smooth UPI/COD checkout.' },
+  { num: '03', title: 'Tracking shows what worked', desc: 'Meta CAPI and GA4 agreeing with your real orders.' },
+  { num: '04', title: 'Apps bring them back', desc: 'Push, WhatsApp and retention flows that compound.' },
+];
 
+export default function ServicesOverviewPage() {
   return (
-    <div className="bg-[#FAF9F5] min-h-screen">
-      {/* Header Banner */}
-      <section className="bg-night text-white text-[var(--paper)] pt-12 pb-20 relative overflow-hidden">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_80%_at_50%_-20%,rgba(197,225,197,0.12),rgba(2,9,10,0.8))]" />
-        <Container className="relative z-10">
-          <Breadcrumbs items={[{ label: 'Services', href: '/services/' }]} />
-          <div className="max-w-3xl mt-6">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#061A1C] text-[var(--accent)] text-xs font-semibold uppercase tracking-wider border border-[var(--accent)]/20 font-mono mb-4">
-              <span>SPECIALIZED SHOPIFY SOLUTIONS</span>
+    <SiteShellV4 headerVariant="onBlue">
+      <section className="bg-v4-blue text-white v4-dots pt-[112px] md:pt-[144px] pb-[64px] md:pb-[96px] overflow-hidden">
+        <Container>
+          <Breadcrumb
+            tone="onBlue"
+            className="mb-6"
+            items={[{ label: 'Home', href: '/' }, { label: 'Services' }]}
+          />
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+            <div className="lg:col-span-7">
+              <Label tone="onBlue" className="mb-4">
+                What we do
+              </Label>
+              <h1 className="font-display uppercase text-[56px] sm:text-[84px] md:text-[118px] leading-[0.9] mb-6">
+                Four services. <span className="text-v4-lime">One standard.</span>
+              </h1>
+              <p className="text-[17px] md:text-[19px] leading-[1.6] text-white/85 max-w-[600px] mb-8">
+                Stores, apps, ads and tracking, each run on the same careful process. Pick one, or
+                combine them so everything works together.
+              </p>
+
+              <div className="flex flex-col sm:flex-row gap-4">
+                <Button href="/start" variant="lime">
+                  Start a project
+                </Button>
+                <Button href="/work" variant="outlineLight">
+                  See our work
+                </Button>
+              </div>
             </div>
-            <h1 className="type-hero text-[var(--paper)] font-light">
-              Shopify Services Built to{' '}
-              <span className="font-normal text-[var(--accent)]">Convert &amp; Scale</span>
-            </h1>
-            <p className="type-body text-[#A8B1B1] mt-4 font-light leading-relaxed">
-              From bespoke Figma-to-Liquid theme engineering and zero-downtime platform migrations to Core Web Vitals optimization and Shopify Plus scaling.
-            </p>
+
+            <div className="lg:col-span-5">
+              <PhotoCollage
+                photos={[
+                  { src: '/v4/sofa-laptops.jpg', alt: 'Shopify storefront work' },
+                  { src: '/v4/app-hand.jpg', alt: 'Mobile app design' },
+                  { src: '/v4/shoot-tees.jpg', alt: 'Ad creative production' },
+                ]}
+              />
+            </div>
           </div>
         </Container>
       </section>
 
-      {/* Services Grid */}
-      <section className="py-16 sm:py-24">
+      {/* Pick what you need — 4 service rows */}
+      <Section bg="off">
         <Container>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            {services.map((service) => (
-              <div
-                key={service.slug}
-                className="bg-white rounded-2xl p-7 sm:p-9 border border-gray-200/80 shadow-sm hover:shadow-md hover:border-[var(--forest)]/30 transition-all flex flex-col justify-between"
+          <SectionHead
+            label="Our services"
+            heading={
+              <>
+                Pick what you <Highlight>need.</Highlight>
+              </>
+            }
+          />
+
+          <div className="mt-12 flex flex-col gap-6">
+            {SERVICES_LIST.map((s) => (
+              <Link
+                key={s.key}
+                href={s.route}
+                className="v4-cardx group rounded-[28px] bg-white border border-v4-line-light p-6 md:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center hover:border-v4-ink transition-colors"
               >
-                <div>
-                  <div className="flex items-center justify-between gap-2 mb-4">
-                    <span className="text-xs font-mono font-semibold uppercase tracking-wider text-[var(--forest)] bg-[#E7E9E1] px-3 py-1 rounded-full border border-[var(--line)]">
-                      {service.category}
+                <div className="lg:col-span-1">
+                  <span
+                    className="font-display text-[48px] leading-none text-transparent select-none"
+                    style={{ WebkitTextStroke: '1.5px #0E0F13' }}
+                  >
+                    {s.num}
+                  </span>
+                </div>
+
+                <div className="lg:col-span-7 flex flex-col gap-4">
+                  <div className="flex items-center gap-3.5">
+                    <span className="w-12 h-12 rounded-[14px] bg-v4-ink grid place-items-center shrink-0">
+                      <ServiceIcon name={s.icon} size={30} />
                     </span>
-                    <span className="text-xs text-gray-500 font-mono">Phase {service.phase}</span>
+                    <h2 className="font-display uppercase text-[32px] md:text-[42px] leading-none text-v4-ink">
+                      {s.name}
+                    </h2>
                   </div>
-
-                  <h2 className="text-2xl sm:text-3xl font-light text-gray-950 tracking-tight mb-3">
-                    <Link
-                      href={`/services/${service.slug}/`}
-                      className="hover:text-[var(--forest)] transition-colors"
-                    >
-                      {service.title}
-                    </Link>
-                  </h2>
-
-                  <p className="text-sm sm:text-base text-gray-600 font-light leading-relaxed mb-6">
-                    {service.heroAnswer}
+                  <p className="text-[15.5px] md:text-[17px] leading-[1.6] text-v4-muted max-w-[640px]">
+                    {s.sub}
                   </p>
-
-                  <div className="space-y-2 mb-8">
-                    {service.deliverables.slice(0, 3).map((item, idx) => (
-                      <div key={idx} className="flex items-start gap-2.5 text-xs sm:text-sm text-gray-700">
-                        <CheckCircle2 className="w-4 h-4 text-[var(--forest)] shrink-0 mt-0.5" />
-                        <span>{item}</span>
-                      </div>
+                  <div className="flex flex-wrap gap-2">
+                    {s.chips.map((ch) => (
+                      <Chip key={ch}>{ch}</Chip>
                     ))}
                   </div>
                 </div>
 
-                <div className="pt-6 border-t border-gray-100 flex items-center justify-between">
-                  <span className="text-xs text-gray-500 font-light">
-                    {service.pricingNote.split('.')[0]}
+                <div className="lg:col-span-4 relative h-[220px] rounded-[20px] overflow-hidden bg-v4-off">
+                  <Image
+                    src={s.photo}
+                    alt={s.name}
+                    fill
+                    sizes="(max-width: 768px) 92vw, 380px"
+                    className="object-cover"
+                  />
+                  <span className="v4-ar absolute right-4 bottom-4 w-11 h-11 rounded-full bg-v4-lime grid place-items-center">
+                    <ArrowDiag size={18} color="#0E0F13" />
                   </span>
-                  <Link
-                    href={`/services/${service.slug}/`}
-                    className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--forest)] hover:translate-x-1 transition-transform min-h-[44px]"
-                  >
-                    <span>View Service</span>
-                    
-                  </Link>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </Container>
+      </Section>
+
+      {/* Better together */}
+      <Section bg="white">
+        <Container>
+          <SectionHead
+            label="Better together"
+            heading={
+              <>
+                One team for the <Highlight>whole funnel.</Highlight>
+              </>
+            }
+          />
+          <p className="mt-4 text-[17px] text-v4-muted max-w-[680px]">
+            When the store, the ads and the tracking are built by the same people, nothing gets
+            lost between agencies. Ads send people to pages built to convert, and every sale is
+            tracked back to the ad that drove it.
+          </p>
+
+          <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {FUNNEL_TILES.map((t) => (
+              <div
+                key={t.num}
+                className="rounded-[22px] bg-v4-off border border-v4-line-light p-6 flex flex-col justify-between gap-5"
+              >
+                <span className="font-display text-[32px] text-v4-blue">{t.num}</span>
+                <div>
+                  <h3 className="font-ui font-extrabold text-[19px] text-v4-ink mb-1.5">
+                    {t.title}
+                  </h3>
+                  <p className="text-[14.5px] leading-[1.55] text-v4-muted">{t.desc}</p>
                 </div>
               </div>
             ))}
           </div>
         </Container>
-      </section>
+      </Section>
 
-      {/* Real Client Work Showcase */}
-      <RelatedWork
-        heading="Shopify stores we've engineered."
-        eyebrow="Our work in production"
-        limit={6}
-      />
-
-      {/* Migration Feature Strip */}
-      <section className="py-12 bg-white border-y border-gray-200/70">
-        <Container>
-          <div className="p-8 rounded-2xl bg-[#061A1C] text-white flex flex-col md:flex-row items-center justify-between gap-6">
-            <div>
-              <span className="text-xs font-mono uppercase tracking-wider text-[#36F4A4] block mb-1">
-                PLATFORM MIGRATION HUB
-              </span>
-              <h3 className="text-2xl font-light text-white mb-2">
-                Migrating from WooCommerce, Magento, or Custom Stacks?
-              </h3>
-              <p className="text-sm text-gray-300 font-light max-w-xl">
-                We guarantee 100% SEO preservation with 1-to-1 301 redirects, customer order history mapping, and zero downtime cutovers.
-              </p>
-            </div>
-            <Link
-              href="/services/shopify-migration/woocommerce-to-shopify/"
-              className="px-6 py-3.5 rounded-full bg-[var(--forest)] hover:bg-[var(--forest)] text-white text-sm font-medium transition-all shrink-0 flex items-center gap-2 min-h-[44px]"
-            >
-              <span>Explore WooCommerce Migration</span>
-              
-            </Link>
-          </div>
-        </Container>
-      </section>
-
-      {/* Global CTA */}
-      <CtaBand
-        title="Ready to Build or Upgrade Your"
-        highlight="Shopify Store?"
-        subtitle="Schedule a free discovery consultation with our technical director to discuss your storefront goals and timeline."
-      />
-    </div>
+      <Safeguards />
+      <ToolsStrip />
+      <CtaBand />
+    </SiteShellV4>
   );
 }
