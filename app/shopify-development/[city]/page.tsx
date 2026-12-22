@@ -117,12 +117,12 @@ export default async function CityDevelopmentPage({
             ]}
           />
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-            <div className="lg:col-span-7">
+          <div className="grid grid-cols-1 desk:grid-cols-12 gap-10 items-center">
+            <div className="desk:col-span-7">
               <Label tone="onBlue" className="mb-4">
                 {city.name} · {city.region || city.country || 'India'}
               </Label>
-              <h1 className="font-display uppercase text-[52px] sm:text-[78px] md:text-[110px] leading-[0.92] mb-6">
+              <h1 className="font-display uppercase text-[50px] tab:text-[76px] desk:text-[110px] leading-[0.92] mb-6">
                 {city.h1Lead} <span className="text-v4-lime">{city.h1Highlight}</span>
               </h1>
               <p className="text-[17px] md:text-[19px] leading-[1.6] text-white/85 max-w-[600px] mb-8">
@@ -139,7 +139,7 @@ export default async function CityDevelopmentPage({
               </div>
             </div>
 
-            <div className="lg:col-span-5">
+            <div className="desk:col-span-5">
               <PhotoCollage
                 photos={[
                   { src: '/v4/sofa-laptops.jpg', alt: `Shopify stores in ${city.name}` },
@@ -163,7 +163,7 @@ export default async function CityDevelopmentPage({
               </>
             }
           />
-          <div className="v4-hs mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div className="v4-hs mt-10 grid grid-cols-1 tab:grid-cols-2 desk:grid-cols-4 gap-5">
             {SERVICES_LIST.map((s) => (
               <Link
                 key={s.key}
@@ -197,7 +197,7 @@ export default async function CityDevelopmentPage({
             label="Why us"
             heading={<>{city.whyLocalHeading}</>}
           />
-          <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div className="mt-10 grid grid-cols-1 tab:grid-cols-2 desk:grid-cols-4 gap-5">
             {city.whyLocal.map((item, idx) => (
               <div
                 key={item.title}
@@ -221,8 +221,8 @@ export default async function CityDevelopmentPage({
       {/* Market Context & Areas */}
       <Section bg="off">
         <Container>
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-            <div className="lg:col-span-7">
+          <div className="grid grid-cols-1 desk:grid-cols-12 gap-10 items-start">
+            <div className="desk:col-span-7">
               <Label tone="onLight" className="mb-3">
                 Local market
               </Label>
@@ -237,7 +237,7 @@ export default async function CityDevelopmentPage({
             </div>
 
             {city.areas && city.areas.length > 0 && (
-              <div className="lg:col-span-5 rounded-[24px] bg-white border border-v4-line-light p-7">
+              <div className="desk:col-span-5 rounded-[24px] bg-white border border-v4-line-light p-7">
                 <h3 className="font-ui font-extrabold text-[18px] text-v4-ink mb-4">
                   Areas we serve in {city.name}
                 </h3>

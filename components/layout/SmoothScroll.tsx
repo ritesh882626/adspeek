@@ -24,7 +24,7 @@ export function SmoothScroll() {
 
     mm.add(
       {
-        isDesktop: '(min-width: 1024px) and (pointer: fine)',
+        isDesktop: '(min-width: 1100px) and (pointer: fine)',
         reduce: '(prefers-reduced-motion: reduce)',
       },
       (ctx) => {

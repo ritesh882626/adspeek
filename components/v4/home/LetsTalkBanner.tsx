@@ -10,8 +10,8 @@ export function LetsTalkBanner() {
   return (
     <section data-hide-float className="py-[48px] md:py-[72px] bg-v4-off">
       <Container>
-        <div className="rounded-[30px] bg-v4-blue text-white v4-dots p-7 sm:p-12 md:p-14 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center overflow-hidden">
-          <div className="lg:col-span-7 flex flex-col gap-5">
+        <div className="rounded-[30px] bg-v4-blue text-white v4-dots p-7 sm:p-12 md:p-14 grid grid-cols-1 desk:grid-cols-12 gap-10 items-center overflow-hidden">
+          <div className="desk:col-span-7 flex flex-col gap-5">
             <div className="flex flex-wrap items-center gap-3">
               <span className="rounded-full bg-v4-lime text-v4-ink px-3.5 py-1 font-ui font-extrabold text-[12px] uppercase tracking-[0.1em]">
                 Free audit
@@ -23,7 +23,7 @@ export function LetsTalkBanner() {
 
             <Label tone="onBlue">Let&apos;s talk</Label>
 
-            <h2 className="font-display uppercase text-[42px] sm:text-[58px] md:text-[78px] leading-[0.94]">
+            <h2 className="isolate font-display uppercase text-[42px] tab:text-[60px] desk:text-[78px] leading-[0.96]">
               Let&apos;s build something that <span className="text-v4-lime">sells.</span>
             </h2>
 
@@ -55,7 +55,7 @@ export function LetsTalkBanner() {
             </div>
           </div>
 
-          <div className="lg:col-span-5 relative">
+          <div className="desk:col-span-5 relative max-w-[520px] w-full mx-auto desk:max-w-none">
             <div className="relative aspect-[4/3] rounded-[24px] overflow-hidden border-[5px] border-white shadow-soft">
               <Image
                 src="/v4/sofa-laptops.jpg"

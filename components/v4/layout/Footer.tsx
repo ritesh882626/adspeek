@@ -51,8 +51,8 @@ export function Footer() {
   const letters = 'ADSPEEK'.split('');
 
   return (
-    <footer className="bg-v4-ink text-white pt-[64px] md:pt-[90px] pb-[28px] px-[20px] md:px-[64px] overflow-hidden">
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr] gap-10 pb-12 border-b border-v4-line-dark">
+    <footer className="bg-v4-ink text-white pt-[64px] md:pt-[90px] pb-[28px] px-[20px] tab:px-[36px] desk:px-[64px] overflow-hidden">
+      <div className="grid grid-cols-1 tab:grid-cols-2 desk:grid-cols-[1.4fr_1fr_1fr_1fr] gap-10 pb-12 border-b border-v4-line-dark">
         <div>
           <Link href="/" className="inline-flex items-center gap-2.5">
             <Spark size={28} color="#D7FF3A" />
@@ -238,13 +238,13 @@ export function Footer() {
         </div>
       </div>
 
-      {/* Giant outlined ADSPEEK */}
+      {/* Giant outlined ADSPEEK — 17vw max so K is never clipped at 768-1099px */}
       <div
         aria-hidden="true"
         data-footer-word
         className="w-full overflow-hidden pt-2 select-none flex justify-between font-display uppercase leading-[0.82] tracking-[-0.02em] text-transparent"
         style={{
-          fontSize: 'clamp(64px, 19.5vw, 290px)',
+          fontSize: 'clamp(54px, 17vw, 270px)',
           WebkitTextStroke: '1.5px rgba(255,255,255,0.22)',
         }}
       >

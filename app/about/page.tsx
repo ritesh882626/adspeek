@@ -64,12 +64,12 @@ export default function AboutPage() {
             items={[{ label: 'Home', href: '/' }, { label: 'About' }]}
           />
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-            <div className="lg:col-span-7">
+          <div className="grid grid-cols-1 desk:grid-cols-12 gap-10 items-center">
+            <div className="desk:col-span-7">
               <Label tone="onBlue" className="mb-4">
                 About adspeek
               </Label>
-              <h1 className="font-display uppercase text-[56px] sm:text-[84px] md:text-[124px] leading-[0.9] mb-6">
+              <h1 className="font-display uppercase text-[52px] tab:text-[80px] desk:text-[124px] leading-[0.9] mb-6">
                 Careful by <span className="text-v4-lime">design.</span>
               </h1>
               <p className="text-[17px] md:text-[19px] leading-[1.6] text-white/85 max-w-[600px] mb-8">
@@ -87,7 +87,7 @@ export default function AboutPage() {
               </div>
             </div>
 
-            <div className="lg:col-span-5">
+            <div className="desk:col-span-5">
               <PhotoCollage
                 photos={[
                   { src: '/v4/team-man.jpg', alt: 'adspeek strategist' },
@@ -103,17 +103,17 @@ export default function AboutPage() {
       {/* Why we started */}
       <Section bg="off">
         <Container>
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-            <div className="lg:col-span-6">
+          <div className="grid grid-cols-1 desk:grid-cols-12 gap-10 items-start">
+            <div className="desk:col-span-6">
               <Label tone="onLight" className="mb-4">
                 Why we started
               </Label>
-              <h2 className="font-display uppercase text-[42px] md:text-[78px] leading-[0.95] text-v4-ink">
+              <h2 className="isolate font-display uppercase text-[42px] tab:text-[64px] desk:text-[78px] leading-[0.98] text-v4-ink">
                 Most agency projects fail in <Highlight>boring ways.</Highlight>
               </h2>
             </div>
 
-            <div className="lg:col-span-6 flex flex-col gap-5 text-[17px] md:text-[18.5px] leading-[1.7] text-v4-muted">
+            <div className="desk:col-span-6 flex flex-col gap-5 text-[17px] md:text-[18.5px] leading-[1.7] text-v4-muted">
               <p>
                 Missed deadlines. Vague quotes that grow. A store that breaks on launch day. Ads
                 nobody can explain. Accounts held hostage when you want to leave.
@@ -189,7 +189,7 @@ export default function AboutPage() {
             abroad.
           </p>
 
-          <div className="v4-hs mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div className="v4-hs mt-10 grid grid-cols-1 tab:grid-cols-2 desk:grid-cols-4 gap-5">
             {SERVICES_LIST.map((s) => (
               <Link
                 key={s.key}

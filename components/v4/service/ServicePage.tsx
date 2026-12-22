@@ -60,12 +60,12 @@ export function ServicePage({ service }: Props) {
             ]}
           />
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-            <div className="lg:col-span-7">
+          <div className="grid grid-cols-1 desk:grid-cols-12 gap-10 items-center">
+            <div className="desk:col-span-7">
               <Label tone="onBlue" className="mb-4">
                 {service.eyebrow}
               </Label>
-              <h1 className="font-display uppercase text-[56px] sm:text-[84px] md:text-[118px] leading-[0.9] mb-6">
+              <h1 className="font-display uppercase text-[52px] tab:text-[80px] desk:text-[118px] leading-[0.9] mb-6">
                 {service.h1Lead} <span className="text-v4-lime">{service.h1Highlight}</span>
               </h1>
               <p className="text-[17px] md:text-[19px] leading-[1.6] text-white/85 max-w-[600px] mb-8">
@@ -82,7 +82,7 @@ export function ServicePage({ service }: Props) {
               </div>
             </div>
 
-            <div className="lg:col-span-5">
+            <div className="desk:col-span-5">
               <PhotoCollage photos={service.heroImages} />
             </div>
           </div>
@@ -100,7 +100,7 @@ export function ServicePage({ service }: Props) {
               </>
             }
           />
-          <div className="mt-10 grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="mt-10 grid grid-cols-1 tab:grid-cols-2 desk:grid-cols-3 gap-6">
             {service.who.map((w, idx) => (
               <div
                 key={w.title}
@@ -137,7 +137,7 @@ export function ServicePage({ service }: Props) {
               </>
             }
           />
-          <div className="v4-hs mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div className="v4-hs mt-10 grid grid-cols-1 tab:grid-cols-2 desk:grid-cols-4 gap-5">
             {service.gets.map((g, idx) => (
               <div
                 key={g.title}
@@ -175,14 +175,13 @@ export function ServicePage({ service }: Props) {
               </>
             }
           />
-          <div className="v4-hs mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 items-start">
+          <div className="v4-hs mt-12 grid grid-cols-1 tab:grid-cols-2 desk:grid-cols-4 gap-5 items-start">
             {service.steps.map((st, idx) => (
               <div
                 key={st.title}
                 data-rise
                 data-rise-delay={idx * 0.07}
                 className="rounded-[24px] bg-white text-v4-ink p-6 flex flex-col gap-4 shadow-soft"
-                style={{ marginTop: `${(3 - idx) * 24}px` }}
               >
                 <div className="flex items-center justify-between">
                   <span className="w-9 h-9 rounded-full bg-v4-lime text-v4-ink font-display text-[18px] grid place-items-center">
@@ -234,7 +233,7 @@ export function ServicePage({ service }: Props) {
               </>
             }
           />
-          <div className="mt-10 grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="mt-10 grid grid-cols-1 tab:grid-cols-2 desk:grid-cols-3 gap-6">
             {related.map((rel) => (
               <Link
                 key={rel.key}

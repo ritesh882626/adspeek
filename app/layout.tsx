@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Anton, Inter_Tight, Inter } from 'next/font/google';
+import { Anton, Inter_Tight, Inter, Yellowtail } from 'next/font/google';
 import './globals.css';
 import MetaPixel from '@/components/MetaPixel';
 import SmoothScroll from '@/components/layout/SmoothScroll';
@@ -23,6 +23,13 @@ const inter = Inter({
   weight: ['400', '500', '600'],
   display: 'swap',
   variable: '--font-body',
+});
+
+const yellowtail = Yellowtail({
+  subsets: ['latin'],
+  weight: '400',
+  display: 'swap',
+  variable: '--font-script',
 });
 
 export const viewport: Viewport = {
@@ -59,9 +66,21 @@ export default function RootLayout({
   return (
     <html
       lang="en-IN"
-      className={`${anton.variable} ${interTight.variable} ${inter.variable}`}
+      className={`${anton.variable} ${interTight.variable} ${inter.variable} ${yellowtail.variable}`}
     >
       <head>
+        <link
+          rel="preload"
+          as="image"
+          href="/v4/hero/hero-desktop-poster.jpg"
+          media="(min-width: 701px)"
+        />
+        <link
+          rel="preload"
+          as="image"
+          href="/v4/hero/hero-mobile-poster.jpg"
+          media="(max-width: 700px)"
+        />
         {/* Google Tag (gtag.js) */}
         <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS7KK8PM" />
         <script

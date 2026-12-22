@@ -16,7 +16,7 @@ const STEPS = [
       'Audit of store, ads & tracking',
       'Honest advice, even if you don’t hire us',
     ],
-    offsetClass: 'lg:mt-[240px]',
+    offsetClass: 'desk:mt-[240px]',
   },
   {
     num: '02',
@@ -28,7 +28,7 @@ const STEPS = [
       'Fixed price, no surprises',
       'Timeline with owners',
     ],
-    offsetClass: 'lg:mt-[160px]',
+    offsetClass: 'desk:mt-[160px]',
   },
   {
     num: '03',
@@ -40,7 +40,7 @@ const STEPS = [
       'Weekly check-in call',
       'Every payment & pixel tested',
     ],
-    offsetClass: 'lg:mt-[80px]',
+    offsetClass: 'desk:mt-[80px]',
   },
   {
     num: '04',
@@ -52,7 +52,7 @@ const STEPS = [
       'Monthly growth review',
       'Double down on winners',
     ],
-    offsetClass: 'lg:mt-0',
+    offsetClass: 'desk:mt-0',
   },
 ];
 
@@ -72,12 +72,12 @@ export function ProcessStaircase() {
   return (
     <Section bg="blue" id="process" className="overflow-hidden">
       <Container>
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-12 md:mb-16">
+        <div className="flex flex-col desk:flex-row desk:items-end justify-between gap-8 mb-12 md:mb-16">
           <div className="max-w-[820px]">
             <Label tone="onBlue" className="mb-4">
               How we work
             </Label>
-            <h2 className="font-display uppercase text-[46px] sm:text-[64px] md:text-[92px] leading-[0.92] text-white">
+            <h2 className="isolate font-display uppercase text-[44px] tab:text-[64px] desk:text-[92px] leading-[0.96] text-white">
               From vision to{' '}
               <span className="inline-flex text-v4-lime" data-revenue-wipe>
                 {'REVENUE.'.split('').map((ch, idx) => (
@@ -115,7 +115,7 @@ export function ProcessStaircase() {
             aria-hidden="true"
             viewBox="0 0 1312 640"
             preserveAspectRatio="none"
-            className="hidden lg:block absolute inset-0 w-full h-full pointer-events-none overflow-visible"
+            className="hidden desk:block absolute inset-0 w-full h-full pointer-events-none overflow-visible"
           >
             <path
               d="M 0 280 L 318 280 L 318 188 L 636 188 L 636 96 L 954 96 L 954 4 L 1272 4"
@@ -138,7 +138,7 @@ export function ProcessStaircase() {
           <div
             ref={scrollerRef}
             onScroll={handleScroll}
-            className="v4-hs relative z-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 items-start"
+            className="v4-hs relative z-10 grid grid-cols-1 tab:grid-cols-2 desk:grid-cols-4 gap-5 items-start"
           >
             {STEPS.map((step, idx) => (
               <div
@@ -187,7 +187,7 @@ export function ProcessStaircase() {
           </div>
 
           {/* C4: Mobile swipe indicator dots */}
-          <div className="flex md:hidden justify-center gap-2 mt-4" aria-hidden="true">
+          <div className="flex tab:hidden justify-center gap-2 mt-4" aria-hidden="true">
             {STEPS.map((s, idx) => (
               <span
                 key={s.num}

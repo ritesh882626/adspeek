@@ -85,23 +85,23 @@ export function WhoWeAre() {
   return (
     <Section bg="off" id="who-we-are">
       <Container>
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+        <div className="grid grid-cols-1 desk:grid-cols-12 gap-12 items-start">
           {/* Left column */}
-          <div className="lg:col-span-6">
+          <div className="desk:col-span-6">
             <Label tone="onLight" className="mb-4">
               Who we are
             </Label>
 
-            <h2 className="font-display uppercase text-[42px] md:text-[82px] leading-[0.95] text-v4-ink mb-6">
+            <h2 className="isolate font-display uppercase text-[42px] tab:text-[64px] desk:text-[82px] leading-[0.98] text-v4-ink mb-6">
               Strategy first.
               <br />
               Creative that{' '}
-              <span className="inline-block -ml-[10px] h-[1em] overflow-hidden align-bottom">
-                <span className="inline-flex flex-col v4-roll">
-                  <Highlight>Sells.</Highlight>
-                  <Highlight>Converts.</Highlight>
-                  <Highlight>Scales.</Highlight>
-                  <Highlight>Retains.</Highlight>
+              <span className="inline-block overflow-hidden h-[0.92em] leading-[0.92] align-bottom">
+                <span className="inline-flex flex-col v4-roll leading-[0.92]">
+                  <Highlight className="mx-0 px-[0.14em] leading-[0.92]">Sells.</Highlight>
+                  <Highlight className="mx-0 px-[0.14em] leading-[0.92]">Converts.</Highlight>
+                  <Highlight className="mx-0 px-[0.14em] leading-[0.92]">Scales.</Highlight>
+                  <Highlight className="mx-0 px-[0.14em] leading-[0.92]">Retains.</Highlight>
                 </span>
               </span>
             </h2>
@@ -132,7 +132,7 @@ export function WhoWeAre() {
           </div>
 
           {/* Right column: Photo fan + Brands ticker card */}
-          <div className="lg:col-span-6 flex flex-col gap-6">
+          <div className="desk:col-span-6 flex flex-col gap-6 max-w-[560px] mx-auto w-full desk:max-w-none">
             {/* Photo fan */}
             <div
               data-photo-fan

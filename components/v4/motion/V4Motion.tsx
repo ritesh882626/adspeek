@@ -31,6 +31,74 @@ export function V4Motion() {
       const mm = gsap.matchMedia();
 
       const setupSharedMotion = (isDesktop: boolean) => {
+        // v5 Video Hero intro & scrubbed scroll motion (desktop & mobile)
+        const v5Hero = document.querySelector<HTMLElement>('[data-v5-hero]');
+        if (v5Hero) {
+          const letters = v5Hero.querySelectorAll<HTMLElement>('[data-v5-letter]');
+          const scriptEl = v5Hero.querySelector<HTMLElement>('[data-v5-script]');
+          const fadeEls = v5Hero.querySelectorAll<HTMLElement>('[data-v5-fade]');
+          const videoEl = v5Hero.querySelector<HTMLElement>('[data-v5-video]');
+          const darkEl = v5Hero.querySelector<HTMLElement>('[data-v5-dark]');
+          const wordEl = v5Hero.querySelector<HTMLElement>('[data-v5-word]');
+
+          if (letters.length > 0) {
+            gsap.fromTo(
+              letters,
+              { yPercent: 105 },
+              { yPercent: 0, duration: 1.05, ease: 'expo.out', stagger: 0.06 }
+            );
+          }
+          if (scriptEl) {
+            gsap.fromTo(
+              scriptEl,
+              { clipPath: 'inset(-20% 100% -40% -10%)' },
+              {
+                clipPath: 'inset(-20% -10% -40% -10%)',
+                duration: 1.1,
+                delay: 0.75,
+                ease: 'power3.inOut',
+              }
+            );
+          }
+          fadeEls.forEach((el) => {
+            const delay = parseFloat(el.getAttribute('data-fade-delay') || '0.55');
+            gsap.fromTo(
+              el,
+              { y: 14, opacity: 0 },
+              { y: 0, opacity: 1, duration: 0.9, delay, ease: 'power2.out' }
+            );
+          });
+
+          if (videoEl) {
+            gsap.to(videoEl, {
+              scale: 1.12,
+              ease: 'none',
+              scrollTrigger: { trigger: v5Hero, start: 'top top', end: 'bottom top', scrub: 0.4 },
+            });
+          }
+          if (darkEl) {
+            gsap.to(darkEl, {
+              opacity: 0.55,
+              ease: 'none',
+              scrollTrigger: { trigger: v5Hero, start: 'top top', end: 'bottom top', scrub: 0.4 },
+            });
+          }
+          if (wordEl) {
+            gsap.to(wordEl, {
+              y: () => -window.innerHeight * 0.18,
+              ease: 'none',
+              scrollTrigger: { trigger: v5Hero, start: 'top top', end: 'bottom top', scrub: 0.4 },
+            });
+          }
+          if (scriptEl) {
+            gsap.to(scriptEl, {
+              x: 60,
+              ease: 'none',
+              scrollTrigger: { trigger: v5Hero, start: 'top top', end: 'bottom top', scrub: 0.4 },
+            });
+          }
+        }
+
         // A5: Ribbons (scrub 0.4 + will-change transform)
         document.querySelectorAll<HTMLElement>('[data-ribbon]').forEach((el) => {
           const dir = el.getAttribute('data-ribbon');
@@ -342,11 +410,11 @@ export function V4Motion() {
         }
       };
 
-      mm.add('(prefers-reduced-motion: no-preference) and (min-width: 701px)', () => {
+      mm.add('(prefers-reduced-motion: no-preference) and (min-width: 1100px)', () => {
         setupSharedMotion(true);
       });
 
-      mm.add('(prefers-reduced-motion: no-preference) and (max-width: 700px)', () => {
+      mm.add('(prefers-reduced-motion: no-preference) and (max-width: 1099px)', () => {
         setupSharedMotion(false);
       });
 

@@ -10,22 +10,22 @@ export function Safeguards() {
   return (
     <Section bg="dark" id="safeguards">
       <Container>
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end mb-12 md:mb-16">
-          <div className="lg:col-span-7">
+        <div className="grid grid-cols-1 desk:grid-cols-12 gap-8 items-end mb-12 md:mb-16">
+          <div className="desk:col-span-7">
             <Label tone="onDark" className="mb-4">
               {SAFEGUARDS_INTRO.eyebrow}
             </Label>
-            <h2 className="font-display uppercase text-[42px] md:text-[88px] leading-[0.95] text-white">
+            <h2 className="isolate font-display uppercase text-[42px] tab:text-[64px] desk:text-[88px] leading-[0.98] text-white">
               {SAFEGUARDS_INTRO.headingLead}{' '}
               <Highlight tone="lime">{SAFEGUARDS_INTRO.headingHighlight}</Highlight>
             </h2>
           </div>
-          <p className="lg:col-span-5 text-[16px] md:text-[18px] leading-[1.65] text-white/75">
+          <p className="desk:col-span-5 text-[16px] md:text-[18px] leading-[1.65] text-white/75">
             {SAFEGUARDS_INTRO.lead}
           </p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+        <div className="grid grid-cols-1 desk:grid-cols-3 gap-6 items-start">
           {SAFEGUARDS_GROUPS.map((group) => (
             <div
               key={group.step}
@@ -40,7 +40,7 @@ export function Safeguards() {
                 </h3>
               </div>
 
-              <div className="flex flex-col gap-4">
+              <div className="grid grid-cols-1 tab:grid-cols-2 desk:grid-cols-1 gap-4">
                 {group.cards.map((card, cIdx) => (
                   <div
                     key={card.number}

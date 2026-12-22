@@ -10,12 +10,12 @@ export function Reviews() {
   return (
     <Section bg="dark" id="reviews">
       <Container>
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+        <div className="flex flex-col desk:flex-row desk:items-end justify-between gap-6 mb-12">
           <div>
             <Label tone="onDark" className="mb-4">
               What clients say
             </Label>
-            <h2 className="font-display uppercase text-[42px] md:text-[88px] leading-[0.95] text-white">
+            <h2 className="isolate font-display uppercase text-[42px] tab:text-[64px] desk:text-[88px] leading-[0.98] text-white">
               In our clients&apos; <span className="text-v4-lime">words.</span>
             </h2>
           </div>
@@ -31,7 +31,7 @@ export function Reviews() {
           </Button>
         </div>
 
-        <div className="v4-hs grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="v4-hs grid grid-cols-1 tab:grid-cols-2 desk:grid-cols-3 gap-6">
           {SITE_CONFIG.reviews.placeholders.map((rev, idx) => (
             <div
               key={idx}

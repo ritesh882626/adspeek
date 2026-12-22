@@ -7,7 +7,7 @@ import { V4Motion } from '../motion/V4Motion';
 
 type Props = {
   children: React.ReactNode;
-  headerVariant?: 'onBlue' | 'onLight';
+  headerVariant?: 'onBlue' | 'onLight' | 'onHero';
   showPhonePill?: boolean;
 };
 

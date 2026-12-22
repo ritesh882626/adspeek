@@ -1,110 +1,249 @@
 'use client';
 
-import React from 'react';
-import Image from 'next/image';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { SafeIcon } from '@/components/icons';
-import { Button, Container } from '@/components/v4/ui';
+import { ArrowDiag } from '@/components/icons';
 import { pushDataLayer } from '@/lib/analytics';
 
 const PROMISES = [
   {
-    icon: 'scope' as const,
     title: 'Fixed scope',
     desc: 'In writing, before we start',
+    icon: (
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="1.8" aria-hidden="true">
+        <rect x="5" y="3" width="14" height="18" rx="2" />
+        <path d="M8.5 8h7M8.5 12h7M8.5 16h4" />
+      </svg>
+    ),
   },
   {
-    icon: 'chat' as const,
     title: 'One project lead',
     desc: 'On your WhatsApp group',
+    icon: (
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="1.8" aria-hidden="true">
+        <path d="M4 5h16v11H9l-5 4z" />
+        <path d="M8 9.5h8M8 12.5h5" />
+      </svg>
+    ),
   },
   {
-    icon: 'key' as const,
     title: 'You own it all',
     desc: 'Accounts, code and files',
+    icon: (
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="1.8" aria-hidden="true">
+        <circle cx="9" cy="14" r="4" />
+        <path d="M12.5 11.5L20 4M17 7l3 3" />
+      </svg>
+    ),
   },
 ];
 
-const RIBBON_ITEMS = [
-  'Shopify Stores',
-  'App Development',
-  'Performance Ads',
-  'Ad Creatives',
-  'Automation',
-  'Tracking & Analytics',
-];
+const LETTERS = ['G', 'r', 'o', 'w', 't', 'h'];
 
 export function Hero() {
+  const heroRef = useRef<HTMLElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [isMobile, setIsMobile] = useState<boolean | null>(null);
+  const [reducedOrSaveData, setReducedOrSaveData] = useState(false);
+
+  // Pick desktop vs mobile video cleanly via matchMedia('(max-width:700px)')
+  useEffect(() => {
+    const mqMobile = window.matchMedia('(max-width: 700px)');
+    const mqReduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+
+    const sync = () => {
+      setIsMobile(mqMobile.matches);
+      setReducedOrSaveData(mqReduced.matches || !!conn?.saveData);
+    };
+    sync();
+
+    mqMobile.addEventListener('change', sync);
+    mqReduced.addEventListener('change', sync);
+    return () => {
+      mqMobile.removeEventListener('change', sync);
+      mqReduced.removeEventListener('change', sync);
+    };
+  }, []);
+
+  // Load & play only matching source, pause when hero is off-screen
+  useEffect(() => {
+    const v = videoRef.current;
+    const hero = heroRef.current;
+    if (!v || !hero || isMobile === null) return;
+
+    const src = isMobile ? '/v4/hero/hero-mobile.mp4' : '/v4/hero/hero-desktop.mp4';
+    if (reducedOrSaveData) {
+      v.removeAttribute('src');
+      v.pause();
+      return;
+    }
+
+    if (v.getAttribute('data-src') !== src) {
+      v.setAttribute('data-src', src);
+      v.src = src;
+      v.load();
+    }
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) {
+            v.play().catch(() => {});
+          } else {
+            v.pause();
+          }
+        }
+      },
+      { threshold: 0.05 }
+    );
+    io.observe(hero);
+
+    return () => io.disconnect();
+  }, [isMobile, reducedOrSaveData]);
+
+  const poster =
+    isMobile === true
+      ? '/v4/hero/hero-mobile-poster.jpg'
+      : '/v4/hero/hero-desktop-poster.jpg';
+
   return (
-    <section className="relative bg-v4-blue text-white v4-dots overflow-hidden pt-[92px] md:pt-[104px] pb-0 flex flex-col justify-between">
-      <Container className="relative z-10 flex-1 flex flex-col justify-between pt-2 md:pt-4">
-        <div className="relative flex flex-col lg:grid lg:grid-cols-12 gap-5 lg:gap-8 items-start">
-          {/* B1: Giant display heading fitted cleanly above 800px desktop fold */}
-          <div className="order-1 lg:col-span-12 relative w-full">
-            <h1
-              data-hero-title
-              className="font-display uppercase text-v4-lime leading-[0.86] tracking-[-0.02em] text-[74px] xs:text-[86px] sm:text-[104px] lg:text-[clamp(96px,13vh,168px)] select-none"
+    <section
+      ref={heroRef}
+      id="hero"
+      data-v5-hero
+      className="v5-hero relative h-[100svh] min-h-[600px] tab:min-h-[640px] max-h-none tab:max-h-[1000px] overflow-hidden isolate text-white"
+    >
+      {/* Video layer */}
+      <div className="v5-vwrap absolute inset-0 -z-20 flex justify-center pointer-events-none">
+        <video
+          ref={videoRef}
+          data-v5-video
+          muted
+          playsInline
+          loop
+          autoPlay={!reducedOrSaveData}
+          preload="metadata"
+          poster={poster}
+          className="h-full w-full tab:w-auto tab:aspect-[544/720] object-cover origin-[50%_40%]"
+        />
+      </div>
+
+      {/* Top/bottom shade + film grain + scroll dark layer */}
+      <div className="v5-shade absolute inset-0 -z-10 pointer-events-none" />
+      <div className="v5-grain absolute -inset-1/2 -z-10 pointer-events-none opacity-[0.09] mix-blend-overlay" />
+      <div
+        data-v5-dark
+        className="absolute inset-0 -z-10 bg-v4-ink opacity-0 pointer-events-none"
+      />
+
+      {/* Desktop extras (>=1100px) */}
+      <div
+        className="hidden desk:flex items-center gap-3 absolute left-[40px] top-1/2 font-ui font-bold text-[11px] tracking-[0.24em] uppercase opacity-65 select-none pointer-events-none"
+        style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}
+        aria-hidden="true"
+      >
+        <span className="v5-scrollline" />
+        <span>Scroll</span>
+      </div>
+      <div
+        className="hidden desk:block absolute right-[40px] top-1/2 -translate-y-1/2 font-ui font-bold text-[11px] tracking-[0.24em] uppercase opacity-65 select-none pointer-events-none"
+        style={{ writingMode: 'vertical-rl' }}
+        aria-hidden="true"
+      >
+        India · Abroad
+      </div>
+
+      {/* Content stage */}
+      <div className="relative h-full flex flex-col items-center justify-end px-[20px] tab:px-[32px] desk:px-[40px] pb-[24px] tab:pb-[32px] desk:pb-[34px]">
+        <p
+          data-v5-fade
+          data-fade-delay="0.55"
+          className="font-ui font-semibold text-[11px] tab:text-[13px] tracking-[0.14em] tab:tracking-[0.16em] uppercase text-center mb-1.5 opacity-95"
+        >
+          <span className="hidden tab:inline">Shopify </span>stores{' '}
+          <b className="text-v4-lime font-bold">·</b> Apps{' '}
+          <b className="text-v4-lime font-bold">·</b>{' '}
+          <span className="hidden tab:inline">Performance </span>ads{' '}
+          <b className="text-v4-lime font-bold">·</b> Tracking
+        </p>
+
+        <h1
+          data-v5-word
+          aria-label="Growth studio"
+          className="relative w-full text-center font-display uppercase text-v4-lime leading-[0.8] tracking-[-0.005em] whitespace-nowrap select-none text-[29.5vw] tab:text-[min(30vw,36vh)] desk:text-[min(31.5vw,40vh)]"
+        >
+          {LETTERS.map((ch, idx) => (
+            <span
+              key={idx}
+              className="inline-block overflow-hidden align-bottom pt-[0.04em]"
             >
-              Growth
-              <br />
-              Studio
-            </h1>
-          </div>
+              <span data-v5-letter className="inline-block will-change-transform">
+                {ch}
+              </span>
+            </span>
+          ))}
+          <span
+            data-v5-script
+            aria-hidden="true"
+            className="font-script normal-case text-white tracking-normal whitespace-nowrap absolute left-1/2 top-1/2 leading-none text-[0.5em] tab:text-[0.42em]"
+            style={{
+              transform: 'translate(-45%, -34%) rotate(-8deg)',
+              textShadow: '0 6px 30px rgba(0,0,0,0.35)',
+            }}
+          >
+            Studio
+          </span>
+        </h1>
 
-          {/* Left column: subhead + 3 promises (on mobile: subhead is order-2, promises order-4) */}
-          <div className="contents lg:flex lg:flex-col lg:col-span-4 lg:gap-5 z-20 lg:-mt-2">
-            <p className="order-2 lg:order-none font-ui font-bold text-[19px] md:text-[22px] leading-[1.25] text-white">
-              Stores, apps, ads &amp; tracking{' '}
-              <span className="text-v4-lime">for growing brands</span>
-            </p>
+        <p
+          data-v5-fade
+          data-fade-delay="0.7"
+          className="font-ui font-semibold text-[11px] tab:text-[13px] tracking-[0.14em] tab:tracking-[0.16em] uppercase text-center mt-3.5 opacity-95"
+        >
+          For growing brands in India and abroad
+        </p>
 
-            <div className="order-4 lg:order-none flex flex-col gap-3.5">
-              {PROMISES.map((p) => (
-                <div key={p.title} className="flex items-center gap-3.5">
-                  <span className="w-11 h-11 rounded-[12px] bg-white grid place-items-center shrink-0">
-                    <SafeIcon name={p.icon} size={28} color="#0E0F13" />
+        {/* Bottom row */}
+        <div
+          data-v5-fade
+          data-fade-delay="0.9"
+          className="w-full flex flex-col desk:flex-row desk:items-end justify-between gap-[18px] tab:gap-[22px] desk:gap-[24px] mt-[20px] desk:mt-[26px]"
+        >
+          {/* 3 Promises */}
+          <div className="flex items-start tab:items-center justify-between desk:justify-start gap-2 tab:gap-[26px]">
+            {PROMISES.map((pm) => (
+              <div
+                key={pm.title}
+                className="flex flex-col tab:flex-row items-start tab:items-center gap-1.5 tab:gap-2.5"
+              >
+                <span className="w-[34px] h-[34px] rounded-[10px] bg-white/12 border border-white/18 grid place-items-center backdrop-blur-sm shrink-0">
+                  {pm.icon}
+                </span>
+                <div>
+                  <b className="block font-ui font-bold text-[12px] tab:text-[13.5px] leading-tight">
+                    {pm.title}
+                  </b>
+                  <span className="hidden tab:block text-[12px] text-white/70 leading-tight">
+                    {pm.desc}
                   </span>
-                  <div>
-                    <div className="font-ui font-bold text-[15px] text-white">
-                      {p.title}
-                    </div>
-                    <div className="text-[13.5px] text-white/75">{p.desc}</div>
-                  </div>
                 </div>
-              ))}
-            </div>
+              </div>
+            ))}
           </div>
 
-          {/* Center Cut-out (order-5 on mobile, center column on desktop, zero empty gap) */}
-          <div className="order-5 lg:order-none lg:col-span-4 relative flex justify-center items-end w-full min-h-0 lg:min-h-[380px] lg:-mt-16 pointer-events-none z-10">
-            <div
-              data-hero-cutout
-              className="relative w-[240px] sm:w-[280px] lg:w-[370px] aspect-[3/4]"
-            >
-              <Image
-                src="/v4/hero-cutout.webp"
-                alt="adspeek creative strategist"
-                fill
-                priority
-                fetchPriority="high"
-                sizes="(max-width: 768px) 280px, 420px"
-                className="object-contain object-bottom"
-              />
-            </div>
-          </div>
-
-          {/* Right column: paragraph + CTA (order-3 on mobile so CTA sits above fold) */}
-          <div className="order-3 lg:order-none lg:col-span-4 flex flex-col items-start gap-5 z-20 lg:-mt-2">
+          {/* Badge + CTAs */}
+          <div className="flex items-center justify-between desk:justify-end gap-2.5 tab:gap-3">
             <Link
               href="/start?service=audit"
               onClick={() => pushDataLayer('cta_click', { cta: 'audit_badge', location: 'hero' })}
               aria-label="Start with a free audit"
-              className="hidden lg:grid group relative w-[108px] h-[108px] place-items-center"
+              className="hidden tab:grid place-items-center relative w-[88px] h-[88px] desk:w-[96px] desk:h-[96px] shrink-0 order-3 desk:order-none ml-auto desk:ml-0 group"
             >
-              <svg viewBox="0 0 132 132" width="108" height="108" className="v4-spin">
+              <svg viewBox="0 0 132 132" width="100%" height="100%" className="v4-spin">
                 <defs>
                   <path
-                    id="hero-audit-path"
+                    id="v5-audit-path"
                     d="M66 66 m-52 0 a52 52 0 1 1 104 0 a52 52 0 1 1 -104 0"
                   />
                 </defs>
@@ -118,63 +257,38 @@ export function Hero() {
                     letterSpacing: '0.2em',
                   }}
                 >
-                  <textPath href="#hero-audit-path">
+                  <textPath href="#v5-audit-path">
                     START WITH A FREE AUDIT ✦ START WITH A FREE AUDIT ✦
                   </textPath>
                 </text>
               </svg>
-              <span className="absolute w-9 h-9 rounded-full bg-v4-lime grid place-items-center text-v4-ink font-ui font-bold text-[16px] transition-transform group-hover:scale-110">
-                ↗
+              <span className="absolute w-[34px] h-[34px] rounded-full bg-v4-lime grid place-items-center text-v4-ink transition-transform group-hover:scale-110">
+                <ArrowDiag size={15} color="#0E0F13" />
               </span>
             </Link>
 
-            <p className="text-[15.5px] md:text-[17.5px] leading-[1.55] text-white/90 max-w-[380px]">
-              We build Shopify stores and apps, run performance ads, and wire up tracking, with a
-              process built so nothing slips, breaks or surprises you.
-            </p>
-
-            <Button
-              href="/start"
-              variant="lime"
-              onClick={() => pushDataLayer('cta_click', { cta: 'start_project', location: 'hero' })}
+            <Link
+              href="/work"
+              onClick={() => pushDataLayer('cta_click', { cta: 'see_work', location: 'hero' })}
+              className="v4-btn flex-1 tab:flex-none inline-flex items-center justify-between gap-3 rounded-full border-[1.5px] border-white/40 bg-v4-ink/20 backdrop-blur-sm text-white font-ui font-extrabold text-[13.5px] tab:text-[14px] pl-[18px] tab:pl-[22px] pr-[7px] py-[7px] whitespace-nowrap"
             >
-              Start a project
-            </Button>
-          </div>
-        </div>
-      </Container>
+              <span>See our work</span>
+              <span className="v4-ar w-[36px] h-[36px] tab:w-[38px] tab:h-[38px] rounded-full bg-white/15 grid place-items-center shrink-0">
+                <ArrowDiag size={15} color="#FFFFFF" />
+              </span>
+            </Link>
 
-      {/* Two tilted ribbons at the bottom */}
-      <div className="relative mt-4 md:mt-6 pb-5 select-none overflow-hidden" aria-hidden="true">
-        <div
-          data-ribbon="left"
-          className="bg-v4-ink text-white py-3 whitespace-nowrap font-display uppercase text-[20px] md:text-[26px] tracking-[0.04em] -rotate-2 scale-105 border-y border-white/10"
-        >
-          {[...Array(4)].map((_, r) => (
-            <span key={r} className="inline-flex items-center">
-              {RIBBON_ITEMS.map((item, idx) => (
-                <span key={`${r}-${idx}`} className="inline-flex items-center">
-                  <span className="mx-5">{item}</span>
-                  <span className="text-v4-lime">✦</span>
-                </span>
-              ))}
-            </span>
-          ))}
-        </div>
-        <div
-          data-ribbon="right"
-          className="bg-v4-lime text-v4-ink py-3 whitespace-nowrap font-display uppercase text-[20px] md:text-[26px] tracking-[0.04em] rotate-1 scale-105 -mt-2 border-y border-v4-ink/15"
-        >
-          {[...Array(4)].map((_, r) => (
-            <span key={r} className="inline-flex items-center">
-              {RIBBON_ITEMS.map((item, idx) => (
-                <span key={`${r}-${idx}`} className="inline-flex items-center">
-                  <span className="mx-5">{item}</span>
-                  <span className="text-v4-blue">✦</span>
-                </span>
-              ))}
-            </span>
-          ))}
+            <Link
+              href="/start"
+              onClick={() => pushDataLayer('cta_click', { cta: 'start_project', location: 'hero' })}
+              className="v4-btn flex-1 tab:flex-none inline-flex items-center justify-between gap-3 rounded-full bg-v4-lime text-v4-ink font-ui font-extrabold text-[13.5px] tab:text-[14px] pl-[18px] tab:pl-[22px] pr-[7px] py-[7px] whitespace-nowrap"
+            >
+              <span>Start a project</span>
+              <span className="v4-ar w-[36px] h-[36px] tab:w-[38px] tab:h-[38px] rounded-full bg-v4-ink grid place-items-center shrink-0">
+                <ArrowDiag size={15} color="#D7FF3A" />
+              </span>
+            </Link>
+          </div>
         </div>
       </div>
     </section>

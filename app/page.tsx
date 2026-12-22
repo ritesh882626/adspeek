@@ -52,7 +52,7 @@ export default function HomePage() {
   };
 
   return (
-    <SiteShellV4 headerVariant="onBlue" showPhonePill>
+    <SiteShellV4 headerVariant="onHero">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(orgSchema) }}

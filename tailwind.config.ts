@@ -8,10 +8,12 @@ const config: Config = {
   ],
   theme: {
     screens: {
-      xs: '365px',
-      sm: '390px',
+      xs: '480px',
+      sm: '640px',
+      tab: '701px',
       md: '768px',
       lg: '1024px',
+      desk: '1100px',
       xl: '1280px',
       '2xl': '1440px',
       '3xl': '1920px',
@@ -21,6 +23,7 @@ const config: Config = {
         display: ['var(--font-display)', 'Anton', 'sans-serif'],
         ui: ['var(--font-ui)', 'Inter Tight', 'Inter', 'sans-serif'],
         body: ['var(--font-body)', 'Inter', 'system-ui', 'sans-serif'],
+        script: ['var(--font-script)', 'Yellowtail', 'cursive'],
         sans: ['var(--font-body)', 'Inter', 'system-ui', '-apple-system', 'sans-serif'],
         serif: ['var(--font-serif)', 'Instrument Serif', 'Georgia', 'serif'],
         mono: ['var(--font-mono)', 'ui-monospace', 'monospace'],

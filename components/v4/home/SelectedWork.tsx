@@ -27,12 +27,12 @@ export function SelectedWork() {
   return (
     <Section bg="off" id="work">
       <Container>
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 md:mb-12">
+        <div className="flex flex-col desk:flex-row desk:items-end justify-between gap-6 mb-10 md:mb-12">
           <div className="max-w-[780px]">
             <Label tone="onLight" className="mb-4">
               Selected work
             </Label>
-            <h2 className="font-display uppercase text-[42px] md:text-[88px] leading-[0.95] text-v4-ink">
+            <h2 className="isolate font-display uppercase text-[42px] tab:text-[64px] desk:text-[88px] leading-[0.98] text-v4-ink">
               Transforming ideas into brands people <Highlight>remember.</Highlight>
             </h2>
           </div>
@@ -42,9 +42,9 @@ export function SelectedWork() {
           </Button>
         </div>
 
-        {/* C3: Single column on mobile (blue intro card first, then cards); 3 parallax columns on desktop + B2 margin */}
-        <div className="flex flex-col md:grid md:grid-cols-3 gap-4 md:gap-6 md:mb-[120px]">
-          <div data-par="a" className="contents md:flex md:flex-col md:gap-6">
+        {/* Mobile 1-col, Tablet 2-col (intro card spans 2), Desktop 3 parallax columns */}
+        <div className="flex flex-col tab:grid tab:grid-cols-2 desk:grid-cols-3 gap-4 tab:gap-6 desk:mb-[120px]">
+          <div data-par="a" className="contents desk:flex desk:flex-col desk:gap-6">
             {col1.map((item) => (
               <WorkCard
                 key={item.slug}
@@ -57,8 +57,8 @@ export function SelectedWork() {
             ))}
           </div>
 
-          <div data-par="b" className="contents md:flex md:flex-col md:gap-6 md:mt-10">
-            <div className="order-first md:order-none rounded-[24px] bg-v4-blue text-white v4-dots p-7 flex flex-col justify-between min-h-[200px] md:min-h-[220px]">
+          <div data-par="b" className="contents desk:flex desk:flex-col desk:gap-6 desk:mt-10">
+            <div className="order-first tab:col-span-2 desk:order-none desk:col-span-1 rounded-[24px] bg-v4-blue text-white v4-dots p-7 flex flex-col justify-between min-h-[200px] md:min-h-[220px]">
               <Spark size={28} color="#D7FF3A" />
               <div>
                 <h3 className="font-display uppercase text-[30px] md:text-[32px] leading-[0.96] mb-2">
@@ -81,7 +81,7 @@ export function SelectedWork() {
             ))}
           </div>
 
-          <div data-par="a" className="contents md:flex md:flex-col md:gap-6">
+          <div data-par="a" className="contents desk:flex desk:flex-col desk:gap-6">
             {col3.map((item) => (
               <WorkCard
                 key={item.slug}

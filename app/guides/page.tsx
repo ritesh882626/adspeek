@@ -24,12 +24,12 @@ export default function GuidesBlogPage() {
             items={[{ label: 'Home', href: '/' }, { label: 'Blog' }]}
           />
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-            <div className="lg:col-span-7">
+          <div className="grid grid-cols-1 desk:grid-cols-12 gap-10 items-center">
+            <div className="desk:col-span-7">
               <Label tone="onBlue" className="mb-4">
                 Insights &amp; playbooks
               </Label>
-              <h1 className="font-display uppercase text-[56px] sm:text-[84px] md:text-[124px] leading-[0.9] mb-6">
+              <h1 className="font-display uppercase text-[52px] tab:text-[80px] desk:text-[124px] leading-[0.9] mb-6">
                 The <span className="text-v4-lime">blog.</span>
               </h1>
               <p className="text-[17px] md:text-[19px] leading-[1.6] text-white/85 max-w-[580px]">
@@ -38,7 +38,7 @@ export default function GuidesBlogPage() {
               </p>
             </div>
 
-            <div className="lg:col-span-5">
+            <div className="desk:col-span-5 max-w-[520px] w-full mx-auto desk:max-w-none">
               <BlogNewsletterCard />
             </div>
           </div>
