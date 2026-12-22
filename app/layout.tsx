@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Anton, Inter_Tight, Inter } from 'next/font/google';
 import './globals.css';
 import MetaPixel from '@/components/MetaPixel';
@@ -24,6 +24,10 @@ const inter = Inter({
   display: 'swap',
   variable: '--font-body',
 });
+
+export const viewport: Viewport = {
+  themeColor: '#2540FF',
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://www.adspeek.in'),

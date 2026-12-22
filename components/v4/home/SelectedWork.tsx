@@ -16,7 +16,7 @@ export function SelectedWork() {
   return (
     <Section bg="off" id="work">
       <Container>
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 md:mb-12">
           <div className="max-w-[780px]">
             <Label tone="onLight" className="mb-4">
               Selected work
@@ -31,18 +31,19 @@ export function SelectedWork() {
           </Button>
         </div>
 
-        <div className="v4-hs grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div data-par="a" className="flex flex-col gap-6">
+        {/* C3: Single column on mobile (blue intro card first, then cards); 3 parallax columns on desktop + B2 margin */}
+        <div className="flex flex-col md:grid md:grid-cols-3 gap-4 md:gap-6 md:mb-[120px]">
+          <div data-par="a" className="contents md:flex md:flex-col md:gap-6">
             {col1.map((item) => (
               <WorkCard key={item.slug} item={item} />
             ))}
           </div>
 
-          <div data-par="b" className="flex flex-col gap-6 md:mt-10">
-            <div className="rounded-[24px] bg-v4-blue text-white v4-dots p-7 flex flex-col justify-between min-h-[220px]">
+          <div data-par="b" className="contents md:flex md:flex-col md:gap-6 md:mt-10">
+            <div className="order-first md:order-none rounded-[24px] bg-v4-blue text-white v4-dots p-7 flex flex-col justify-between min-h-[200px] md:min-h-[220px]">
               <Spark size={28} color="#D7FF3A" />
               <div>
-                <h3 className="font-display uppercase text-[32px] leading-[0.96] mb-2">
+                <h3 className="font-display uppercase text-[30px] md:text-[32px] leading-[0.96] mb-2">
                   Our work speaks for itself.
                 </h3>
                 <p className="text-[14.5px] leading-[1.55] text-white/85">
@@ -55,7 +56,7 @@ export function SelectedWork() {
             ))}
           </div>
 
-          <div data-par="a" className="flex flex-col gap-6">
+          <div data-par="a" className="contents md:flex md:flex-col md:gap-6">
             {col3.map((item) => (
               <WorkCard key={item.slug} item={item} />
             ))}
@@ -77,17 +78,17 @@ function WorkCard({ item }: { item: (typeof caseStudies)[number] }) {
     <Link
       href={href}
       onClick={() => pushDataLayer('work_click', { slug: item.slug })}
-      className="v4-cardx group relative rounded-[24px] overflow-hidden bg-v4-card border border-v4-line-light flex flex-col justify-between min-h-[380px]"
+      className="v4-cardx group relative rounded-[24px] overflow-hidden bg-v4-card border border-v4-line-light flex flex-col justify-between min-h-[340px] md:min-h-[380px]"
     >
-      <div className="relative h-[270px] w-full overflow-hidden">
+      <div className="relative h-[240px] md:h-[270px] w-full overflow-hidden">
         <Image
           src={item.image}
           alt={item.what}
           fill
-          sizes="(max-width: 768px) 82vw, 33vw"
+          sizes="(max-width: 768px) 92vw, 33vw"
           className="object-cover"
         />
-        <span className="absolute top-4 left-4 rounded-full bg-v4-ink/85 text-white px-3.5 py-1.5 font-ui font-bold text-[11.5px] uppercase tracking-[0.08em]">
+        <span className="absolute top-4 left-4 rounded-full bg-v4-ink/85 text-white px-3.5 py-1.5 font-ui font-bold text-[12px] uppercase tracking-[0.08em]">
           {item.what}
         </span>
       </div>

@@ -40,6 +40,15 @@ const CATEGORIES = [
 
 export function WhoWeAre() {
   const [catIdx, setCatIdx] = useState(0);
+  const [displayIdx, setDisplayIdx] = useState(0);
+
+  // A9: Preload all ticker images on mount
+  useEffect(() => {
+    CATEGORIES.forEach((c) => {
+      const img = new window.Image();
+      img.src = c.photo;
+    });
+  }, []);
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -50,7 +59,28 @@ export function WhoWeAre() {
     return () => clearInterval(id);
   }, []);
 
-  const activeCat = CATEGORIES[catIdx];
+  // A9: Decode next image before swapping displayIdx so thumbnail never shows a blank frame
+  useEffect(() => {
+    if (catIdx === displayIdx) return;
+    let cancelled = false;
+    const nextPhoto = CATEGORIES[catIdx].photo;
+    const img = new window.Image();
+    img.src = nextPhoto;
+    const finish = () => {
+      if (!cancelled) setDisplayIdx(catIdx);
+    };
+    if (typeof img.decode === 'function') {
+      img.decode().then(finish).catch(finish);
+    } else {
+      img.onload = finish;
+      img.onerror = finish;
+    }
+    return () => {
+      cancelled = true;
+    };
+  }, [catIdx, displayIdx]);
+
+  const activeCat = CATEGORIES[displayIdx];
 
   return (
     <Section bg="off" id="who-we-are">
@@ -66,7 +96,7 @@ export function WhoWeAre() {
               Strategy first.
               <br />
               Creative that{' '}
-              <span className="inline-block h-[1em] overflow-hidden align-bottom">
+              <span className="inline-block -ml-[10px] h-[1em] overflow-hidden align-bottom">
                 <span className="inline-flex flex-col v4-roll">
                   <Highlight>Sells.</Highlight>
                   <Highlight>Converts.</Highlight>
@@ -77,8 +107,8 @@ export function WhoWeAre() {
             </h2>
 
             <p className="text-[16.5px] md:text-[18.5px] leading-[1.65] text-v4-muted max-w-[560px] mb-8">
-              A team of developers, designers, media buyers and analysts. We plan from your
-              numbers, build what moves them, and report back in plain language every week.
+              We plan from your numbers, build what moves them, and report back in plain language
+              every week.
             </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 mb-8 pt-6 border-t border-v4-line-light">
@@ -132,7 +162,7 @@ export function WhoWeAre() {
               ))}
 
               {/* Made in India badge */}
-              <div className="absolute right-4 bottom-4 z-20 rounded-full bg-v4-blue text-white px-4 py-2 font-ui font-extrabold text-[11px] tracking-[0.12em] uppercase inline-flex items-center gap-2 shadow-soft">
+              <div className="absolute right-4 bottom-4 z-20 rounded-full bg-v4-blue text-white px-4 py-2 font-ui font-extrabold text-[12px] tracking-[0.12em] uppercase inline-flex items-center gap-2 shadow-soft">
                 <Spark size={14} color="#D7FF3A" />
                 <span>Made in India</span>
               </div>
@@ -153,14 +183,18 @@ export function WhoWeAre() {
               </div>
 
               <div className="relative w-24 h-24 rounded-[16px] overflow-hidden shrink-0 border border-v4-line-light bg-v4-off">
-                <Image
-                  key={activeCat.photo}
-                  src={activeCat.photo}
-                  alt={activeCat.name}
-                  fill
-                  sizes="96px"
-                  className="object-cover"
-                />
+                {CATEGORIES.map((c, idx) => (
+                  <Image
+                    key={c.photo}
+                    src={c.photo}
+                    alt={c.name}
+                    fill
+                    sizes="96px"
+                    className={`object-cover transition-opacity duration-300 ${
+                      idx === displayIdx ? 'opacity-100' : 'opacity-0'
+                    }`}
+                  />
+                ))}
               </div>
             </div>
           </div>

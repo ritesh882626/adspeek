@@ -8,7 +8,7 @@ import { Button, Container, Label } from '@/components/v4/ui';
 
 export function LetsTalkBanner() {
   return (
-    <section className="py-[48px] md:py-[72px] bg-v4-off">
+    <section data-hide-float className="py-[48px] md:py-[72px] bg-v4-off">
       <Container>
         <div className="rounded-[30px] bg-v4-blue text-white v4-dots p-7 sm:p-12 md:p-14 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center overflow-hidden">
           <div className="lg:col-span-7 flex flex-col gap-5">

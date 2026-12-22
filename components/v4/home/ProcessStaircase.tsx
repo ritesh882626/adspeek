@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useRef, useState } from 'react';
 import Image from 'next/image';
 import { Button, Container, Label, Section } from '@/components/v4/ui';
 import { pushDataLayer } from '@/lib/analytics';
@@ -57,6 +57,18 @@ const STEPS = [
 ];
 
 export function ProcessStaircase() {
+  const scrollerRef = useRef<HTMLDivElement>(null);
+  const [activeDot, setActiveDot] = useState(0);
+
+  const handleScroll = () => {
+    const el = scrollerRef.current;
+    if (!el) return;
+    const max = el.scrollWidth - el.clientWidth;
+    if (max <= 0) return;
+    const idx = Math.round((el.scrollLeft / max) * (STEPS.length - 1));
+    setActiveDot(Math.min(STEPS.length - 1, Math.max(0, idx)));
+  };
+
   return (
     <Section bg="blue" id="process" className="overflow-hidden">
       <Container>
@@ -123,7 +135,11 @@ export function ProcessStaircase() {
             />
           </svg>
 
-          <div className="v4-hs relative z-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 items-start">
+          <div
+            ref={scrollerRef}
+            onScroll={handleScroll}
+            className="v4-hs relative z-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 items-start"
+          >
             {STEPS.map((step, idx) => (
               <div
                 key={step.num}
@@ -136,10 +152,10 @@ export function ProcessStaircase() {
                     src={step.photo}
                     alt={step.title}
                     fill
-                    sizes="(max-width: 768px) 80vw, 300px"
+                    sizes="(max-width: 768px) 82vw, 300px"
                     className="object-cover"
                   />
-                  <span className="absolute top-3 left-3 rounded-full bg-v4-ink text-white px-3 py-1 font-ui font-bold text-[11.5px]">
+                  <span className="absolute top-3 left-3 rounded-full bg-v4-ink text-white px-3 py-1 font-ui font-bold text-[12px]">
                     ⏱ {step.time}
                   </span>
                 </div>
@@ -159,7 +175,7 @@ export function ProcessStaircase() {
                 <ul className="m-0 p-0 list-none flex flex-col gap-2 pt-2 border-t border-v4-line-light">
                   {step.points.map((pt) => (
                     <li key={pt} className="flex items-start gap-2.5 text-[14px] text-v4-muted">
-                      <span className="w-4 h-4 rounded-full bg-v4-lime text-v4-ink font-bold text-[10px] grid place-items-center shrink-0 mt-0.5">
+                      <span className="w-4 h-4 rounded-full bg-v4-lime text-v4-ink font-bold text-[12px] grid place-items-center shrink-0 mt-0.5">
                         ✓
                       </span>
                       <span>{pt}</span>
@@ -167,6 +183,18 @@ export function ProcessStaircase() {
                   ))}
                 </ul>
               </div>
+            ))}
+          </div>
+
+          {/* C4: Mobile swipe indicator dots */}
+          <div className="flex md:hidden justify-center gap-2 mt-4" aria-hidden="true">
+            {STEPS.map((s, idx) => (
+              <span
+                key={s.num}
+                className={`h-2 rounded-full transition-all ${
+                  activeDot === idx ? 'w-6 bg-v4-lime' : 'w-2 bg-white/35'
+                }`}
+              />
             ))}
           </div>
         </div>

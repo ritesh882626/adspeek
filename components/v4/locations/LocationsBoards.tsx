@@ -127,7 +127,10 @@ export function LocationsBoards({ indiaCities, abroadCities }: Props) {
 
 function BoardTable({ cities }: { cities: BoardCity[] }) {
   return (
-    <div className="rounded-[24px] bg-v4-card border border-v4-line-dark overflow-hidden">
+    <div
+      className="rounded-[24px] bg-v4-card border border-v4-line-dark overflow-hidden"
+      style={{ perspective: '900px' }}
+    >
       <div className="hidden md:grid grid-cols-12 gap-4 px-6 py-3.5 border-b border-v4-line-dark font-ui font-bold text-[11.5px] tracking-[0.14em] uppercase text-white/50">
         <div className="col-span-2">Code</div>
         <div className="col-span-3">City</div>

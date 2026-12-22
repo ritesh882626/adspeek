@@ -31,9 +31,10 @@ export function V4Motion() {
       const mm = gsap.matchMedia();
 
       const setupSharedMotion = (isDesktop: boolean) => {
-        // Ribbons
+        // A5: Ribbons (scrub 0.4 + will-change transform)
         document.querySelectorAll<HTMLElement>('[data-ribbon]').forEach((el) => {
           const dir = el.getAttribute('data-ribbon');
+          el.style.willChange = 'transform';
           gsap.fromTo(
             el,
             { xPercent: dir === 'right' ? -18 : 0 },
@@ -44,75 +45,97 @@ export function V4Motion() {
                 trigger: el,
                 start: 'top bottom',
                 end: 'bottom top',
-                scrub: true,
+                scrub: 0.4,
               },
             }
           );
         });
 
-        // Manifesto word ink
+        // A4: Manifesto word ink — animate opacity (0.22 -> 1), not colour
         const manifesto = document.querySelector<HTMLElement>('[data-manifesto]');
         if (manifesto) {
           const words = manifesto.querySelectorAll<HTMLElement>('[data-manifesto-word]');
           if (words.length > 0) {
             gsap.fromTo(
               words,
-              { color: '#3A3C46' },
+              { opacity: 0.22 },
               {
-                color: '#FFFFFF',
+                opacity: 1,
                 stagger: 0.05,
                 ease: 'none',
                 scrollTrigger: {
                   trigger: manifesto,
-                  start: 'top 82%',
-                  end: 'bottom 45%',
-                  scrub: 0.6,
+                  start: 'top 85%',
+                  end: 'bottom 50%',
+                  scrub: 0.5,
                 },
               }
             );
           }
         }
 
-        // Rise cards
+        // A1 & A2: Rise cards
         document.querySelectorAll<HTMLElement>('[data-rise]').forEach((el) => {
-          gsap.fromTo(
-            el,
-            { y: 70, opacity: 0 },
-            {
-              y: 0,
-              opacity: 1,
-              ease: 'none',
-              scrollTrigger: {
-                trigger: el,
-                start: 'top 94%',
-                end: 'top 66%',
-                scrub: 0.6,
-              },
-            }
-          );
+          if (isDesktop) {
+            gsap.fromTo(
+              el,
+              { y: 48, opacity: 0 },
+              {
+                y: 0,
+                opacity: 1,
+                ease: 'power2.out',
+                scrollTrigger: {
+                  trigger: el,
+                  start: 'top 92%',
+                  end: 'top 75%',
+                  scrub: 0.5,
+                },
+              }
+            );
+          } else {
+            gsap.from(el, {
+              y: 32,
+              opacity: 0,
+              duration: 0.6,
+              ease: 'power3.out',
+              scrollTrigger: { trigger: el, start: 'top 90%', once: true },
+            });
+          }
         });
 
-        // Process staircase
+        // A1: Process staircase
         const stairWrap = document.querySelector<HTMLElement>('[data-staircase]');
         if (stairWrap) {
           const cards = stairWrap.querySelectorAll<HTMLElement>('[data-stair-card]');
           if (cards.length > 0) {
-            gsap.fromTo(
-              cards,
-              { y: 120, opacity: 0 },
-              {
-                y: 0,
-                opacity: 1,
-                stagger: 0.12,
-                ease: 'none',
-                scrollTrigger: {
-                  trigger: stairWrap,
-                  start: 'top 88%',
-                  end: 'center 55%',
-                  scrub: 0.6,
-                },
-              }
-            );
+            if (isDesktop) {
+              gsap.fromTo(
+                cards,
+                { y: 90, opacity: 0 },
+                {
+                  y: 0,
+                  opacity: 1,
+                  stagger: 0.12,
+                  ease: 'power2.out',
+                  scrollTrigger: {
+                    trigger: stairWrap,
+                    start: 'top 88%',
+                    end: 'center 58%',
+                    scrub: 0.5,
+                  },
+                }
+              );
+            } else {
+              cards.forEach((card) => {
+                gsap.from(card, {
+                  y: 32,
+                  opacity: 0,
+                  duration: 0.6,
+                  ease: 'power3.out',
+                  scrollTrigger: { trigger: card, start: 'top 90%', once: true },
+                });
+              });
+            }
           }
           const path = stairWrap.querySelector<SVGPathElement>('[data-stair-path]');
           if (path) {
@@ -124,16 +147,16 @@ export function V4Motion() {
                 ease: 'none',
                 scrollTrigger: {
                   trigger: stairWrap,
-                  start: 'top 80%',
-                  end: 'center 45%',
-                  scrub: 0.6,
+                  start: 'top 82%',
+                  end: 'center 48%',
+                  scrub: 0.5,
                 },
               }
             );
           }
         }
 
-        // REVENUE letter wipe
+        // A3: REVENUE letter wipe finishes early (start top 95%, end top 72%)
         const rev = document.querySelector<HTMLElement>('[data-revenue-wipe]');
         if (rev) {
           const chars = rev.querySelectorAll<HTMLElement>('[data-rev-char]');
@@ -143,13 +166,13 @@ export function V4Motion() {
               { clipPath: 'inset(0 100% 0 0)' },
               {
                 clipPath: 'inset(0 0% 0 0)',
-                stagger: 0.06,
+                stagger: 0.05,
                 ease: 'none',
                 scrollTrigger: {
                   trigger: rev,
-                  start: 'top 90%',
-                  end: 'top 55%',
-                  scrub: 0.5,
+                  start: 'top 95%',
+                  end: 'top 72%',
+                  scrub: 0.4,
                 },
               }
             );
@@ -179,8 +202,37 @@ export function V4Motion() {
           }
         }
 
+        // A7: Locations split-flap rows
+        document.querySelectorAll<HTMLElement>('[data-flap-row]').forEach((row) => {
+          if (isDesktop) {
+            gsap.fromTo(
+              row,
+              { rotateX: 75, transformOrigin: '50% 0%', opacity: 0 },
+              {
+                rotateX: 0,
+                opacity: 1,
+                ease: 'power2.out',
+                scrollTrigger: {
+                  trigger: row,
+                  start: 'top 94%',
+                  end: 'top 80%',
+                  scrub: 0.4,
+                },
+              }
+            );
+          } else {
+            gsap.from(row, {
+              y: 24,
+              opacity: 0,
+              duration: 0.5,
+              ease: 'power3.out',
+              scrollTrigger: { trigger: row, start: 'top 92%', once: true },
+            });
+          }
+        });
+
         if (isDesktop) {
-          // Hero lift + cut-out zoom
+          // A8: Hero lift + cut-out zoom (scrub 0.3 + will-change transform)
           const heroTitle = document.querySelector<HTMLElement>('[data-hero-title]');
           const heroCutout = document.querySelector<HTMLElement>('[data-hero-cutout]');
           if (heroTitle) {
@@ -191,11 +243,12 @@ export function V4Motion() {
                 trigger: heroTitle,
                 start: 'top top',
                 end: '+=800',
-                scrub: true,
+                scrub: 0.3,
               },
             });
           }
           if (heroCutout) {
+            heroCutout.style.willChange = 'transform';
             gsap.to(heroCutout, {
               scale: 1.07,
               y: -20,
@@ -205,24 +258,27 @@ export function V4Motion() {
                 trigger: heroCutout,
                 start: 'top 30%',
                 end: '+=800',
-                scrub: true,
+                scrub: 0.3,
               },
             });
           }
 
-          // Photo clip reveals
+          // A6: Photo clip reveals (no round in clip-path; toggle will-change)
           document.querySelectorAll<HTMLElement>('[data-clip]').forEach((el) => {
             gsap.fromTo(
               el,
-              { clipPath: 'inset(100% 0 0 0 round 22px)' },
+              { clipPath: 'inset(100% 0 0 0)' },
               {
-                clipPath: 'inset(0% 0 0 0 round 22px)',
+                clipPath: 'inset(0% 0 0 0)',
                 ease: 'none',
                 scrollTrigger: {
                   trigger: el,
                   start: 'top 92%',
-                  end: 'top 52%',
-                  scrub: 0.6,
+                  end: 'top 60%',
+                  scrub: 0.4,
+                  onToggle: (self) => {
+                    el.style.willChange = self.isActive ? 'clip-path' : 'auto';
+                  },
                 },
               }
             );
@@ -239,12 +295,12 @@ export function V4Motion() {
                 rotation: 0,
                 scale: 0.9,
                 stagger: 0.04,
-                ease: 'none',
+                ease: 'power2.out',
                 scrollTrigger: {
                   trigger: fanWrap,
                   start: 'top 88%',
-                  end: 'center 55%',
-                  scrub: 0.6,
+                  end: 'center 58%',
+                  scrub: 0.5,
                 },
               });
             }
@@ -254,15 +310,15 @@ export function V4Motion() {
           document.querySelectorAll<HTMLElement>('[data-par="a"]').forEach((col) => {
             gsap.fromTo(
               col,
-              { y: 60 },
+              { y: 50 },
               {
-                y: -60,
+                y: -50,
                 ease: 'none',
                 scrollTrigger: {
                   trigger: col,
                   start: 'top bottom',
                   end: 'bottom top',
-                  scrub: true,
+                  scrub: 0.3,
                 },
               }
             );
@@ -270,34 +326,15 @@ export function V4Motion() {
           document.querySelectorAll<HTMLElement>('[data-par="b"]').forEach((col) => {
             gsap.fromTo(
               col,
-              { y: -40 },
+              { y: -30 },
               {
-                y: 80,
+                y: 60,
                 ease: 'none',
                 scrollTrigger: {
                   trigger: col,
                   start: 'top bottom',
                   end: 'bottom top',
-                  scrub: true,
-                },
-              }
-            );
-          });
-
-          // Locations split-flap rows
-          document.querySelectorAll<HTMLElement>('[data-flap-row]').forEach((row) => {
-            gsap.fromTo(
-              row,
-              { rotateX: 60, transformOrigin: '50% 0%', opacity: 0.3 },
-              {
-                rotateX: 0,
-                opacity: 1,
-                ease: 'none',
-                scrollTrigger: {
-                  trigger: row,
-                  start: 'top 95%',
-                  end: 'top 72%',
-                  scrub: 0.5,
+                  scrub: 0.3,
                 },
               }
             );

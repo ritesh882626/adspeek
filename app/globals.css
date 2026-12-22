@@ -198,6 +198,7 @@ img {
     flex-wrap: nowrap !important;
     overflow-x: auto !important;
     scroll-snap-type: x mandatory;
+    scroll-padding-left: 20px;
     gap: 14px !important;
     margin-left: -20px;
     margin-right: -20px;

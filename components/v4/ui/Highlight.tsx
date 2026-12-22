@@ -14,7 +14,7 @@ export function Highlight({ children, tone = 'lime', className = '' }: Props) {
 
   return (
     <span
-      className={`inline-block px-[10px] pt-1 pb-0 leading-[0.92] ${cls} ${className}`}
+      className={`inline px-[0.14em] -mx-[0.14em] leading-[0.92] [box-decoration-break:clone] ${cls} ${className}`}
     >
       {children}
     </span>

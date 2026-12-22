@@ -1,5 +1,5 @@
 import React from 'react';
-import { Container, Label, Section } from '@/components/v4/ui';
+import { Container, Label } from '@/components/v4/ui';
 
 const WORDS =
   'We are builders, marketers and analysts. We make stores that load fast, ads that stop the scroll, and dashboards that tell the truth.'.split(
@@ -8,7 +8,10 @@ const WORDS =
 
 export function Manifesto() {
   return (
-    <Section bg="ink" id="manifesto">
+    <section
+      id="manifesto"
+      className="relative bg-v4-ink text-white pt-[48px] md:pt-[64px] pb-[64px] md:pb-[120px]"
+    >
       <Container>
         <Label tone="onDark" className="mb-8">
           Our promise
@@ -40,6 +43,6 @@ export function Manifesto() {
           </p>
         </div>
       </Container>
-    </Section>
+    </section>
   );
 }

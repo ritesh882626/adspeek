@@ -325,7 +325,7 @@ export function StartFormV4() {
                   <span className="font-ui font-extrabold text-[16px] flex-1">{svc.label}</span>
                   <span
                     aria-hidden="true"
-                    className={`w-6 h-6 rounded-full border-2 grid place-items-center text-[12px] font-bold shrink-0 ${
+                    className={`w-6 h-6 rounded-[6px] border-2 grid place-items-center text-[12px] font-bold shrink-0 ${
                       checked
                         ? 'bg-v4-ink border-v4-ink text-v4-lime'
                         : 'border-v4-ink/30 bg-white text-transparent'

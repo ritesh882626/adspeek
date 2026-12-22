@@ -102,82 +102,82 @@ export function Footer() {
           )}
         </div>
 
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-1 md:gap-3">
           <span className="font-ui text-[12.5px] font-extrabold tracking-[0.14em] uppercase text-v4-lime mb-1">
             Services
           </span>
           <Link
             href="/shopify-development"
             onClick={() => pushDataLayer('footer_click', { item: 'shopify' })}
-            className="text-[15.5px] text-white/85 hover:text-v4-lime"
+            className="text-[15.5px] text-white/85 hover:text-v4-lime min-h-[44px] md:min-h-0 inline-flex items-center"
           >
             Shopify stores
           </Link>
           <Link
             href="/applications"
             onClick={() => pushDataLayer('footer_click', { item: 'apps' })}
-            className="text-[15.5px] text-white/85 hover:text-v4-lime"
+            className="text-[15.5px] text-white/85 hover:text-v4-lime min-h-[44px] md:min-h-0 inline-flex items-center"
           >
             App development
           </Link>
           <Link
             href="/performance-marketing"
             onClick={() => pushDataLayer('footer_click', { item: 'marketing' })}
-            className="text-[15.5px] text-white/85 hover:text-v4-lime"
+            className="text-[15.5px] text-white/85 hover:text-v4-lime min-h-[44px] md:min-h-0 inline-flex items-center"
           >
             Performance marketing
           </Link>
           <Link
             href="/automation"
             onClick={() => pushDataLayer('footer_click', { item: 'automation' })}
-            className="text-[15.5px] text-white/85 hover:text-v4-lime"
+            className="text-[15.5px] text-white/85 hover:text-v4-lime min-h-[44px] md:min-h-0 inline-flex items-center"
           >
             Automation &amp; tracking
           </Link>
         </div>
 
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-1 md:gap-3">
           <span className="font-ui text-[12.5px] font-extrabold tracking-[0.14em] uppercase text-v4-lime mb-1">
             Company
           </span>
           <Link
             href="/about"
             onClick={() => pushDataLayer('footer_click', { item: 'about' })}
-            className="text-[15.5px] text-white/85 hover:text-v4-lime"
+            className="text-[15.5px] text-white/85 hover:text-v4-lime min-h-[44px] md:min-h-0 inline-flex items-center"
           >
             About
           </Link>
           <Link
             href="/work"
             onClick={() => pushDataLayer('footer_click', { item: 'work' })}
-            className="text-[15.5px] text-white/85 hover:text-v4-lime"
+            className="text-[15.5px] text-white/85 hover:text-v4-lime min-h-[44px] md:min-h-0 inline-flex items-center"
           >
             Our work
           </Link>
           <Link
             href="/locations"
             onClick={() => pushDataLayer('footer_click', { item: 'locations' })}
-            className="text-[15.5px] text-white/85 hover:text-v4-lime"
+            className="text-[15.5px] text-white/85 hover:text-v4-lime min-h-[44px] md:min-h-0 inline-flex items-center"
           >
             Locations
           </Link>
           <Link
             href="/guides"
             onClick={() => pushDataLayer('footer_click', { item: 'blog' })}
-            className="text-[15.5px] text-white/85 hover:text-v4-lime"
+            className="text-[15.5px] text-white/85 hover:text-v4-lime min-h-[44px] md:min-h-0 inline-flex items-center"
           >
             Blog
           </Link>
           <Link
             href="/start"
             onClick={() => pushDataLayer('footer_click', { item: 'start' })}
-            className="text-[15.5px] text-white/85 hover:text-v4-lime"
+            className="text-[15.5px] text-white/85 hover:text-v4-lime min-h-[44px] md:min-h-0 inline-flex items-center"
           >
             Start a project
           </Link>
         </div>
 
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-1 md:gap-3">
           <span className="font-ui text-[12.5px] font-extrabold tracking-[0.14em] uppercase text-v4-lime mb-1">
             Contact
           </span>
@@ -188,7 +188,7 @@ export function Footer() {
             onClick={() =>
               pushDataLayer('contact_click', { channel: 'whatsapp', location: 'footer' })
             }
-            className="text-[15.5px] text-white/85 hover:text-v4-lime"
+            className="text-[15.5px] text-white/85 hover:text-v4-lime min-h-[44px] md:min-h-0 inline-flex items-center"
           >
             WhatsApp: {SITE_CONFIG.contact.phoneDisplay}
           </a>
@@ -197,18 +197,18 @@ export function Footer() {
             onClick={() =>
               pushDataLayer('contact_click', { channel: 'email', location: 'footer' })
             }
-            className="text-[15.5px] text-white/85 hover:text-v4-lime"
+            className="text-[15.5px] text-white/85 hover:text-v4-lime min-h-[44px] md:min-h-0 inline-flex items-center"
           >
             {SITE_CONFIG.contact.email}
           </a>
-          <span className="text-[15px] text-white/65">{SITE_CONFIG.office.line}</span>
-          <div className="flex items-center gap-4 pt-2">
+          <span className="text-[15px] text-white/65 py-2 md:py-0">{SITE_CONFIG.office.line}</span>
+          <div className="flex items-center gap-4 pt-1">
             <a
               href={SITE_CONFIG.socials.instagram}
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => pushDataLayer('social_click', { network: 'instagram' })}
-              className="text-[14px] font-ui font-bold text-white/80 hover:text-v4-lime"
+              className="text-[14px] font-ui font-bold text-white/80 hover:text-v4-lime min-h-[44px] md:min-h-0 inline-flex items-center"
             >
               Instagram
             </a>
@@ -217,7 +217,7 @@ export function Footer() {
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => pushDataLayer('social_click', { network: 'linkedin' })}
-              className="text-[14px] font-ui font-bold text-white/80 hover:text-v4-lime"
+              className="text-[14px] font-ui font-bold text-white/80 hover:text-v4-lime min-h-[44px] md:min-h-0 inline-flex items-center"
             >
               LinkedIn
             </a>

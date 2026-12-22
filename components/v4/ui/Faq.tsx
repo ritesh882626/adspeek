@@ -110,7 +110,7 @@ export function Faq({
               >
                 <div className="overflow-hidden">
                   <p
-                    className={`px-6 pb-6 md:px-8 md:pb-7 text-[15.5px] md:text-[17px] leading-[1.65] max-w-[720px] ${ansCls}`}
+                    className={`px-6 pb-6 md:px-8 md:pb-7 text-[15.5px] md:text-[17px] leading-[1.65] max-w-[62ch] ${ansCls}`}
                   >
                     {item.a}
                   </p>

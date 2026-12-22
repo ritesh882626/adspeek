@@ -16,7 +16,7 @@ const TOOLS: { name: string; role: string; icon: ToolIconName }[] = [
 
 export function ToolsStrip() {
   return (
-    <section className="bg-v4-dark text-white py-[56px] md:py-[84px] border-t border-b border-v4-line-dark">
+    <section className="bg-v4-dark text-white pt-[56px] md:pt-[84px] pb-[24px] md:pb-[32px] border-t border-v4-line-dark">
       <Container>
         <div className="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
           <Label tone="onDark">The stack we build with</Label>
@@ -29,7 +29,7 @@ export function ToolsStrip() {
           {TOOLS.map((t) => (
             <div
               key={t.name}
-              className="rounded-[20px] bg-v4-card border border-v4-line-dark p-5 flex flex-col justify-between gap-4 min-h-[146px]"
+              className="max-md:!w-[156px] max-md:!flex-[0_0_156px] snap-start rounded-[20px] bg-v4-card border border-v4-line-dark p-5 flex flex-col justify-between gap-4 min-h-[146px]"
             >
               <ToolIcon name={t.icon} size={38} color="#D7FF3A" />
               <div>

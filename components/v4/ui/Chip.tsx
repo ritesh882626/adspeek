@@ -26,7 +26,7 @@ export function Chip({
     styleCls = 'bg-white text-v4-ink border-v4-line-light hover:border-v4-ink';
   }
 
-  const base = `inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 font-ui font-bold text-[12.5px] tracking-[0.02em] transition-colors ${styleCls} ${className}`;
+  const base = `inline-flex items-center gap-2 rounded-full border px-4 py-2.5 min-h-[44px] md:min-h-0 md:py-1.5 font-ui font-bold text-[12.5px] tracking-[0.02em] transition-colors ${styleCls} ${className}`;
 
   if (onClick) {
     return (

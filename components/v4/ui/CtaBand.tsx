@@ -31,7 +31,7 @@ export function CtaBand({
   const waHref = getWhatsAppUrl("Hi adspeek, I'd like to start a project.");
 
   return (
-    <section className="py-[48px] md:py-[72px] bg-v4-off">
+    <section data-hide-float className="py-[48px] md:py-[72px] bg-v4-off">
       <Container>
         <div className="relative rounded-[30px] bg-v4-blue text-white v4-dots p-8 sm:p-12 md:p-16 overflow-hidden flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
           <div className="max-w-[680px]">

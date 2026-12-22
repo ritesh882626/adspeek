@@ -48,11 +48,11 @@ export function Breadcrumb({ items, tone = 'onBlue', className = '' }: Props) {
             <React.Fragment key={`${item.label}-${idx}`}>
               {idx > 0 && <span aria-hidden="true">/</span>}
               {item.href && !isLast ? (
-                <Link href={item.href} className="hover:underline">
+                <Link href={item.href} className="inline-flex items-center min-h-[44px] md:min-h-0 hover:underline">
                   {item.label}
                 </Link>
               ) : (
-                <span className={isLast ? activeCls : ''}>{item.label}</span>
+                <span className={`inline-flex items-center min-h-[44px] md:min-h-0 ${isLast ? activeCls : ''}`}>{item.label}</span>
               )}
             </React.Fragment>
           );

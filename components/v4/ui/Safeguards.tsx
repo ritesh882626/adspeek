@@ -25,11 +25,11 @@ export function Safeguards() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
           {SAFEGUARDS_GROUPS.map((group) => (
             <div
               key={group.step}
-              className="rounded-[26px] bg-v4-card border border-v4-line-dark p-6 md:p-7 flex flex-col gap-5"
+              className="h-fit rounded-[26px] bg-v4-card border border-v4-line-dark p-6 md:p-7 flex flex-col gap-5"
             >
               <div className="flex items-center gap-3 pb-4 border-b border-v4-line-dark">
                 <span className="w-8 h-8 rounded-full bg-v4-lime text-v4-ink font-ui font-extrabold text-[14px] grid place-items-center shrink-0">

@@ -35,22 +35,22 @@ export function ChatMock({ className = '' }: { className?: string }) {
       className={`rounded-[26px] bg-v4-off border border-v4-line-light overflow-hidden shadow-soft ${className}`}
       aria-label="Example project WhatsApp group conversation"
     >
-      <div className="bg-v4-ink text-white px-5 py-4 flex items-center justify-between">
-        <div className="flex items-center gap-3">
+      <div className="bg-v4-ink text-white px-5 py-4 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3 min-w-0">
           <span className="w-9 h-9 rounded-full bg-v4-blue grid place-items-center shrink-0">
             <Spark size={18} color="#D7FF3A" />
           </span>
-          <div>
-            <div className="font-ui font-bold text-[15px] leading-tight">
+          <div className="min-w-0">
+            <div className="font-ui font-bold text-[15px] leading-tight truncate">
               Your Brand × adspeek
             </div>
-            <div className="text-[12px] text-white/65">
+            <div className="text-[12px] text-white/65 truncate">
               Project lead, dev, media buyer
             </div>
           </div>
         </div>
-        <span className="inline-flex items-center gap-1.5 text-[11px] font-ui font-bold uppercase tracking-[0.12em] text-v4-lime">
-          <span className="w-2 h-2 rounded-full bg-v4-lime" />
+        <span className="inline-flex items-center gap-1.5 text-[11px] font-ui font-bold uppercase tracking-[0.12em] text-v4-lime whitespace-nowrap shrink-0">
+          <span className="w-2 h-2 rounded-full bg-v4-lime shrink-0" />
           Live group
         </span>
       </div>

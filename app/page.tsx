@@ -29,7 +29,7 @@ export default function HomePage() {
     '@type': 'Organization',
     name: 'adspeek',
     url: SITE_CONFIG.domain,
-    logo: `${SITE_CONFIG.domain}/v4/hero-cutout.png`,
+    logo: `${SITE_CONFIG.domain}/v4/hero-cutout.webp`,
     email: SITE_CONFIG.contact.email,
     telephone: SITE_CONFIG.contact.phone,
     address: {

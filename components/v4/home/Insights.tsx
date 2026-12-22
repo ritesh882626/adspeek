@@ -11,7 +11,7 @@ export function Insights() {
   const top3 = [...featured, ...others].slice(0, 3);
 
   return (
-    <Section bg="white" id="insights">
+    <Section bg="white" id="insights" className="pb-24 md:pb-[120px]">
       <Container>
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
           <div>

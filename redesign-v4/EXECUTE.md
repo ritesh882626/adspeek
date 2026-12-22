@@ -39,6 +39,7 @@ Then write a short plan to `redesign-v4/PLAN.md` (pages, components, order, risk
 | 10 | `prompts/10-motion.md` | all scroll and micro motion |
 | 11 | `prompts/11-seo.md` | metadata, schema, sitemap, performance |
 | 12 | `prompts/12-qa-deploy.md` | QA, preview deploy, production after approval |
+| 13 | `prompts/13-polish-pass.md` | Post-launch polish: motion smoothness + layout fixes from the live audit |
 
 After each step: run `npm run typecheck`, `npm run build`, open the page at 390 and 1440 next to its design PNG, fix differences, commit.
 
