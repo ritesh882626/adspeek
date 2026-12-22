@@ -55,7 +55,7 @@ const NAV_LINKS = [
 ];
 
 type Props = {
-  variant?: 'onBlue' | 'onLight';
+  variant?: 'onBlue' | 'onLight' | 'onHero';
   showPhonePill?: boolean;
 };
 
@@ -71,14 +71,15 @@ export function Header({ variant = 'onBlue', showPhonePill = false }: Props) {
   const sheetRef = useRef<HTMLDivElement>(null);
   const burgerRef = useRef<HTMLButtonElement>(null);
 
-  // Sticky & hide-on-scroll-down / show-on-scroll-up
+  // Sticky & hide-on-scroll-down / show-on-scroll-up (80px threshold on hero)
   useEffect(() => {
+    const threshold = variant === 'onHero' ? 80 : 120;
     const onScroll = () => {
       const y = window.scrollY;
-      setSticky(y > 120);
+      setSticky(y > threshold);
       if (y > 220 && y > lastYRef.current + 6 && !mobileOpen && !megaOpen) {
         setHidden(true);
-      } else if (y < lastYRef.current - 4 || y <= 120) {
+      } else if (y < lastYRef.current - 4 || y <= threshold) {
         setHidden(false);
       }
       lastYRef.current = y;
@@ -86,7 +87,7 @@ export function Header({ variant = 'onBlue', showPhonePill = false }: Props) {
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
-  }, [mobileOpen, megaOpen]);
+  }, [mobileOpen, megaOpen, variant]);
 
   // Lock body scroll & Esc handler for mobile sheet
   useEffect(() => {
@@ -124,11 +125,14 @@ export function Header({ variant = 'onBlue', showPhonePill = false }: Props) {
     closeTimerRef.current = setTimeout(() => setMegaOpen(false), 150);
   };
 
-  const isBlue = variant === 'onBlue';
+  const isHero = variant === 'onHero';
+  const isBlue = variant === 'onBlue' || isHero;
   const headerBg = sticky
-    ? isBlue
-      ? 'bg-v4-blue/95 backdrop-blur border-b border-white/15'
-      : 'bg-v4-off/95 backdrop-blur border-b border-v4-line-light'
+    ? isHero
+      ? 'bg-v4-ink/95 backdrop-blur border-b border-white/15'
+      : isBlue
+        ? 'bg-v4-blue/95 backdrop-blur border-b border-white/15'
+        : 'bg-v4-off/95 backdrop-blur border-b border-v4-line-light'
     : 'bg-transparent';
 
   const textColor = isBlue ? 'text-white' : 'text-v4-ink';
