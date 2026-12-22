@@ -1,101 +1,242 @@
 [
   {
-    "slug": "ice-pop-ad-creatives",
-    "category": "Ad creatives",
-    "service": "marketing",
-    "brand": "[Client brand] · Ice Pop",
-    "title": "Scroll-stopping summer static & reel campaign",
+    "slug": "client-brand-1-ad-creatives",
+    "client": "[Client brand 1]",
+    "service": "Performance marketing",
+    "serviceKey": "marketing",
+    "what": "Ad creatives",
     "image": "/v4/icepop.jpg",
-    "placeholder": true,
-    "placeholderNote": "Shows another brand's creative — replace before production launch",
+    "featured": true,
+    "year": "2026",
     "brief": "High-thumbstop creative system built to lower cost per purchase across Meta feed and Reels placements.",
     "built": [
       "12 static & motion hooks tested in weekly sprints",
-      "Modular Canva/Figma templates for rapid offer swaps",
+      "Modular design templates for rapid offer swaps",
       "Unified UTM naming mapped to Shopify order tags"
     ],
-    "outcome": "Placeholder case study — replace with verified client metrics."
-  },
-  {
-    "slug": "outdoor-meta-launch",
-    "category": "Outdoor + Meta",
-    "service": "marketing",
-    "brand": "[Client brand]",
-    "title": "Unified brand campaign across OOH & paid social",
-    "image": "/v4/billboard-green.jpg",
-    "placeholder": true,
-    "placeholderNote": "Shows another brand's billboard — replace before production launch",
-    "brief": "Paired street-level brand visibility with retargeting funnels on Instagram and Meta.",
-    "built": [
-      "Full-funnel creative direction from outdoor to PDP",
-      "View-through and click-through cohort tracking",
-      "Creative refresh cadence every 14 days"
+    "howItRan": [
+      "Audit of historical ad fatigue and thumbstop rates",
+      "Weekly creative review on WhatsApp with founder",
+      "Live attribution check against backend Shopify orders"
     ],
-    "outcome": "Placeholder case study — replace with verified client metrics."
+    "next": "Expand UGC creator briefs and scale winning angles into Advantage+ shopping campaigns.",
+    "gallery": ["/v4/icepop.jpg", "/v4/create.jpg"],
+    "published": false
   },
   {
-    "slug": "street-brand-campaign",
-    "category": "Brand campaign",
-    "service": "marketing",
-    "brand": "[Client brand]",
-    "title": "Identity-first launch campaign for D2C drop",
+    "slug": "client-brand-2-brand-campaign",
+    "client": "[Client brand 2]",
+    "service": "Performance marketing",
+    "serviceKey": "marketing",
+    "what": "Brand campaign",
     "image": "/v4/wall-lime.jpg",
-    "placeholder": false,
+    "featured": false,
+    "year": "2026",
     "brief": "Launch sequence and high-contrast visual system for a fast-moving D2C brand.",
     "built": [
       "Drop countdown landing page on Shopify",
       "Waitlist capture integrated with WhatsApp alerts",
       "Paid social creative suite for launch week"
     ],
-    "outcome": "Placeholder case study — replace with verified client metrics."
+    "howItRan": [
+      "Pre-launch creative testing on cold audiences",
+      "Real-time launch week budget pacing",
+      "Daily WhatsApp summary of ROAS and CAC"
+    ],
+    "next": "Layer retention email flows and repeat purchase bundles.",
+    "gallery": ["/v4/wall-lime.jpg"],
+    "published": false
   },
   {
-    "slug": "product-shoot-ads",
-    "category": "Product shoot + ads",
-    "service": "marketing",
-    "brand": "[Client brand]",
-    "title": "Studio lookbook & conversion-focused ad sets",
+    "slug": "client-brand-3-shopify-store",
+    "client": "[Client brand 3]",
+    "service": "Shopify stores",
+    "serviceKey": "shopify",
+    "what": "Shopify store",
+    "image": "/v4/sofa-laptops.jpg",
+    "featured": false,
+    "year": "2026",
+    "brief": "Custom Online Store 2.0 storefront focused on mobile speed, UPI/COD trust, and merchandising.",
+    "built": [
+      "Custom Shopify theme with fast mobile load times",
+      "Razorpay UPI + WhatsApp COD confirmation flow",
+      "GA4 enhanced ecommerce & Meta CAPI verified"
+    ],
+    "howItRan": [
+      "Discovery & written scope signed on Day 2",
+      "Live preview link updated every 48 hours",
+      "Real-device mobile checkout QA before go-live"
+    ],
+    "next": "Ongoing CRO tests on product page bundles and cart upsells.",
+    "gallery": ["/v4/sofa-laptops.jpg", "/v4/laptop-chair.jpg"],
+    "published": false
+  },
+  {
+    "slug": "client-brand-4-outdoor-meta",
+    "client": "[Client brand 4]",
+    "service": "Performance marketing",
+    "serviceKey": "marketing",
+    "what": "Outdoor + Meta ads",
+    "image": "/v4/billboard-green.jpg",
+    "featured": false,
+    "year": "2026",
+    "brief": "Paired street-level brand visibility with retargeting funnels on Instagram and Meta.",
+    "built": [
+      "Full-funnel creative direction from outdoor to PDP",
+      "City-targeted Meta retargeting campaigns",
+      "Weekly spend & blended MER reporting"
+    ],
+    "howItRan": [
+      "Creative lock 10 days before OOH print",
+      "Geo-matched ad sets in NCR and Mumbai",
+      "Weekly review call with media buyer"
+    ],
+    "next": "Expand into Google Shopping and branded search capture.",
+    "gallery": ["/v4/billboard-green.jpg"],
+    "published": false
+  },
+  {
+    "slug": "client-brand-5-product-shoot",
+    "client": "[Client brand 5]",
+    "service": "Performance marketing",
+    "serviceKey": "marketing",
+    "what": "Product shoot + ads",
     "image": "/v4/shoot-tees.jpg",
-    "placeholder": false,
-    "brief": "End-to-end art direction from product shoot to Meta Advantage+ shopping campaigns.",
+    "featured": false,
+    "year": "2026",
+    "brief": "End-to-end art direction from studio shoot to Meta Advantage+ shopping campaigns.",
     "built": [
       "PDP and ad-ready square & vertical cutdowns",
       "Hook rate & hold rate creative scoring",
       "Server-side CAPI purchase verification"
     ],
-    "outcome": "Placeholder case study — replace with verified client metrics."
-  },
-  {
-    "slug": "shopify-store-rebuild",
-    "category": "Shopify store",
-    "service": "shopify",
-    "brand": "[Client brand]",
-    "title": "Custom Online Store 2.0 storefront built for Indian checkout",
-    "image": "/v4/laptop-chair.jpg",
-    "placeholder": false,
-    "brief": "Complete storefront rebuild focused on mobile speed, UPI/COD trust, and clean merchandising.",
-    "built": [
-      "Custom Shopify theme with sub-2s mobile LCP",
-      "Razorpay/PayU UPI + WhatsApp COD confirmation",
-      "Post-purchase tracking & GA4 enhanced ecommerce"
+    "howItRan": [
+      "Shot-list aligned directly with media buyers",
+      "First batch live within 72 hours of shoot",
+      "Winner iterations shipped every 2 weeks"
     ],
-    "outcome": "Placeholder case study — replace with verified client metrics."
+    "next": "Launch creator seeding & whitelisting.",
+    "gallery": ["/v4/shoot-tees.jpg"],
+    "published": false
   },
   {
-    "slug": "launch-campaign-app",
-    "category": "Launch campaign",
-    "service": "apps",
-    "brand": "[Client brand]",
-    "title": "Mobile app & retention engine for repeat buyers",
+    "slug": "client-brand-6-launch-campaign",
+    "client": "[Client brand 6]",
+    "service": "Performance marketing",
+    "serviceKey": "marketing",
+    "what": "Launch campaign",
     "image": "/v4/sticker-sky.jpg",
-    "placeholder": true,
-    "placeholderNote": "Shows another brand's sticker — replace before production launch",
-    "brief": "Native iOS & Android companion experience synced in real time with Shopify inventory and CRM.",
+    "featured": true,
+    "year": "2026",
+    "brief": "Full-funnel paid social launch for a new lifestyle brand entering Indian metros.",
     "built": [
-      "React Native app with one-tap repeat ordering",
-      "Push notification & WhatsApp order status flows",
-      "Deep-linked attribution tracking"
+      "Creator & static creative testing matrix",
+      "High-converting advertorial & PDP flow",
+      "Weekly cohort retention tracking"
     ],
-    "outcome": "Placeholder case study — replace with verified client metrics."
+    "howItRan": [
+      "Tracking verified before rupee 1 of ad spend",
+      "Structured 3-phase testing -> scaling sprint",
+      "Single WhatsApp group with founder"
+    ],
+    "next": "Build native mobile app for top repeat buyers.",
+    "gallery": ["/v4/sticker-sky.jpg"],
+    "published": false
+  },
+  {
+    "slug": "client-brand-7-shopify-store",
+    "client": "[Client brand 7]",
+    "service": "Shopify stores",
+    "serviceKey": "shopify",
+    "what": "Shopify store",
+    "image": "/v4/laptop-chair.jpg",
+    "featured": false,
+    "year": "2026",
+    "brief": "Migration from slow legacy platform to a clean, fast Shopify Online Store 2.0 setup.",
+    "built": [
+      "301 redirects preserving all organic search rankings",
+      "Pin-code delivery checker & GST invoice setup",
+      "Clean collection filters and variant swatches"
+    ],
+    "howItRan": [
+      "Full catalog & customer export verified in staging",
+      "Zero-downtime DNS cutover",
+      "Team training walkthrough recorded"
+    ],
+    "next": "Connect Klaviyo & WhatsApp abandoned-cart flows.",
+    "gallery": ["/v4/laptop-chair.jpg"],
+    "published": false
+  },
+  {
+    "slug": "client-brand-8-food-ordering-app",
+    "client": "[Client brand 8]",
+    "service": "App development",
+    "serviceKey": "apps",
+    "what": "Food ordering app",
+    "image": "/v4/app-hand.jpg",
+    "featured": false,
+    "year": "2026",
+    "brief": "iOS and Android ordering app with OTP login, UPI payments and live order status.",
+    "built": [
+      "Clickable Figma prototype tested before code",
+      "React Native single codebase for iOS & Android",
+      "Razorpay UPI & WhatsApp push notifications"
+    ],
+    "howItRan": [
+      "Bi-weekly TestFlight and Play internal builds",
+      "Real-phone QA across budget Android & iPhone",
+      "App Store & Play Store submission under client account"
+    ],
+    "next": "Add loyalty wallet and 1-tap reorder.",
+    "gallery": ["/v4/app-hand.jpg"],
+    "published": false
+  },
+  {
+    "slug": "client-brand-9-tracking-setup",
+    "client": "[Client brand 9]",
+    "service": "Automation & tracking",
+    "serviceKey": "automation",
+    "what": "Tracking setup",
+    "image": "/v4/studio-flatlay.jpg",
+    "featured": false,
+    "year": "2026",
+    "brief": "Server-side Meta CAPI, GA4 ecommerce and founder revenue dashboard.",
+    "built": [
+      "Deduplicated browser + server Purchase events",
+      "WhatsApp COD confirmation & RTO tagging",
+      "Automated daily order & ad spend Looker sheet"
+    ],
+    "howItRan": [
+      "Side-by-side audit of Meta vs Shopify orders",
+      "Staged deployment with Event Match Quality check",
+      "Full documentation handed over to team"
+    ],
+    "next": "Connect margin & COGS calculation to daily dashboard.",
+    "gallery": ["/v4/studio-flatlay.jpg"],
+    "published": false
+  },
+  {
+    "slug": "client-brand-10-brand-store",
+    "client": "[Client brand 10]",
+    "service": "Shopify stores",
+    "serviceKey": "shopify",
+    "what": "Brand + store",
+    "image": "/v4/swatches.jpg",
+    "featured": false,
+    "year": "2026",
+    "brief": "Visual identity system paired with a bespoke Shopify storefront for a new D2C label.",
+    "built": [
+      "Design system, typography & colour palette",
+      "Custom Shopify product page & size guide",
+      "Launch-ready pixels, shipping & tax setup"
+    ],
+    "howItRan": [
+      "Moodboards & PDP wireframes signed in week 1",
+      "Staging preview reviewed on mobile",
+      "Launch-day monitoring across first 100 orders"
+    ],
+    "next": "Kick off Meta & Google launch campaigns.",
+    "gallery": ["/v4/swatches.jpg"],
+    "published": false
   }
 ]

@@ -31,16 +31,13 @@ export function SelectedWork() {
           </Button>
         </div>
 
-        {/* 3 Parallax Columns (desktop) / Swipe row (mobile) */}
         <div className="v4-hs grid grid-cols-1 md:grid-cols-3 gap-6">
-          {/* Column A */}
           <div data-par="a" className="flex flex-col gap-6">
             {col1.map((item) => (
               <WorkCard key={item.slug} item={item} />
             ))}
           </div>
 
-          {/* Column B */}
           <div data-par="b" className="flex flex-col gap-6 md:mt-10">
             <div className="rounded-[24px] bg-v4-blue text-white v4-dots p-7 flex flex-col justify-between min-h-[220px]">
               <Spark size={28} color="#D7FF3A" />
@@ -58,7 +55,6 @@ export function SelectedWork() {
             ))}
           </div>
 
-          {/* Column C */}
           <div data-par="a" className="flex flex-col gap-6">
             {col3.map((item) => (
               <WorkCard key={item.slug} item={item} />
@@ -75,29 +71,31 @@ export function SelectedWork() {
 }
 
 function WorkCard({ item }: { item: (typeof caseStudies)[number] }) {
+  const href = item.published ? `/work/${item.slug}` : '/work';
+
   return (
     <Link
-      href={`/work/${item.slug}`}
+      href={href}
       onClick={() => pushDataLayer('work_click', { slug: item.slug })}
       className="v4-cardx group relative rounded-[24px] overflow-hidden bg-v4-card border border-v4-line-light flex flex-col justify-between min-h-[380px]"
     >
       <div className="relative h-[270px] w-full overflow-hidden">
         <Image
           src={item.image}
-          alt={item.title}
+          alt={item.what}
           fill
           sizes="(max-width: 768px) 82vw, 33vw"
           className="object-cover"
         />
         <span className="absolute top-4 left-4 rounded-full bg-v4-ink/85 text-white px-3.5 py-1.5 font-ui font-bold text-[11.5px] uppercase tracking-[0.08em]">
-          {item.category}
+          {item.what}
         </span>
       </div>
 
       <div className="p-5 bg-white text-v4-ink flex items-center justify-between gap-4">
         <div>
           <div className="font-ui font-extrabold text-[17px] leading-snug">
-            {item.brand}
+            {item.client}
           </div>
           <div className="text-[13px] text-v4-muted mt-0.5">View project →</div>
         </div>
