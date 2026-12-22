@@ -9,6 +9,14 @@ export function FloatingWhatsApp() {
   const pathname = usePathname();
   const [scrolledPast, setScrolledPast] = useState(false);
   const [occluded, setOccluded] = useState(false);
+  const [modalOpen, setModalOpen] = useState(false);
+
+  useEffect(() => {
+    const syncModal = () => setModalOpen(document.body.dataset.modalOpen === 'true');
+    syncModal();
+    window.addEventListener('adspeek:modal', syncModal);
+    return () => window.removeEventListener('adspeek:modal', syncModal);
+  }, []);
 
   useEffect(() => {
     const onScroll = () => {
@@ -44,7 +52,7 @@ export function FloatingWhatsApp() {
     return null;
   }
 
-  const visible = scrolledPast && !occluded;
+  const visible = scrolledPast && !occluded && !modalOpen;
 
   return (
     <a

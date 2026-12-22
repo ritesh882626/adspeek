@@ -132,9 +132,23 @@ img {
   animation: v4-roll 10s cubic-bezier(0.7, 0, 0.2, 1) infinite;
 }
 
+@keyframes v4-marquee {
+  0% { transform: translateX(0%); }
+  100% { transform: translateX(-50%); }
+}
+.v4-marquee {
+  display: flex;
+  width: max-content;
+  animation: v4-marquee 40s linear infinite;
+}
+.v4-marquee:hover {
+  animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .v4-spin,
-  .v4-roll {
+  .v4-roll,
+  .v4-marquee {
     animation: none !important;
   }
 }

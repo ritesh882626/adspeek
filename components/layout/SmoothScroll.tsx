@@ -36,6 +36,7 @@ export function SmoothScroll() {
           easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
           smoothWheel: true,
         });
+        (window as unknown as { __adspeekLenis?: Lenis | null }).__adspeekLenis = lenis;
 
         lenis.on('scroll', ScrollTrigger.update);
 
@@ -47,6 +48,7 @@ export function SmoothScroll() {
 
         return () => {
           if (tickerFn) gsap.ticker.remove(tickerFn);
+          (window as unknown as { __adspeekLenis?: Lenis | null }).__adspeekLenis = null;
           lenis?.destroy();
           lenis = null;
         };
