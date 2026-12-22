@@ -45,6 +45,17 @@ import { QuoteHeader, TopStep } from './QuoteHeader';
 import { QuoteSummaryDesktop, ServiceGroupDisplay } from './QuoteSummaryDesktop';
 import { QuoteMobileBottomBar } from './QuoteMobileBottomBar';
 import { QuoteAdjustScreen } from './QuoteAdjustScreen';
+import { QuoteTeamStartScreen } from './QuoteTeamStartScreen';
+import { QuoteTermsScreen } from './QuoteTermsScreen';
+import {
+  collectKnownCatalogueIds,
+  computeDefaultWorkingDays,
+  type WorkspaceLead,
+  type WorkspaceOptions,
+  type WorkspacePaymentRow,
+  type WorkspaceQuote,
+  type WorkspaceQuoteItem,
+} from '@/lib/quote/workspace';
 import {
   AdjustItem,
   itemKey,
@@ -56,13 +67,49 @@ import { trackEvent } from '@/lib/metaPixel';
 const STORAGE_SEL_KEY = 'adspeek_quote_selection';
 const STORAGE_CLI_KEY = 'adspeek_quote_client';
 const STORAGE_UTM_KEY = 'adspeek_quote_utm';
+const STORAGE_REQ_KEY = 'adspeek_quote_request_id';
+
+const DEFAULT_WS_OPTIONS: WorkspaceOptions = {
+  plans: [
+    {
+      name: '50 / 50',
+      payments: [
+        { payment: 'Advance', share: 50, amount: 0, when: 'Before work starts', waits: 'Yes' },
+        { payment: 'On delivery', share: 50, amount: 0, when: 'Before launch', waits: 'Yes' },
+      ],
+    },
+    {
+      name: 'Full advance',
+      payments: [
+        { payment: 'Full advance', share: 100, amount: 0, when: 'Before work starts', waits: 'Yes' },
+      ],
+    },
+  ],
+  normalPlan: '50 / 50',
+  when: ['Before work starts', 'After design sign-off', 'Before launch', '30 days after launch'],
+  timelines: [
+    { service: 'shopify', days: 21 },
+    { service: 'marketing', days: 7 },
+    { service: 'automation', days: 10 },
+    { service: 'website', days: 14 },
+    { service: 'app', days: 45 },
+  ],
+  reasonAbove: 10,
+  largestDiscount: 100,
+  validity: 14,
+};
 
 interface QuoteBuilderProps {
   mode: 'customer' | 'team';
   catalogue?: CatalogueData;
+  isFallback?: boolean;
 }
 
-export const QuoteBuilder: React.FC<QuoteBuilderProps> = ({ mode, catalogue = FALLBACK_CATALOGUE }) => {
+export const QuoteBuilder: React.FC<QuoteBuilderProps> = ({
+  mode,
+  catalogue = FALLBACK_CATALOGUE,
+  isFallback = false,
+}) => {
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -87,7 +134,7 @@ export const QuoteBuilder: React.FC<QuoteBuilderProps> = ({ mode, catalogue = FA
   const APPS = useMemo(() => getAppOptions(catalogue), [catalogue]);
 
   // 1. Initial State Initialization
-  const initialStep = searchParams.get('step') || (mode === 'team' ? 'client' : 'start');
+  const initialStep = searchParams.get('step') || (mode === 'team' ? 'team-start' : 'start');
   const [step, setStepState] = useState<string>(initialStep);
   const [svc, setSvc] = useState<ServiceKey | null>(null);
   const [lastAdded, setLastAdded] = useState<ServiceKey | null>(null);
@@ -156,6 +203,32 @@ export const QuoteBuilder: React.FC<QuoteBuilderProps> = ({ mode, catalogue = FA
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [quoteResult, setQuoteResult] = useState<{ quoteNo: string; validUntil: string } | null>(null);
 
+  // Team workspace state (Part 2)
+  const [wsOptions, setWsOptions] = useState<WorkspaceOptions>(DEFAULT_WS_OPTIONS);
+  const [wsLeads, setWsLeads] = useState<WorkspaceLead[]>([]);
+  const [wsOpenQuotes, setWsOpenQuotes] = useState<WorkspaceQuote[]>([]);
+  const [wsProjects, setWsProjects] = useState<WorkspaceQuote[]>([]);
+  const [wsLoading, setWsLoading] = useState(false);
+  const [wsError, setWsError] = useState<string | null>(null);
+
+  const [leadId, setLeadId] = useState<string | null>(null);
+  const [reviseQuote, setReviseQuote] = useState<{ quoteNo: string; version: number } | null>(null);
+  const [upgradeParent, setUpgradeParent] = useState<{
+    quoteNo: string;
+    type: 'Upgrade' | 'Extra';
+    lockedItems: WorkspaceQuoteItem[];
+  } | null>(null);
+  const [customStoredItems, setCustomStoredItems] = useState<WorkspaceQuoteItem[]>([]);
+  const [clientRequest, setClientRequest] = useState('');
+  const [selectedPlan, setSelectedPlan] = useState(DEFAULT_WS_OPTIONS.normalPlan);
+  const [customPlanMode, setCustomPlanMode] = useState(false);
+  const [customPayments, setCustomPayments] = useState<WorkspacePaymentRow[]>([
+    { payment: 'Advance', share: 50, amount: 0, when: 'Before work starts', waits: 'Yes' },
+    { payment: 'Balance', share: 50, amount: 0, when: 'Before launch', waits: 'Yes' },
+  ]);
+  const [workingDays, setWorkingDays] = useState(14);
+  const [extraDays, setExtraDays] = useState(5);
+
   // 2. Sync step with URL searchParams & history
   const setStep = useCallback(
     (newStep: string, newSvc?: ServiceKey | null) => {
@@ -199,6 +272,78 @@ export const QuoteBuilder: React.FC<QuoteBuilderProps> = ({ mode, catalogue = FA
         });
     }
   }, [mode]);
+
+  // Fetch workspace options, leads, and quotes once signed in
+  useEffect(() => {
+    if (mode !== 'team' || !staffUser) return;
+    let cancelled = false;
+    setWsLoading(true);
+    setWsError(null);
+
+    Promise.all([
+      fetch('/api/quote/workspace', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'options' }),
+      }).then((r) => r.json()),
+      fetch('/api/quote/workspace', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'leads' }),
+      }).then((r) => r.json()),
+      fetch('/api/quote/workspace', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'quotes' }),
+      }).then((r) => r.json()),
+    ])
+      .then(([optRes, leadsRes, quotesRes]) => {
+        if (cancelled) return;
+        if (optRes?.ok && Array.isArray(optRes.plans)) {
+          setWsOptions({
+            plans: optRes.plans,
+            normalPlan: optRes.normalPlan || optRes.plans[0]?.name || '50 / 50',
+            when: optRes.when || DEFAULT_WS_OPTIONS.when,
+            timelines: optRes.timelines || DEFAULT_WS_OPTIONS.timelines,
+            reasonAbove: typeof optRes.reasonAbove === 'number' ? optRes.reasonAbove : 10,
+            largestDiscount: typeof optRes.largestDiscount === 'number' ? optRes.largestDiscount : 100,
+            validity: typeof optRes.validity === 'number' ? optRes.validity : 14,
+          });
+          setSelectedPlan(optRes.normalPlan || optRes.plans[0]?.name || '50 / 50');
+        }
+        if (leadsRes?.ok && Array.isArray(leadsRes.leads)) {
+          setWsLeads(leadsRes.leads);
+        }
+        if (quotesRes?.ok) {
+          setWsOpenQuotes(Array.isArray(quotesRes.open) ? quotesRes.open : []);
+          setWsProjects(Array.isArray(quotesRes.projects) ? quotesRes.projects : []);
+        }
+        const firstErr = [optRes, leadsRes, quotesRes].find((r) => r && r.ok === false)?.error;
+        if (firstErr) setWsError(firstErr);
+      })
+      .catch((err) => {
+        if (!cancelled) setWsError(err instanceof Error ? err.message : 'Failed to load workspace');
+      })
+      .finally(() => {
+        if (!cancelled) setWsLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [mode, staffUser]);
+
+  // Create and persist requestId in sessionStorage when review opens
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if (step === 'review' || step === 'adjust' || step === 'terms') {
+      try {
+        if (!sessionStorage.getItem(STORAGE_REQ_KEY)) {
+          sessionStorage.setItem(STORAGE_REQ_KEY, crypto.randomUUID());
+        }
+      } catch {}
+    }
+  }, [step]);
 
   // Persist selection & client to sessionStorage
   useEffect(() => {
@@ -293,7 +438,7 @@ export const QuoteBuilder: React.FC<QuoteBuilderProps> = ({ mode, catalogue = FA
   }, [selection, catalogue]);
 
   const cartCount = ORDER_SERVICES.filter((k) => selection.cart[k]).length;
-  const isWork = !['start', 'login', 'done'].includes(step);
+  const isWork = !['start', 'team-start', 'login', 'done', 'terms'].includes(step);
 
   const adjustItems: AdjustItem[] = useMemo(() => {
     return allLines.map((l) => {
@@ -315,11 +460,13 @@ export const QuoteBuilder: React.FC<QuoteBuilderProps> = ({ mode, catalogue = FA
   }, [allLines, lockedKeys]);
 
   const adjustValidation = useMemo(() => {
-    const freeDisc = catalogue.settings?.freeDiscount ?? 10;
+    const freeDisc = isStaff ? wsOptions.reasonAbove : catalogue.settings?.freeDiscount ?? 10;
     return validatePriceAdjustments(adjustItems, selection.note, mode, freeDisc);
-  }, [adjustItems, selection.note, mode, catalogue]);
+  }, [adjustItems, selection.note, mode, catalogue, isStaff, wsOptions.reasonAbove]);
 
-  const discountNeedsNote = isStaff && adjustValidation.pct < -(catalogue.settings?.freeDiscount ?? 10);
+  const reasonLimit = isStaff ? wsOptions.reasonAbove : catalogue.settings?.freeDiscount ?? 10;
+  const discountNeedsNote = isStaff && adjustValidation.pct < -reasonLimit;
+  const discountExceedsMax = isStaff && adjustValidation.pct < -wsOptions.largestDiscount;
   const discountNoteMissing = discountNeedsNote && !selection.note.trim();
 
   // Top Progress Steps
@@ -468,21 +615,30 @@ export const QuoteBuilder: React.FC<QuoteBuilderProps> = ({ mode, catalogue = FA
     nextLabel = submitting
       ? 'Preparing your quotation…'
       : isStaff
-      ? 'Send quote to client'
+      ? 'Continue to terms'
       : 'Continue to details';
-    if (cartCount === 0) {
+    if (cartCount === 0 && customStoredItems.length === 0) {
       nextDisabled = true;
       blockMsg = 'Add a service first.';
+    } else if (isStaff && isFallback) {
+      nextDisabled = true;
+      blockMsg = 'Live prices could not be loaded. Do not send quotes now.';
+    } else if (discountExceedsMax) {
+      nextDisabled = true;
+      blockMsg = `Discount cannot exceed ${wsOptions.largestDiscount}%.`;
     } else if (discountNoteMissing) {
       nextDisabled = true;
-      blockMsg = 'Add a reason for the discount above 10% to send this quote.';
+      blockMsg = `Add a reason for the discount above ${reasonLimit}% to send this quote.`;
     } else if (submitting) {
       nextDisabled = true;
     }
 
     onNext = () => {
       if (isStaff) {
-        handleFinalSubmit();
+        if (!upgradeParent && workingDays === 14) {
+          setWorkingDays(computeDefaultWorkingDays(selection, wsOptions.timelines));
+        }
+        setStep('terms');
       } else {
         setStep('details');
       }
@@ -512,16 +668,51 @@ export const QuoteBuilder: React.FC<QuoteBuilderProps> = ({ mode, catalogue = FA
   // 5. Submit Handler
   const handleFinalSubmit = async () => {
     if (submitting) return; // Block double-submits
+    if (isStaff && isFallback) {
+      setSubmitError('Live prices could not be loaded. Do not send quotes now.');
+      return;
+    }
     setSubmitting(true);
     setSubmitError(null);
 
     try {
-      const payload = {
+      let requestId = '';
+      if (typeof window !== 'undefined') {
+        try {
+          requestId = sessionStorage.getItem(STORAGE_REQ_KEY) || '';
+          if (!requestId) {
+            requestId = crypto.randomUUID();
+            sessionStorage.setItem(STORAGE_REQ_KEY, requestId);
+          }
+        } catch {}
+      }
+
+      const payload: Record<string, unknown> = {
+        requestId: requestId || undefined,
         selection: isStaff ? { ...selection, discount: 0 } : selection,
-        client,
         mode,
+        ...(upgradeParent ? {} : { client }),
         ...(isStaff && Object.keys(priceOverrides).length > 0 ? { priceOverrides } : {}),
+        ...(isStaff && customStoredItems.length > 0 ? { extraItems: customStoredItems } : {}),
       };
+
+      if (isStaff) {
+        if (clientRequest.trim()) payload.clientRequest = clientRequest.trim();
+        if (leadId) payload.leadId = leadId;
+        if (reviseQuote) payload.revise = reviseQuote.quoteNo;
+        if (upgradeParent) {
+          payload.parent = upgradeParent.quoteNo;
+          payload.type = upgradeParent.type;
+          payload.extraDays = extraDays;
+        } else {
+          payload.workingDays = workingDays;
+        }
+        if (customPlanMode) {
+          payload.payments = customPayments;
+        } else if (selectedPlan) {
+          payload.plan = selectedPlan;
+        }
+      }
 
       const res = await fetch('/api/quote', {
         method: 'POST',
@@ -530,15 +721,21 @@ export const QuoteBuilder: React.FC<QuoteBuilderProps> = ({ mode, catalogue = FA
       });
 
       const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data.ok) {
+      if (!res.ok || !data.ok || !data.quoteNo) {
         throw new Error(data.error || 'Failed to submit quote');
       }
 
-      const quoteNum = data.quoteNo || `Q-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
+      if (typeof window !== 'undefined') {
+        try {
+          sessionStorage.removeItem(STORAGE_REQ_KEY);
+        } catch {}
+      }
 
-      // Calculate valid until (14 days from today)
+      const quoteNum = String(data.quoteNo);
+
+      // Calculate valid until (validity days from options or 14)
       const d = new Date();
-      d.setDate(d.getDate() + 14);
+      d.setDate(d.getDate() + (wsOptions.validity || 14));
       const validUntilStr = d.toLocaleDateString('en-IN', {
         day: 'numeric',
         month: 'short',
@@ -606,7 +803,7 @@ export const QuoteBuilder: React.FC<QuoteBuilderProps> = ({ mode, catalogue = FA
       }
 
       setStaffUser(data.user);
-      setStep('client');
+      setStep('team-start');
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : String(err);
       setLoginError(msg);
@@ -668,6 +865,142 @@ export const QuoteBuilder: React.FC<QuoteBuilderProps> = ({ mode, catalogue = FA
 
       <div className="flex-1 overflow-y-auto">
         <main className="max-w-[1200px] mx-auto px-4 sm:px-6 py-6 sm:py-9 pb-28 lg:pb-16 box-border">
+          {isStaff && isFallback && (
+            <div
+              role="alert"
+              className="mb-6 rounded-2xl bg-red-50 border-2 border-red-400 px-5 py-4 text-sm font-bold text-red-800"
+            >
+              Live prices could not be loaded. Do not send quotes now.
+            </div>
+          )}
+
+          {isStaff && reviseQuote && !['team-start', 'login', 'done'].includes(step) && (
+            <div className="mb-5 rounded-xl bg-blue-50 border border-blue-200 px-4 py-3 text-sm font-semibold text-blue-900">
+              Revising {reviseQuote.quoteNo} — This makes version {reviseQuote.version + 1} of the same quote.
+            </div>
+          )}
+
+          {isStaff && upgradeParent && !['team-start', 'login', 'done'].includes(step) && (
+            <div className="mb-5 rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-sm text-emerald-950">
+              <div className="font-semibold">
+                {upgradeParent.type} for {upgradeParent.quoteNo} — Existing items (locked):
+              </div>
+              <div className="flex flex-wrap gap-2 mt-2">
+                {upgradeParent.lockedItems.map((li, idx) => (
+                  <span
+                    key={idx}
+                    className="inline-flex items-center gap-1 rounded-full bg-white border border-emerald-300 px-3 py-1 text-xs font-medium"
+                  >
+                    ✓ {li.item}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* ================= 1b. TEAM START SCREEN ================= */}
+          {step === 'team-start' && isStaff && (
+            <QuoteTeamStartScreen
+              leads={wsLeads}
+              openQuotes={wsOpenQuotes}
+              projects={wsProjects}
+              loading={wsLoading}
+              loadError={wsError}
+              onNewQuote={() => {
+                setLeadId(null);
+                setReviseQuote(null);
+                setUpgradeParent(null);
+                setCustomStoredItems([]);
+                setClientRequest('');
+                setCustomPlanMode(false);
+                setSelectedPlan(wsOptions.normalPlan);
+                setSelection(DEFAULT_SELECTION);
+                setClient(DEFAULT_CLIENT);
+                setPriceOverrides({});
+                setStep('client');
+              }}
+              onPickLead={(l) => {
+                setLeadId(l.leadId);
+                setReviseQuote(null);
+                setUpgradeParent(null);
+                setCustomStoredItems([]);
+                setClient({
+                  ...DEFAULT_CLIENT,
+                  name: l.name || '',
+                  business: l.business || '',
+                  email: l.email || '',
+                  whatsapp: l.whatsapp || '+91 ',
+                  website: l.website || '',
+                  startTiming: l.startTiming || 'As soon as possible',
+                  source: (l.source as typeof DEFAULT_CLIENT.source) || 'Website quote',
+                  notes: l.notes || '',
+                });
+                setClientRequest(l.needs ? l.needs.slice(0, 400) : '');
+                setStep('pick');
+              }}
+              onPickRevise={(qt) => {
+                setLeadId(null);
+                setReviseQuote({ quoteNo: qt.quoteNo, version: qt.version || 1 });
+                setUpgradeParent(null);
+                setClient({
+                  ...DEFAULT_CLIENT,
+                  ...(qt.client || {}),
+                  name: qt.client?.name || '',
+                  email: qt.client?.email || '',
+                  whatsapp: qt.client?.whatsapp || '+91 ',
+                  source: (qt.client?.source as typeof DEFAULT_CLIENT.source) || 'Team',
+                });
+                setClientRequest(qt.clientRequest || '');
+                if (qt.plan) {
+                  setSelectedPlan(qt.plan);
+                  setCustomPlanMode(false);
+                }
+                if (qt.workingDays) setWorkingDays(qt.workingDays);
+
+                // Keep stored items by name + agreed price (never drop unmatched catalogue IDs silently)
+                const knownIds = collectKnownCatalogueIds(catalogue);
+                const unmatched: WorkspaceQuoteItem[] = [];
+                const overrides: Record<string, number> = {};
+                const cartNext = { ...DEFAULT_SELECTION.cart };
+
+                qt.items.forEach((it) => {
+                  if (it.itemId && knownIds.has(it.itemId)) {
+                    const svcLower = it.service.toLowerCase();
+                    if (svcLower.includes('shopify')) cartNext.shopify = true;
+                    else if (svcLower.includes('market') || svcLower.includes('meta') || svcLower.includes('ad')) cartNext.meta = true;
+                    else if (svcLower.includes('auto')) cartNext.auto = true;
+                    else if (svcLower.includes('web')) cartNext.web = true;
+                    else if (svcLower.includes('app')) cartNext.app = true;
+                    overrides[itemKey(it.itemId, 1)] = it.amount;
+                  } else {
+                    unmatched.push(it);
+                  }
+                });
+
+                setSelection({ ...DEFAULT_SELECTION, cart: cartNext });
+                setPriceOverrides(overrides);
+                setCustomStoredItems(unmatched);
+                setStep('review');
+              }}
+              onPickUpgrade={(qt, upgradeType) => {
+                setLeadId(null);
+                setReviseQuote(null);
+                setUpgradeParent({
+                  quoteNo: qt.quoteNo,
+                  type: upgradeType,
+                  lockedItems: qt.items,
+                });
+                setCustomStoredItems([]);
+                setSelection(DEFAULT_SELECTION);
+                setPriceOverrides({});
+                setSelectedPlan('Full advance');
+                setCustomPlanMode(false);
+                setExtraDays(5);
+                setStep('pick');
+              }}
+            />
+          )}
+
           {/* ================= 1. START SCREEN ================= */}
           {step === 'start' && (
             <div className="max-w-[760px] mx-auto mt-4 sm:mt-6 flex flex-col gap-6 sm:gap-8">
@@ -1054,7 +1387,9 @@ export const QuoteBuilder: React.FC<QuoteBuilderProps> = ({ mode, catalogue = FA
                       </select>
                     </div>
                     <div className="col-span-full flex flex-col gap-1.5">
-                      <label className="text-sm font-medium text-[#1A1A1A]">Internal notes</label>
+                      <label className="text-sm font-medium text-[#1A1A1A]">
+                        Internal notes <span className="text-xs font-normal text-[#5C5F62]">(Never shown to the client)</span>
+                      </label>
                       <textarea
                         rows={3}
                         maxLength={1000}
@@ -2583,7 +2918,35 @@ export const QuoteBuilder: React.FC<QuoteBuilderProps> = ({ mode, catalogue = FA
                       setSelection({ ...selection, note: '' });
                     }}
                     onBack={() => setStep('review', null)}
-                    onApply={() => setStep('review', null)}
+                    onApply={() => setStep('terms', null)}
+                  />
+                )}
+
+                {/* 9c. Team Terms screen (after Fine-tune price) */}
+                {step === 'terms' && isStaff && (
+                  <QuoteTermsScreen
+                    total={totals.once + totals.monthly + customStoredItems.reduce((s, x) => s + x.amount, 0)}
+                    currency={selection.currency}
+                    options={wsOptions}
+                    isUpgrade={Boolean(upgradeParent)}
+                    selectedPlan={selectedPlan}
+                    customMode={customPlanMode}
+                    customPayments={customPayments}
+                    workingDays={workingDays}
+                    extraDays={extraDays}
+                    clientRequest={clientRequest}
+                    onSelectPlan={(planName, isCustom) => {
+                      setSelectedPlan(planName);
+                      setCustomPlanMode(isCustom);
+                    }}
+                    onChangeCustomPayments={setCustomPayments}
+                    onChangeWorkingDays={setWorkingDays}
+                    onChangeExtraDays={setExtraDays}
+                    onChangeClientRequest={setClientRequest}
+                    onBack={() => setStep('adjust', null)}
+                    onSubmit={handleFinalSubmit}
+                    submitting={submitting}
+                    submitBlocked={isFallback}
                   />
                 )}
 
@@ -2786,7 +3149,14 @@ export const QuoteBuilder: React.FC<QuoteBuilderProps> = ({ mode, catalogue = FA
               <div className="bg-[#F6F6F7] rounded-2xl p-5 grid grid-cols-2 gap-4">
                 <div>
                   <div className="text-xs text-[#5C5F62]">Quote number</div>
-                  <div className="font-bold text-base text-[#1A1A1A] mt-0.5">{quoteResult.quoteNo}</div>
+                  <div className="flex items-center gap-2 mt-0.5">
+                    <span className="font-bold text-base text-[#1A1A1A]">{quoteResult.quoteNo}</span>
+                    {quoteResult.quoteNo.startsWith('TEST') && (
+                      <span className="inline-flex px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-amber-100 text-amber-900 border border-amber-300">
+                        TEST
+                      </span>
+                    )}
+                  </div>
                 </div>
                 <div>
                   <div className="text-xs text-[#5C5F62]">Valid until</div>

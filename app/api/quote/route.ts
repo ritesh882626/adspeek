@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import crypto from 'crypto';
 import { z } from 'zod';
 import { buildLines, getGstRates, Selection } from '@/lib/quote/pricing';
 import { getCatalogue } from '@/lib/quote/catalogue';
@@ -8,7 +9,52 @@ import { LEAD_SOURCES } from '@/lib/quote/types';
 
 export const maxDuration = 60;
 
+const paymentRowSchema = z.object({
+  payment: z.string().min(1).max(100),
+  share: z.number().min(0).max(100),
+  amount: z.number().min(0),
+  when: z.string().min(1).max(120),
+  waits: z.enum(['Yes', 'No']),
+});
+
+const extraItemSchema = z.object({
+  itemId: z.string().optional(),
+  service: z.string().min(1),
+  item: z.string().min(1),
+  detail: z.string().optional().default(''),
+  billing: z.string().optional().default('Once'),
+  amount: z.number().min(0),
+  listAmount: z.number().min(0).optional(),
+});
+
+const clientSchema = z
+  .object({
+    name: z.string().min(2, 'Name must be at least 2 characters'),
+    business: z.string().optional().default(''),
+    email: z.string().email('Valid email is required'),
+    whatsapp: z.string().min(5, 'Valid phone / WhatsApp is required'),
+    country: z.string().default('India'),
+    state: z.string().optional().default(''),
+    address: z.string().optional().default(''),
+    gstin: z.string().optional().default(''),
+    source: z.enum(LEAD_SOURCES).optional(),
+    startTiming: z.string().optional().default(''),
+    website: z.string().optional().default(''),
+    notes: z.string().max(1000, 'Notes must be at most 1000 characters').optional().default(''),
+    hp: z.string().optional().default(''),
+  })
+  .superRefine((val, ctx) => {
+    if (val.country === 'India' && (!val.state || !val.state.trim())) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'Please choose your state',
+        path: ['state'],
+      });
+    }
+  });
+
 const submissionSchema = z.object({
+  requestId: z.string().max(100).optional(),
   selection: z.object({
     cart: z.record(z.boolean()).default({}),
     plan: z.enum(['launch', 'growth', 'scale']).nullable().optional(),
@@ -44,32 +90,19 @@ const submissionSchema = z.object({
     note: z.string().default(''),
   }),
   priceOverrides: z.record(z.number().min(0)).optional().default({}),
-  client: z
-    .object({
-      name: z.string().min(2, 'Name must be at least 2 characters'),
-      business: z.string().optional().default(''),
-      email: z.string().email('Valid email is required'),
-      whatsapp: z.string().min(5, 'Valid phone / WhatsApp is required'),
-      country: z.string().default('India'),
-      state: z.string().optional().default(''),
-      address: z.string().optional().default(''),
-      gstin: z.string().optional().default(''),
-      source: z.enum(LEAD_SOURCES).optional(),
-      startTiming: z.string().optional().default(''),
-      website: z.string().optional().default(''),
-      notes: z.string().max(1000, 'Notes must be at most 1000 characters').optional().default(''),
-      hp: z.string().optional().default(''), // honeypot
-    })
-    .superRefine((val, ctx) => {
-      if (val.country === 'India' && (!val.state || !val.state.trim())) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          message: 'Please choose your state',
-          path: ['state'],
-        });
-      }
-    }),
+  extraItems: z.array(extraItemSchema).optional().default([]),
+  client: clientSchema.optional(),
   mode: z.enum(['customer', 'team']).default('customer'),
+  // Team-only workspace fields
+  leadId: z.string().max(120).optional(),
+  revise: z.string().max(120).optional(),
+  parent: z.string().max(120).optional(),
+  type: z.enum(['Upgrade', 'Extra']).optional(),
+  extraDays: z.number().int().min(0).max(365).optional(),
+  workingDays: z.number().int().min(1).max(365).optional(),
+  clientRequest: z.string().max(400, 'Client request must be at most 400 characters').optional(),
+  plan: z.string().max(120).optional(),
+  payments: z.array(paymentRowSchema).min(1).max(6).optional(),
 });
 
 // Simple rate limiter: max 5 quotes per IP per hour for customer submissions
@@ -97,6 +130,59 @@ function getClientIp(req: NextRequest): string {
   return '127.0.0.1';
 }
 
+async function fetchWorkspacePriceLimits(
+  appsScriptUrl?: string,
+  appsScriptToken?: string,
+  fallbackFreeDiscount = 10
+): Promise<{ reasonAbove: number; largestDiscount: number }> {
+  if (!appsScriptUrl || !appsScriptToken) {
+    return { reasonAbove: fallbackFreeDiscount, largestDiscount: 100 };
+  }
+  try {
+    const res = await fetch(appsScriptUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ token: appsScriptToken, action: 'options' }),
+      redirect: 'follow',
+      signal: AbortSignal.timeout(6000),
+    });
+    if (!res.ok) return { reasonAbove: fallbackFreeDiscount, largestDiscount: 100 };
+    const data = await res.json().catch(() => null);
+    if (data?.ok) {
+      return {
+        reasonAbove: typeof data.reasonAbove === 'number' ? data.reasonAbove : fallbackFreeDiscount,
+        largestDiscount: typeof data.largestDiscount === 'number' ? data.largestDiscount : 100,
+      };
+    }
+  } catch {
+    // Fallback gracefully
+  }
+  return { reasonAbove: fallbackFreeDiscount, largestDiscount: 100 };
+}
+
+async function postQuoteWithRetry(url: string, payload: Record<string, unknown>): Promise<Response> {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      return await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload),
+        redirect: 'follow',
+        signal: AbortSignal.timeout(25000),
+      });
+    } catch (err) {
+      const name = err instanceof Error ? err.name : '';
+      const msg = err instanceof Error ? err.message.toLowerCase() : '';
+      const isTimeout = name === 'TimeoutError' || name === 'AbortError' || msg.includes('timeout') || msg.includes('abort');
+      if (isTimeout && attempt === 0) {
+        continue; // Retry once with exact same requestId
+      }
+      throw err;
+    }
+  }
+  throw new Error('Request timed out');
+}
+
 export async function POST(req: NextRequest) {
   try {
     const raw = await req.json().catch(() => null);
@@ -110,30 +196,76 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ ok: false, error: errorMsg || 'Validation failed' }, { status: 400 });
     }
 
-    const { selection, client, mode, priceOverrides } = parseResult.data;
+    const {
+      requestId: incomingReqId,
+      selection,
+      client,
+      mode,
+      priceOverrides,
+      extraItems,
+      leadId,
+      revise,
+      parent,
+      type,
+      extraDays,
+      workingDays,
+      clientRequest,
+      plan,
+      payments,
+    } = parseResult.data;
 
-    // 1. Bot Trap
-    if (client.hp && client.hp.trim().length > 0) {
-      // Pretend success
-      return NextResponse.json({ ok: true, quoteNo: `DEV-${Date.now().toString().slice(-6)}` });
-    }
-
-    // 2. Customer rate limiting
-    const ip = getClientIp(req);
+    // 1. Customer mode restrictions
     if (mode === 'customer') {
-      if (!checkQuoteRateLimit(ip)) {
+      if (
+        plan !== undefined ||
+        payments !== undefined ||
+        workingDays !== undefined ||
+        revise !== undefined ||
+        parent !== undefined ||
+        leadId !== undefined ||
+        type !== undefined ||
+        extraDays !== undefined ||
+        clientRequest !== undefined ||
+        extraItems.length > 0
+      ) {
         return NextResponse.json(
-          { ok: false, error: 'Rate limit reached. Please contact us on WhatsApp (+91 87962 79223).' },
-          { status: 429 }
+          { ok: false, error: 'Customer quotes cannot set team workspace options.' },
+          { status: 400 }
+        );
+      }
+      if (!client) {
+        return NextResponse.json(
+          { ok: false, error: 'Client details are required.' },
+          { status: 400 }
+        );
+      }
+      if (selection.discount > 0 || Object.keys(priceOverrides).length > 0) {
+        return NextResponse.json(
+          { ok: false, error: 'Customer quotes cannot change prices or apply discounts.' },
+          { status: 400 }
         );
       }
     }
 
-    // 3. Discount & price override security verification
-    if (mode === 'customer' && (selection.discount > 0 || Object.keys(priceOverrides).length > 0)) {
+    // Upgrade mode omits client; non-upgrade requires client
+    if (!parent && !client) {
       return NextResponse.json(
-        { ok: false, error: 'Customer quotes cannot change prices or apply discounts.' },
+        { ok: false, error: 'Client details are required.' },
         { status: 400 }
+      );
+    }
+
+    // 2. Bot Trap
+    if (client?.hp && client.hp.trim().length > 0) {
+      return NextResponse.json({ ok: true, quoteNo: `DEV-${Date.now().toString().slice(-6)}` });
+    }
+
+    // 3. Customer rate limiting
+    const ip = getClientIp(req);
+    if (mode === 'customer' && !checkQuoteRateLimit(ip)) {
+      return NextResponse.json(
+        { ok: false, error: 'Rate limit reached. Please contact us on WhatsApp (+91 87962 79223).' },
+        { status: 429 }
       );
     }
 
@@ -148,16 +280,8 @@ export async function POST(req: NextRequest) {
         );
       }
       createdBy = rep.name;
-
-      if (selection.discount > 10 && !selection.note.trim()) {
-        return NextResponse.json(
-          { ok: false, error: 'Discounts above 10% require a reason note.' },
-          { status: 400 }
-        );
-      }
     }
 
-    // 4. Server-side reconstruction of lines from live catalogue (never trust client prices)
     const catalogue = await getCatalogue();
     const allowedGstRates = getGstRates(catalogue);
     const defaultGst = catalogue.settings?.defaultGst ?? 18;
@@ -175,14 +299,14 @@ export async function POST(req: NextRequest) {
     }
 
     const rawLines = buildLines(selection as Selection, catalogue);
-    if (rawLines.length === 0) {
+    if (rawLines.length === 0 && extraItems.length === 0) {
       return NextResponse.json(
         { ok: false, error: 'Cannot create quote: no services selected.' },
         { status: 400 }
       );
     }
 
-    // Apply team price overrides if any, and validate against freeDiscount
+    // Apply team price overrides
     const lines = rawLines.map((l) => {
       if (mode !== 'team' || l.quote) return l;
       const key = itemKey(l.itemId, l.quantity);
@@ -190,13 +314,34 @@ export async function POST(req: NextRequest) {
       return override !== undefined ? { ...l, amount: Math.max(0, Math.round(override)) } : l;
     });
 
+    const appsScriptUrl = process.env.APPS_SCRIPT_URL;
+    const appsScriptToken = process.env.APPS_SCRIPT_TOKEN;
+
     if (mode === 'team') {
-      const freeDisc = catalogue.settings?.freeDiscount ?? 10;
+      const { reasonAbove, largestDiscount } = await fetchWorkspacePriceLimits(
+        appsScriptUrl,
+        appsScriptToken,
+        catalogue.settings?.freeDiscount ?? 10
+      );
+
+      if (selection.discount > largestDiscount) {
+        return NextResponse.json(
+          { ok: false, error: `Discount cannot exceed ${largestDiscount}%.` },
+          { status: 400 }
+        );
+      }
+      if (selection.discount > reasonAbove && !selection.note.trim()) {
+        return NextResponse.json(
+          { ok: false, error: `Discounts above ${reasonAbove}% require a reason note.` },
+          { status: 400 }
+        );
+      }
+
       const adjCheck = validatePriceAdjustments(
         lines.map((l) => ({ list: l.listAmount, price: l.amount, quote: l.quote })),
         selection.note,
         mode,
-        freeDisc
+        reasonAbove
       );
       if (!adjCheck.ok) {
         return NextResponse.json(
@@ -206,19 +351,26 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    // 5. Build items for Apps Script (with itemId & listAmount)
-    const items = lines.map((l) => ({
-      itemId: l.itemId,
-      service: l.service,
-      item: l.item,
-      detail: l.quote ? 'Quoted separately after a call' : l.detail,
-      billing: l.billing,
-      listAmount: l.quote ? 0 : l.listAmount,
-      amount: l.quote ? 0 : l.amount,
-    }));
-
-    const appsScriptUrl = process.env.APPS_SCRIPT_URL;
-    const appsScriptToken = process.env.APPS_SCRIPT_TOKEN;
+    const items = [
+      ...lines.map((l) => ({
+        itemId: l.itemId,
+        service: l.service,
+        item: l.item,
+        detail: l.quote ? 'Quoted separately after a call' : l.detail,
+        billing: l.billing,
+        listAmount: l.quote ? 0 : l.listAmount,
+        amount: l.quote ? 0 : l.amount,
+      })),
+      ...extraItems.map((ei) => ({
+        itemId: ei.itemId || '',
+        service: ei.service,
+        item: ei.item,
+        detail: ei.detail || '',
+        billing: ei.billing || 'Once',
+        listAmount: ei.listAmount ?? ei.amount,
+        amount: Math.round(ei.amount),
+      })),
+    ];
 
     if (!appsScriptUrl || !appsScriptToken) {
       if (process.env.NODE_ENV === 'production') {
@@ -233,10 +385,40 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ ok: true, quoteNo: mockQuoteNo });
     }
 
-    const payload = {
+    const requestId = incomingReqId && incomingReqId.trim() ? incomingReqId.trim() : crypto.randomUUID();
+
+    const opts: Record<string, unknown> = {
+      createdBy,
+      currency: selection.currency,
+      gst: gstNum,
+      discount: Number(selection.discount || 0),
+      discountNote: selection.note || '',
+    };
+    if (mode === 'team') {
+      if (clientRequest?.trim()) opts.clientRequest = clientRequest.trim();
+      if (leadId) opts.leadId = leadId;
+      if (revise) opts.revise = revise;
+      if (parent) opts.parent = parent;
+      if (type) opts.type = type;
+      if (extraDays !== undefined) opts.extraDays = extraDays;
+      if (workingDays !== undefined) opts.workingDays = workingDays;
+      if (payments && payments.length > 0) {
+        opts.payments = payments;
+      } else if (plan) {
+        opts.plan = plan;
+      }
+    }
+
+    const payload: Record<string, unknown> = {
       action: 'createQuote',
       token: appsScriptToken,
-      client: {
+      requestId,
+      items,
+      opts,
+    };
+
+    if (!parent && client) {
+      payload.client = {
         name: client.name.trim(),
         business: client.business.trim(),
         email: client.email.trim(),
@@ -249,24 +431,10 @@ export async function POST(req: NextRequest) {
         startTiming: (client.startTiming || '').trim(),
         website: (client.website || '').trim(),
         notes: (client.notes || '').trim(),
-      },
-      items,
-      opts: {
-        createdBy,
-        currency: selection.currency,
-        gst: gstNum,
-        discount: Number(selection.discount || 0),
-        discountNote: selection.note || '',
-      },
-    };
+      };
+    }
 
-    const res = await fetch(appsScriptUrl, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(payload),
-      redirect: 'follow',
-      signal: AbortSignal.timeout(45000), // 45s timeout for Apps Script
-    });
+    const res = await postQuoteWithRetry(appsScriptUrl, payload);
 
     if (!res.ok) {
       console.error('[quote] Apps Script HTTP error', res.status);
@@ -280,14 +448,14 @@ export async function POST(req: NextRequest) {
     }
 
     const data = await res.json().catch(() => ({}));
-    if (!data.ok) {
-      console.error('[quote] Apps Script returned error:', data.error);
+    if (!data.ok || !data.quoteNo) {
+      console.error('[quote] Apps Script returned error:', data.error || 'missing quoteNo');
       return NextResponse.json(
         {
           ok: false,
           error: data.error || 'Could not generate quote. Please message us on WhatsApp (+91 87962 79223).',
         },
-        { status: 400 }
+        { status: data.ok ? 502 : 400 }
       );
     }
 
@@ -295,12 +463,15 @@ export async function POST(req: NextRequest) {
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : String(err);
     console.error('[quote] Internal route error:', msg);
+    const isTimeout = msg.toLowerCase().includes('timeout') || msg.toLowerCase().includes('abort');
     return NextResponse.json(
       {
         ok: false,
-        error: 'An unexpected error occurred. Please contact us on WhatsApp at +91 87962 79223.',
+        error: isTimeout
+          ? 'This is taking longer than usual. Please check your email in a few minutes or WhatsApp us at +91 87962 79223.'
+          : 'An unexpected error occurred. Please contact us on WhatsApp at +91 87962 79223.',
       },
-      { status: 500 }
+      { status: isTimeout ? 504 : 500 }
     );
   }
 }

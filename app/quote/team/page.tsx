@@ -1,7 +1,7 @@
 import { Metadata } from 'next';
 import { Suspense } from 'react';
 import { QuoteBuilder } from '@/components/quote/QuoteBuilder';
-import { getCatalogue } from '@/lib/quote/catalogue';
+import { getCatalogueWithMeta } from '@/lib/quote/catalogue';
 
 export const revalidate = 60;
 
@@ -15,11 +15,11 @@ export const metadata: Metadata = {
 };
 
 export default async function TeamQuotePage() {
-  const catalogue = await getCatalogue();
+  const { catalogue, isFallback } = await getCatalogueWithMeta();
 
   return (
     <Suspense fallback={<div className="min-h-screen bg-[#F6F6F7] flex items-center justify-center text-sm text-[#5C5F62]">Loading team quote builder...</div>}>
-      <QuoteBuilder mode="team" catalogue={catalogue} />
+      <QuoteBuilder mode="team" catalogue={catalogue} isFallback={isFallback} />
     </Suspense>
   );
 }
