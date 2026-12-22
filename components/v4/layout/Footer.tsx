@@ -175,6 +175,13 @@ export function Footer() {
           >
             Start a project
           </Link>
+          <Link
+            href="/quote"
+            onClick={() => pushDataLayer('footer_click', { item: 'quote' })}
+            className="text-[15.5px] text-white/85 hover:text-v4-lime min-h-[44px] md:min-h-0 inline-flex items-center"
+          >
+            Get a quote
+          </Link>
         </div>
 
         <div className="flex flex-col gap-1 md:gap-3">

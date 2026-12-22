@@ -302,6 +302,20 @@ export function Header({ variant = 'onBlue', showPhonePill = false }: Props) {
           )}
 
           <Link
+            href="/quote"
+            onClick={() =>
+              pushDataLayer('cta_click', { cta: 'get_quote', location: 'header' })
+            }
+            className={`hidden desk:inline-flex items-center h-11 px-4 rounded-full border font-ui font-bold text-[13.5px] whitespace-nowrap shrink-0 transition-colors ${
+              isBlue
+                ? 'border-white/35 text-white hover:border-white'
+                : 'border-v4-ink/25 text-v4-ink hover:border-v4-ink'
+            }`}
+          >
+            Get a quote
+          </Link>
+
+          <Link
             href="/start"
             onClick={() =>
               pushDataLayer('cta_click', { cta: 'start_project', location: 'header' })
@@ -412,7 +426,7 @@ export function Header({ variant = 'onBlue', showPhonePill = false }: Props) {
             ))}
           </div>
 
-          <div className="flex flex-col gap-4 pt-6 border-t border-white/20">
+          <div className="flex flex-col gap-3 pt-6 border-t border-white/20">
             <Link
               href="/start"
               onClick={() => {
@@ -425,6 +439,17 @@ export function Header({ variant = 'onBlue', showPhonePill = false }: Props) {
               <span className="w-9 h-9 rounded-full bg-v4-ink grid place-items-center">
                 <ArrowDiag size={16} color="#D7FF3A" />
               </span>
+            </Link>
+            <Link
+              href="/quote"
+              onClick={() => {
+                setMobileOpen(false);
+                pushDataLayer('cta_click', { cta: 'get_quote', location: 'mobile_menu' });
+              }}
+              className="h-12 px-6 rounded-full border-2 border-white/35 text-white font-ui font-extrabold text-[15px] flex items-center justify-between"
+            >
+              <span>Get a quote</span>
+              <ArrowDiag size={15} color="#D7FF3A" />
             </Link>
             <div className="flex flex-wrap items-center justify-between gap-3 text-[14px] text-white/85">
               <a
