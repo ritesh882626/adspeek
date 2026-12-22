@@ -8,10 +8,12 @@ const config: Config = {
   ],
   theme: {
     screens: {
-      xs: '365px',
-      sm: '390px',
+      xs: '480px',
+      sm: '640px',
+      tab: '701px',
       md: '768px',
       lg: '1024px',
+      desk: '1100px',
       xl: '1280px',
       '2xl': '1440px',
       '3xl': '1920px',

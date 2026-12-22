@@ -266,12 +266,12 @@ export function StartFormV4() {
   }
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+    <div className="grid grid-cols-1 desk:grid-cols-12 gap-8 items-start">
       {/* Main Form Card */}
       <form
         onSubmit={handleSubmit(onSubmit)}
         noValidate
-        className="lg:col-span-8 rounded-[28px] bg-white border border-v4-line-light p-6 sm:p-10 shadow-soft flex flex-col gap-10"
+        className="desk:col-span-8 rounded-[28px] bg-white border border-v4-line-light p-6 sm:p-10 shadow-soft flex flex-col gap-10"
       >
         {/* Honeypot */}
         <input
@@ -553,7 +553,7 @@ export function StartFormV4() {
       </form>
 
       {/* Right Sticky Column */}
-      <aside className="lg:col-span-4 lg:sticky lg:top-[116px] flex flex-col gap-5">
+      <aside className="desk:col-span-4 desk:sticky desk:top-[116px] flex flex-col gap-5">
         <div className="rounded-[24px] bg-white border border-v4-line-light p-7">
           <h3 className="font-display uppercase text-[28px] leading-none text-v4-ink mb-5">
             What happens next

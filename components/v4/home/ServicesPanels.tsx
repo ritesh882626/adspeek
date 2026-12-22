@@ -72,17 +72,17 @@ export function ServicesPanels() {
   return (
     <Section bg="dark" id="services">
       <Container>
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 md:mb-14">
+        <div className="flex flex-col desk:flex-row desk:items-end justify-between gap-6 mb-10 md:mb-14">
           <div className="max-w-[780px]">
             <Label tone="onDark" className="mb-4">
               What we do
             </Label>
-            <h2 className="font-display uppercase text-[42px] md:text-[88px] leading-[0.95] text-white">
+            <h2 className="isolate font-display uppercase text-[42px] tab:text-[64px] desk:text-[88px] leading-[0.98] text-white">
               Four services. <span className="text-v4-lime">One goal:</span> more profitable sales.
             </h2>
           </div>
           <div className="flex items-center gap-4">
-            <span className="hidden md:inline font-ui text-[13px] font-bold tracking-[0.06em] uppercase text-white/60">
+            <span className="hidden desk:inline font-ui text-[13px] font-bold tracking-[0.06em] uppercase text-white/60">
               Hover a service to open it →
             </span>
             <Button href="/services" variant="lime" size="md">
@@ -91,8 +91,8 @@ export function ServicesPanels() {
           </div>
         </div>
 
-        {/* Desktop Expanding Panels */}
-        <div className="hidden md:flex v4-acc">
+        {/* Desktop Expanding Panels (>=1100px) */}
+        <div className="hidden desk:flex v4-acc">
           {PANELS.map((p, idx) => (
             <Link
               key={p.key}
@@ -170,14 +170,14 @@ export function ServicesPanels() {
           ))}
         </div>
 
-        {/* Mobile Stacked Open Cards */}
-        <div className="md:hidden flex flex-col gap-4">
+        {/* Mobile (stacked) & Tablet (2x2 grid) Open Cards */}
+        <div className="desk:hidden grid grid-cols-1 tab:grid-cols-2 gap-4 tab:gap-5">
           {PANELS.map((p) => (
             <Link
               key={p.key}
               href={p.href}
               onClick={() => pushDataLayer('service_click', { service: p.key })}
-              className="relative h-[300px] rounded-[24px] overflow-hidden border border-v4-line-dark bg-v4-card p-6 flex flex-col justify-between"
+              className="relative h-[300px] tab:h-[360px] rounded-[24px] overflow-hidden border border-v4-line-dark bg-v4-card p-6 flex flex-col justify-between"
             >
               <Image
                 src={p.photo}

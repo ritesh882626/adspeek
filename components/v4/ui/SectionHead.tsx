@@ -20,7 +20,7 @@ export function SectionHead({
 
   return (
     <div
-      className={`flex flex-col md:flex-row md:items-end md:justify-between gap-6 ${className}`}
+      className={`flex flex-col desk:flex-row desk:items-end desk:justify-between gap-6 ${className}`}
     >
       <div className="max-w-[780px]">
         {label && (
@@ -29,7 +29,7 @@ export function SectionHead({
           </div>
         )}
         <h2
-          className={`font-display uppercase text-[42px] md:text-[88px] leading-[0.95] tracking-[-0.01em] ${textColor}`}
+          className={`isolate font-display uppercase text-[42px] tab:text-[64px] desk:text-[88px] leading-[0.98] tracking-[-0.01em] ${textColor}`}
         >
           {heading}
         </h2>

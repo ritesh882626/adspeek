@@ -33,12 +33,12 @@ export function CtaBand({
   return (
     <section data-hide-float className="py-[48px] md:py-[72px] bg-v4-off">
       <Container>
-        <div className="relative rounded-[30px] bg-v4-blue text-white v4-dots p-8 sm:p-12 md:p-16 overflow-hidden flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
+        <div className="relative rounded-[30px] bg-v4-blue text-white v4-dots p-8 sm:p-12 md:p-16 overflow-hidden flex flex-col desk:flex-row items-start desk:items-center justify-between gap-8">
           <div className="max-w-[680px]">
             <Label tone="onBlue" className="mb-4">
               Ready when you are
             </Label>
-            <h2 className="font-display uppercase text-[42px] sm:text-[56px] md:text-[76px] leading-[0.94] mb-4">
+            <h2 className="isolate font-display uppercase text-[42px] tab:text-[60px] desk:text-[76px] leading-[0.96] mb-4">
               {heading}
             </h2>
             <p className="text-[16px] md:text-[18px] leading-[1.6] text-white/85 max-w-[560px]">
@@ -46,7 +46,7 @@ export function CtaBand({
             </p>
           </div>
 
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 w-full lg:w-auto">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 w-full desk:w-auto">
             <Button
               href={startHref}
               variant="lime"

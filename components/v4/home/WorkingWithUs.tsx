@@ -20,12 +20,12 @@ export function WorkingWithUs() {
   return (
     <Section bg="off" id="working-with-us">
       <Container>
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-          <div className="lg:col-span-6">
+        <div className="grid grid-cols-1 desk:grid-cols-12 gap-12 items-center">
+          <div className="desk:col-span-6">
             <Label tone="onLight" className="mb-4">
               Working with us
             </Label>
-            <h2 className="font-display uppercase text-[42px] md:text-[84px] leading-[0.95] text-v4-ink mb-6">
+            <h2 className="isolate font-display uppercase text-[42px] tab:text-[64px] desk:text-[84px] leading-[0.98] text-v4-ink mb-6">
               Your project, <Highlight>in your pocket.</Highlight>
             </h2>
             <p className="text-[16.5px] md:text-[18px] leading-[1.65] text-v4-muted max-w-[540px] mb-8">
@@ -53,7 +53,7 @@ export function WorkingWithUs() {
             </div>
           </div>
 
-          <div className="lg:col-span-6">
+          <div className="desk:col-span-6 max-w-[520px] mx-auto w-full desk:max-w-none">
             <ChatMock />
           </div>
         </div>

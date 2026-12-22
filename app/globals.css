@@ -153,8 +153,8 @@ img {
   }
 }
 
-/* Expanding service panels (desktop >= 701px) */
-@media (min-width: 701px) {
+/* Expanding service panels (desktop >= 1100px) */
+@media (min-width: 1100px) {
   .v4-acc {
     display: flex;
     gap: 14px;

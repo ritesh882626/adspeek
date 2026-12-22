@@ -46,12 +46,12 @@ export default function ServicesOverviewPage() {
             items={[{ label: 'Home', href: '/' }, { label: 'Services' }]}
           />
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-            <div className="lg:col-span-7">
+          <div className="grid grid-cols-1 desk:grid-cols-12 gap-10 items-center">
+            <div className="desk:col-span-7">
               <Label tone="onBlue" className="mb-4">
                 What we do
               </Label>
-              <h1 className="font-display uppercase text-[56px] sm:text-[84px] md:text-[118px] leading-[0.9] mb-6">
+              <h1 className="font-display uppercase text-[52px] tab:text-[80px] desk:text-[118px] leading-[0.9] mb-6">
                 Four services. <span className="text-v4-lime">One standard.</span>
               </h1>
               <p className="text-[17px] md:text-[19px] leading-[1.6] text-white/85 max-w-[600px] mb-8">
@@ -69,7 +69,7 @@ export default function ServicesOverviewPage() {
               </div>
             </div>
 
-            <div className="lg:col-span-5">
+            <div className="desk:col-span-5">
               <PhotoCollage
                 photos={[
                   { src: '/v4/sofa-laptops.jpg', alt: 'Shopify storefront work' },
@@ -99,9 +99,9 @@ export default function ServicesOverviewPage() {
               <Link
                 key={s.key}
                 href={s.route}
-                className="v4-cardx group rounded-[28px] bg-white border border-v4-line-light p-6 md:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center hover:border-v4-ink transition-colors"
+                className="v4-cardx group rounded-[28px] bg-white border border-v4-line-light p-6 md:p-8 grid grid-cols-1 desk:grid-cols-12 gap-6 items-center hover:border-v4-ink transition-colors"
               >
-                <div className="lg:col-span-1">
+                <div className="desk:col-span-1">
                   <span
                     className="font-display text-[48px] leading-none text-transparent select-none"
                     style={{ WebkitTextStroke: '1.5px #0E0F13' }}
@@ -110,7 +110,7 @@ export default function ServicesOverviewPage() {
                   </span>
                 </div>
 
-                <div className="lg:col-span-7 flex flex-col gap-4">
+                <div className="desk:col-span-7 flex flex-col gap-4">
                   <div className="flex items-center gap-3.5">
                     <span className="w-12 h-12 rounded-[14px] bg-v4-ink grid place-items-center shrink-0">
                       <ServiceIcon name={s.icon} size={30} />
@@ -129,7 +129,7 @@ export default function ServicesOverviewPage() {
                   </div>
                 </div>
 
-                <div className="lg:col-span-4 relative h-[220px] rounded-[20px] overflow-hidden bg-v4-off">
+                <div className="desk:col-span-4 relative h-[220px] rounded-[20px] overflow-hidden bg-v4-off">
                   <Image
                     src={s.photo}
                     alt={s.name}
@@ -164,7 +164,7 @@ export default function ServicesOverviewPage() {
             tracked back to the ad that drove it.
           </p>
 
-          <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div className="mt-10 grid grid-cols-1 tab:grid-cols-2 desk:grid-cols-4 gap-5">
             {FUNNEL_TILES.map((t) => (
               <div
                 key={t.num}

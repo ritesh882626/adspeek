@@ -138,9 +138,9 @@ export function BlogGridClient({ guides }: { guides: GuideFrontmatter[] }) {
         <Link
           href={`/guides/${featured.slug}`}
           onClick={() => pushDataLayer('blog_click', { slug: featured.slug })}
-          className="v4-cardx group rounded-[28px] bg-white border border-v4-line-light overflow-hidden grid grid-cols-1 lg:grid-cols-12"
+          className="v4-cardx group rounded-[28px] bg-white border border-v4-line-light overflow-hidden grid grid-cols-1 desk:grid-cols-12"
         >
-          <div className="lg:col-span-6 relative min-h-[260px] lg:min-h-[360px] overflow-hidden bg-v4-off">
+          <div className="desk:col-span-6 relative min-h-[260px] desk:min-h-[360px] overflow-hidden bg-v4-off">
             <Image
               src={featured.cover}
               alt={featured.title}
@@ -153,7 +153,7 @@ export function BlogGridClient({ guides }: { guides: GuideFrontmatter[] }) {
             </span>
           </div>
 
-          <div className="lg:col-span-6 p-7 sm:p-10 flex flex-col justify-between gap-6">
+          <div className="desk:col-span-6 p-7 sm:p-10 flex flex-col justify-between gap-6">
             <div>
               <div className="text-[13px] font-ui font-semibold text-v4-muted mb-3">
                 {featured.date} · {featured.readMinutes} min read
@@ -192,7 +192,7 @@ export function BlogGridClient({ guides }: { guides: GuideFrontmatter[] }) {
       </div>
 
       {/* 3-Column Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 tab:grid-cols-2 desk:grid-cols-3 gap-6">
         {shown.map((post) => (
           <Link
             key={post.slug}

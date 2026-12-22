@@ -137,7 +137,7 @@ export function Header({ variant = 'onBlue', showPhonePill = false }: Props) {
   return (
     <>
       <header
-        className={`fixed left-0 right-0 top-0 z-40 px-[20px] md:px-[64px] h-[80px] md:h-[96px] flex items-center justify-between transition-transform duration-300 ${headerBg} ${textColor} ${
+        className={`fixed left-0 right-0 top-0 z-40 px-[20px] tab:px-[36px] desk:px-[64px] h-[80px] md:h-[96px] flex items-center justify-between transition-transform duration-300 ${headerBg} ${textColor} ${
           hidden ? '-translate-y-full' : 'translate-y-0'
         }`}
       >
@@ -152,10 +152,10 @@ export function Header({ variant = 'onBlue', showPhonePill = false }: Props) {
           </span>
         </Link>
 
-        {/* Desktop Nav */}
+        {/* Desktop Nav (>=1100px) */}
         <nav
           aria-label="Main"
-          className="hidden lg:flex items-center gap-8 font-ui text-[13.5px] font-bold tracking-[0.08em] uppercase"
+          className="hidden desk:flex items-center gap-7 xl:gap-8 font-ui text-[13.5px] font-bold tracking-[0.08em] uppercase"
         >
           <div
             className="relative py-3"
@@ -302,7 +302,7 @@ export function Header({ variant = 'onBlue', showPhonePill = false }: Props) {
             onClick={() =>
               pushDataLayer('cta_click', { cta: 'start_project', location: 'header' })
             }
-            className="hidden sm:inline-flex items-center gap-2.5 h-11 pl-4 pr-1.5 rounded-full bg-v4-lime text-v4-ink font-ui font-extrabold text-[13.5px] v4-btn"
+            className="hidden tab:inline-flex items-center gap-2.5 h-11 pl-4 pr-1.5 rounded-full bg-v4-lime text-v4-ink font-ui font-extrabold text-[13.5px] v4-btn whitespace-nowrap shrink-0"
           >
             <span>Start a project</span>
             <span className="v4-ar w-8 h-8 rounded-full bg-v4-ink grid place-items-center">
@@ -310,7 +310,7 @@ export function Header({ variant = 'onBlue', showPhonePill = false }: Props) {
             </span>
           </Link>
 
-          {/* Mobile Burger */}
+          {/* Mobile & Tablet Burger (<1100px) */}
           <button
             ref={burgerRef}
             type="button"
@@ -321,7 +321,7 @@ export function Header({ variant = 'onBlue', showPhonePill = false }: Props) {
               setMobileOpen(next);
               if (next) pushDataLayer('nav_open', {});
             }}
-            className={`lg:hidden w-11 h-11 rounded-full grid place-items-center border transition-colors ${
+            className={`desk:hidden w-11 h-11 rounded-full grid place-items-center border transition-colors ${
               isBlue
                 ? 'border-white/30 bg-white/10 text-white'
                 : 'border-v4-ink/20 bg-white text-v4-ink'

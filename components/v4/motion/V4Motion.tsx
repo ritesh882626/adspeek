@@ -342,11 +342,11 @@ export function V4Motion() {
         }
       };
 
-      mm.add('(prefers-reduced-motion: no-preference) and (min-width: 701px)', () => {
+      mm.add('(prefers-reduced-motion: no-preference) and (min-width: 1100px)', () => {
         setupSharedMotion(true);
       });
 
-      mm.add('(prefers-reduced-motion: no-preference) and (max-width: 700px)', () => {
+      mm.add('(prefers-reduced-motion: no-preference) and (max-width: 1099px)', () => {
         setupSharedMotion(false);
       });
 

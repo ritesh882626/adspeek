@@ -84,12 +84,12 @@ export default function ContactPage() {
             items={[{ label: 'Home', href: '/' }, { label: 'Contact' }]}
           />
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-            <div className="lg:col-span-6">
+          <div className="grid grid-cols-1 desk:grid-cols-12 gap-10 items-center">
+            <div className="desk:col-span-6">
               <Label tone="onBlue" className="mb-4">
                 Contact us
               </Label>
-              <h1 className="font-display uppercase text-[56px] sm:text-[84px] md:text-[124px] leading-[0.9] mb-6">
+              <h1 className="font-display uppercase text-[52px] tab:text-[80px] desk:text-[124px] leading-[0.9] mb-6">
                 Say <span className="text-v4-lime">hello.</span>
               </h1>
               <p className="text-[17px] md:text-[19px] leading-[1.6] text-white/85 max-w-[540px] mb-8">
@@ -107,7 +107,7 @@ export default function ContactPage() {
               </div>
             </div>
 
-            <div className="lg:col-span-6">
+            <div className="desk:col-span-6 max-w-[520px] w-full mx-auto desk:max-w-none">
               <ChatMock />
             </div>
           </div>
@@ -117,7 +117,7 @@ export default function ContactPage() {
       {/* 4 Contact Cards */}
       <Section bg="off" compact>
         <Container>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div className="grid grid-cols-1 tab:grid-cols-2 desk:grid-cols-4 gap-5">
             {CONTACT_CARDS.map((card) => (
               <a
                 key={card.label}
@@ -149,8 +149,8 @@ export default function ContactPage() {
       {/* Write to us */}
       <Section bg="white">
         <Container>
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-            <div className="lg:col-span-5 flex flex-col gap-6">
+          <div className="grid grid-cols-1 desk:grid-cols-12 gap-10 items-start">
+            <div className="desk:col-span-5 flex flex-col gap-6">
               <div>
                 <Label tone="onLight" className="mb-3">
                   Send a message
@@ -182,7 +182,7 @@ export default function ContactPage() {
               </div>
             </div>
 
-            <div className="lg:col-span-7">
+            <div className="desk:col-span-7">
               <ContactFormV4 />
             </div>
           </div>

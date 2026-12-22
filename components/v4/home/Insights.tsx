@@ -13,12 +13,12 @@ export function Insights() {
   return (
     <Section bg="white" id="insights" className="pb-24 md:pb-[120px]">
       <Container>
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+        <div className="flex flex-col desk:flex-row desk:items-end justify-between gap-6 mb-12">
           <div>
             <Label tone="onLight" className="mb-4">
               Insights
             </Label>
-            <h2 className="font-display uppercase text-[42px] md:text-[84px] leading-[0.95] text-v4-ink">
+            <h2 className="isolate font-display uppercase text-[42px] tab:text-[64px] desk:text-[84px] leading-[0.98] text-v4-ink">
               Stay ahead with our <Highlight>latest</Highlight> insights.
             </h2>
           </div>
@@ -28,7 +28,7 @@ export function Insights() {
           </Button>
         </div>
 
-        <div className="v4-hs grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="v4-hs grid grid-cols-1 tab:grid-cols-2 desk:grid-cols-3 gap-6">
           {top3.map((post) => (
             <Link
               key={post.slug}

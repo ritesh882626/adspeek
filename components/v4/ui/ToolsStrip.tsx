@@ -25,11 +25,11 @@ export function ToolsStrip() {
           </p>
         </div>
 
-        <div className="v4-hs grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3.5">
+        <div className="v4-hs grid grid-cols-2 tab:grid-cols-4 desk:grid-cols-8 gap-3.5">
           {TOOLS.map((t) => (
             <div
               key={t.name}
-              className="max-md:!w-[156px] max-md:!flex-[0_0_156px] snap-start rounded-[20px] bg-v4-card border border-v4-line-dark p-5 flex flex-col justify-between gap-4 min-h-[146px]"
+              className="max-tab:!w-[156px] max-tab:!flex-[0_0_156px] snap-start rounded-[20px] bg-v4-card border border-v4-line-dark p-5 flex flex-col justify-between gap-4 min-h-[146px]"
             >
               <ToolIcon name={t.icon} size={38} color="#D7FF3A" />
               <div>

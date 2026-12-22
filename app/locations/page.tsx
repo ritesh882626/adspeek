@@ -68,12 +68,12 @@ export default function LocationsPage() {
             items={[{ label: 'Home', href: '/' }, { label: 'Locations' }]}
           />
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-            <div className="lg:col-span-7">
+          <div className="grid grid-cols-1 desk:grid-cols-12 gap-10 items-center">
+            <div className="desk:col-span-7">
               <Label tone="onBlue" className="mb-4">
                 Locations served
               </Label>
-              <h1 className="font-display uppercase text-[56px] sm:text-[84px] md:text-[124px] leading-[0.9] mb-6">
+              <h1 className="font-display uppercase text-[52px] tab:text-[80px] desk:text-[124px] leading-[0.9] mb-6">
                 Where we <span className="text-v4-lime">work.</span>
               </h1>
               <p className="text-[17px] md:text-[19px] leading-[1.6] text-white/85 max-w-[600px] mb-8">
@@ -92,7 +92,7 @@ export default function LocationsPage() {
             </div>
 
             {/* Now serving departures card */}
-            <div className="lg:col-span-5">
+            <div className="desk:col-span-5 max-w-[520px] w-full mx-auto desk:max-w-none">
               <div className="rounded-[24px] bg-v4-ink text-white border border-v4-line-dark p-6 shadow-soft">
                 <div className="flex items-center justify-between pb-4 border-b border-v4-line-dark mb-4">
                   <span className="font-ui font-extrabold text-[13px] tracking-[0.14em] uppercase">
@@ -136,12 +136,12 @@ export default function LocationsPage() {
       {/* Distance doesn't slow us down */}
       <Section bg="off">
         <Container>
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            <div className="lg:col-span-6">
+          <div className="grid grid-cols-1 desk:grid-cols-12 gap-12 items-center">
+            <div className="desk:col-span-6">
               <Label tone="onLight" className="mb-4">
                 Working remotely
               </Label>
-              <h2 className="font-display uppercase text-[42px] md:text-[78px] leading-[0.95] text-v4-ink mb-6">
+              <h2 className="isolate font-display uppercase text-[42px] tab:text-[64px] desk:text-[78px] leading-[0.98] text-v4-ink mb-6">
                 Distance doesn&apos;t <Highlight>slow us down.</Highlight>
               </h2>
               <p className="text-[16.5px] md:text-[18px] leading-[1.65] text-v4-muted max-w-[540px] mb-6">
@@ -156,7 +156,7 @@ export default function LocationsPage() {
               </Button>
             </div>
 
-            <div className="lg:col-span-6">
+            <div className="desk:col-span-6 max-w-[520px] w-full mx-auto desk:max-w-none">
               <ChatMock />
             </div>
           </div>
