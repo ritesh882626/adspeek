@@ -1,58 +1,54 @@
-import React from 'react';
 import type { Metadata } from 'next';
-import { buildMetadata } from '@/lib/seo';
-import { Container } from '@/components/ui/Container';
-import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
+import { SITE_CONFIG } from '@/content/site';
+import { SiteShellV4 } from '@/components/v4/layout/SiteShellV4';
+import { Breadcrumb, Container, Highlight, Label, Section } from '@/components/v4/ui';
 
-export const metadata: Metadata = buildMetadata({
-  title: 'Privacy Policy | adspeek Technologies',
+export const metadata: Metadata = {
+  title: 'Privacy Policy | adspeek',
   description:
-    'adspeek Privacy Policy. How we collect, use, and protect your information when using our website and services.',
-  path: '/privacy-policy/',
-});
+    'How adspeek handles information submitted through contact, project and newsletter forms.',
+  alternates: { canonical: `${SITE_CONFIG.domain}/privacy-policy/` },
+};
 
 export default function PrivacyPolicyPage() {
   return (
-    <div className="bg-[#FAF9F5] min-h-screen py-16">
-      <Container>
-        <Breadcrumbs items={[{ label: 'Privacy Policy', href: '/privacy-policy/' }]} />
-        <article className="max-w-3xl mx-auto mt-8 bg-white p-8 sm:p-12 rounded-3xl border border-gray-200/80 shadow-sm space-y-6 text-gray-700 font-light leading-relaxed">
-          <h1 className="text-3xl sm:text-4xl font-light text-gray-950 tracking-tight">
-            Privacy Policy
+    <SiteShellV4 headerVariant="onLight">
+      <Section bg="off" className="pt-[132px] md:pt-[164px]">
+        <Container>
+          <Breadcrumb
+            tone="onLight"
+            className="mb-6"
+            items={[{ label: 'Home', href: '/' }, { label: 'Privacy Policy' }]}
+          />
+          <Label tone="onLight" className="mb-4">
+            Legal
+          </Label>
+          <h1 className="font-display uppercase text-[52px] md:text-[96px] leading-[0.92] mb-10">
+            Privacy <Highlight>policy.</Highlight>
           </h1>
-          <p className="text-xs font-mono text-gray-500">
-            Last Updated: October 20, 2026
-          </p>
 
-          <section className="space-y-3 pt-4 border-t border-gray-100">
-            <h2 className="text-xl font-medium text-gray-900">1. Information We Collect</h2>
+          <div className="max-w-[780px] flex flex-col gap-6 text-[16.5px] leading-[1.7] text-v4-muted">
             <p>
-              When you submit a consultation or inquiry form on adspeek.in, we collect your name, email address, company or brand name, project budget, and any project details you provide voluntarily.
+              adspeek respects your privacy. We collect only the contact details and project context
+              you submit through our forms so a strategist can respond to your inquiry.
             </p>
-          </section>
-
-          <section className="space-y-3">
-            <h2 className="text-xl font-medium text-gray-900">2. How We Use Your Information</h2>
             <p>
-              We use your information strictly to communicate with you regarding your Shopify development inquiries, prepare milestone proposals, provide technical roadmaps, and fulfill our contractual obligations. We never sell, rent, or trade your personal or business data.
+              We do not sell, rent, or trade your personal details with third parties. If you opt in
+              to WhatsApp updates or our newsletter, you can opt out at any time by replying STOP or
+              emailing{' '}
+              <a href={`mailto:${SITE_CONFIG.contact.email}`} className="text-v4-blue underline">
+                {SITE_CONFIG.contact.email}
+              </a>
+              .
             </p>
-          </section>
-
-          <section className="space-y-3">
-            <h2 className="text-xl font-medium text-gray-900">3. Data Security &amp; Confidentiality</h2>
             <p>
-              All customer communications are handled over encrypted HTTPS channels. We treat all client business data, store statistics, and architectural roadmaps as strictly confidential under mutual NDA standards.
+              We use standard analytics (Google Analytics 4 and Meta Pixel) to understand site
+              performance and improve our service pages. To request deletion of any inquiry data,
+              write to us at {SITE_CONFIG.contact.email}.
             </p>
-          </section>
-
-          <section className="space-y-3">
-            <h2 className="text-xl font-medium text-gray-900">4. Contact Us</h2>
-            <p>
-              If you have any questions regarding this Privacy Policy or your personal information, please reach out directly to hello@adspeek.in.
-            </p>
-          </section>
-        </article>
-      </Container>
-    </div>
+          </div>
+        </Container>
+      </Section>
+    </SiteShellV4>
   );
 }
