@@ -1,7 +1,8 @@
-# DECISIONS — adspeek.in (`adspeek-antigravity-kit`)
+# DECISIONS — adspeek.in v4 Redesign
 
-1. **Coexistence with Live `/quote/` & `/api/quote/*`:** Built on branch `feat/v3-rebuild` while preserving `/quote/`, `/quote/team/`, `/api/quote/*`, and `/api/inquiry` so the live quote builder continues working uninterrupted.
-2. **Package Manager:** Kept `npm` (`package-lock.json`) since the repo is already configured with npm lockfile and scripts.
-3. **Font Mapping:** Loaded `Space_Grotesk`, `Inter`, and `Caveat` in `app/layout.tsx` (`--font-space-grotesk`, `--font-inter`, `--font-caveat`) and mapped `--font-sans` to `Inter` for body text.
-4. **Tokens & Legacy Compatibility:** Imported `tokens/tokens.css` in `app/globals.css` and mapped kit colors under `brand.*` in `tailwind.config.ts` while retaining existing `ink`/`paper`/`line` CSS variables so `/quote` and existing routes remain styled until replaced.
-5. **Lenis Smooth Scroll:** Enabled strictly on `(min-width: 1024px) and (pointer: fine)` when `prefers-reduced-motion` is not set; disabled on `/quote*` routes.
+1. **Coexistence with Live `/quote/` & `/start/legacy`:** Built on branch `feat/v4-redesign` while keeping `/quote`, `/quote/team`, `/api/quote/*`, and `/api/inquiry` untouched and moving the legacy quiz to `/start/legacy` (`noindex`). Removed `/quote` from all public v4 navigation.
+2. **Fonts & Tokens:** Loaded `Anton`, `Inter Tight`, and `Inter` in `app/layout.tsx` (`--font-display`, `--font-ui`, `--font-body`) and scoped v4 colors/radii under `--v4-*` in `app/tokens.css` and `colors.v4.*` in `tailwind.config.ts`.
+3. **26 Merged Cities:** Kept the 5 existing cities (`gurugram`, `delhi`, `noida`, `mumbai`, `bangalore`) verbatim in `data/cities.ts` and merged all 21 new cities from `data/cities-v4.ts`. Redirected `/shopify-development/bengaluru` → `/shopify-development/bangalore/` and `/shopify-development/gurgaon` → `/shopify-development/gurugram/`.
+4. **Placeholder Case Studies:** Seeded 10 placeholder entries in `content/case-studies.json` with `published: false` so `/work/[slug]` returns 404 until real client case studies are confirmed and switched to `published: true`.
+5. **Blog Cover Resolution:** Used `resolveCover()` in `lib/guides.ts` to prefer local cover assets on disk and fall back cleanly to category-matched `public/v4/` photography so zero broken images occur.
+6. **Lenis & Motion Exclusions:** Disabled Lenis on `/quote*`, `/start*`, and `/contact*` so form focus never jumps; scrubbed GSAP motion runs under `useGSAP` + `gsap.matchMedia()` and disables parallax/zoom on mobile (`<=700px`) and under `prefers-reduced-motion: reduce`.
