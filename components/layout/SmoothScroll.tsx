@@ -10,7 +10,13 @@ export function SmoothScroll() {
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    if (pathname?.startsWith('/quote')) return;
+    if (
+      pathname?.startsWith('/quote') ||
+      pathname?.startsWith('/start') ||
+      pathname?.startsWith('/contact')
+    ) {
+      return;
+    }
 
     const mm = gsap.matchMedia();
     let lenis: Lenis | null = null;

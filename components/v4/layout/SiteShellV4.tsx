@@ -3,6 +3,7 @@ import SkipLink from '@/components/layout/SkipLink';
 import { Header } from './Header';
 import { Footer } from './Footer';
 import { FloatingWhatsApp } from '../ui/FloatingWhatsApp';
+import { V4Motion } from '../motion/V4Motion';
 
 type Props = {
   children: React.ReactNode;
@@ -24,6 +25,7 @@ export function SiteShellV4({
       </main>
       <Footer />
       <FloatingWhatsApp />
+      <V4Motion />
     </>
   );
 }
