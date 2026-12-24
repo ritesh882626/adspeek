@@ -9,7 +9,7 @@ export { Breadcrumb, type CrumbItem } from './Breadcrumb';
 export { Faq, type FaqItem } from './Faq';
 export { ChatMock } from './ChatMock';
 export { ToolsStrip } from './ToolsStrip';
-export { Safeguards } from './Safeguards';
+export { SafeguardsDock as Safeguards } from '@/components/v4/home/SafeguardsDock';
 export { CtaBand } from './CtaBand';
 export { PhotoCollage, type CollagePhoto } from './PhotoCollage';
 export { FloatingWhatsApp } from './FloatingWhatsApp';

@@ -126,8 +126,20 @@ img {
   background: linear-gradient(#D7FF3A, transparent);
   animation: v5-cue 1.8s ease-in-out infinite;
 }
+@keyframes sg-pulse {
+  70% { box-shadow: 0 0 0 9px rgba(24, 201, 100, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(24, 201, 100, 0); }
+}
+.sg-dotl {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #18C964;
+  box-shadow: 0 0 0 0 rgba(24, 201, 100, 0.5);
+  animation: sg-pulse 1.6s infinite;
+}
 @media (prefers-reduced-motion: reduce) {
-  .v5-grain, .v5-scrollline {
+  .v5-grain, .v5-scrollline, .sg-dotl {
     animation: none !important;
   }
 }

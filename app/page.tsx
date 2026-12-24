@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import { SITE_CONFIG } from '@/content/site';
 import { SiteShellV4 } from '@/components/v4/layout/SiteShellV4';
-import { ToolsStrip, Safeguards } from '@/components/v4/ui';
+import { ToolsStrip } from '@/components/v4/ui';
+import { SafeguardsDock } from '@/components/v4/home/SafeguardsDock';
 import { Hero } from '@/components/v4/home/Hero';
 import { ServicesPanels } from '@/components/v4/home/ServicesPanels';
 import { ClientMarquee } from '@/components/v4/home/ClientMarquee';
@@ -67,7 +68,7 @@ export default function HomePage() {
       <WhoWeAre />
       <ToolsStrip />
       <Manifesto />
-      <Safeguards />
+      <SafeguardsDock />
       <SelectedWork />
       <HowWeWork />
       <WorkingWithUs />
