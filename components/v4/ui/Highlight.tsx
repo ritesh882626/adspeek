@@ -7,14 +7,19 @@ type Props = {
 };
 
 export function Highlight({ children, tone = 'lime', className = '' }: Props) {
-  const cls =
-    tone === 'lime'
-      ? 'bg-v4-lime text-v4-ink'
-      : 'bg-v4-blue text-white';
+  const color = tone === 'lime' ? '#D7FF3A' : '#2540FF';
+  const textCls = tone === 'lime' ? 'text-v4-ink' : 'text-white';
 
   return (
     <span
-      className={`relative z-0 inline px-[0.14em] -mx-[0.14em] leading-[0.92] [box-decoration-break:clone] ${cls} ${className}`}
+      className={`relative z-0 inline ${textCls} ${className}`}
+      style={{
+        padding: '0 0.1em',
+        margin: '0 -0.04em',
+        background: `linear-gradient(${color}, ${color}) 0 78% / 100% 84% no-repeat`,
+        WebkitBoxDecorationBreak: 'clone',
+        boxDecorationBreak: 'clone',
+      }}
     >
       {children}
     </span>
