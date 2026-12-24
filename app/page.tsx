@@ -8,7 +8,7 @@ import { ClientMarquee } from '@/components/v4/home/ClientMarquee';
 import { WhoWeAre } from '@/components/v4/home/WhoWeAre';
 import { Manifesto } from '@/components/v4/home/Manifesto';
 import { SelectedWork } from '@/components/v4/home/SelectedWork';
-import { ProcessStaircase } from '@/components/v4/home/ProcessStaircase';
+import { HowWeWork } from '@/components/v4/home/HowWeWork';
 import { WorkingWithUs } from '@/components/v4/home/WorkingWithUs';
 import { LetsTalkBanner } from '@/components/v4/home/LetsTalkBanner';
 import { Reviews } from '@/components/v4/home/Reviews';
@@ -69,7 +69,7 @@ export default function HomePage() {
       <Manifesto />
       <Safeguards />
       <SelectedWork />
-      <ProcessStaircase />
+      <HowWeWork />
       <WorkingWithUs />
       <LetsTalkBanner />
       <Reviews />
