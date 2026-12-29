@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "seo:check": "tsx scripts/seo-check.ts",
     "capture:portfolio": "node scripts/capture-portfolio.mjs",
-    "crm:compare": "node scripts/crm-compare.mjs"
+    "crm:compare": "node scripts/crm-compare.mjs",
+    "crm:pages": "node scripts/crm-pages.mjs"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",
