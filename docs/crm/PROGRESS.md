@@ -3,12 +3,13 @@
 Branch: `feat/crm` (from `main` `0830383`, with `fix/quote-labels` merged at `7dfd9b1`)
 
 ## Done
-- **Prompt 01–04:** Plan, Apps Script engine + stress tests, CRM frame + Google OAuth + tracker isolation, six read-only screens + `npm run crm:compare`.
-- **Prompt 05 (Flexible N-part payment plans):**
-  - Updated `lib/quote/catalogue-types.ts` (`paymentPlans`, `normalPlan` optional alongside `milestones`), `lib/quote/workspace.ts` (`computePaymentSchedule` matching `buildPayments_` rounding), and `lib/quote/pricing.ts` (`getMilestones` N-part support).
-  - Updated `components/quote/QuoteTermsScreen.tsx` (quick `1 payment`, `2 parts`, `3 parts`, `Custom` buttons) and `QuoteBuilder.tsx` (`auto-fit` payment milestones grid).
-  - Added `docs/crm/SETUP-DOCUMENTS.md` listing the exact `{{pay1_*}}`–`{{pay6_*}}` placeholders for Proposal & Quotation v3 templates.
-  - Added `lib/quote/payment-plans.test.ts` testing all 7 scenarios from `DATA-AND-API.md` section 7 + Apps Script `buildPayments_` parity.
+- **Prompt 01–05:** Plan, Apps Script engine + stress tests, CRM frame + Google OAuth + tracker isolation, six read-only screens, N-part payment plans + document placeholders.
+- **Prompt 06 (Leads, CRM Quote Builder, & Private Link `/q/[token]`):**
+  - Added `/api/crm/leads`, `/api/crm/quotes`, `/api/crm/quotes/link`, `/api/q/[token]`.
+  - Built `/crm/quotes/new` (`CrmQuoteBuilder.tsx`): 4-step builder (Who, What, Price & payment, Check & send) reading services from `settings`, keeping all items on revise, locking existing items on upgrade, splitting `(oneTime + setup)` only, and routing > sales limit to Owner.
+  - Built `LeadActionsClient.tsx` on `/crm/leads/[id]` (status, Lost/Junk reason, WhatsApp/call notes, Create quote from lead).
+  - Built `app/q/layout.tsx`, `app/q/[token]/page.tsx`, `QuoteAcceptClient.tsx` (agreement preview, exact version check, typed name + email + tick box).
+  - Added `lib/crm/quote-migration.test.ts` verifying Faults 1–3 (`17`-item revise, clean reset, monthly excluded from payment split).
 
 ## Next Exact Step
-- **Prompt 06 (`prompts/06-sales-actions.md`):** Leads write actions, `/crm/quotes/new` 4-step builder (with failing tests for migration faults 1–3 first), discount approval, private link `/q/[token]`, and agreement acceptance.
+- **Prompt 07 (`prompts/07-money-and-delivery.md`):** Record payments (multi-part, reversing entries, confirmation preview), project stage steps + Owner override + cancel/refund, checklist updates, design versions, change requests, missing-items draft email, WhatsApp notes, and `STRESS-TEST.md` check.

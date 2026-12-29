@@ -4,6 +4,7 @@ import { requireActor } from '@/lib/crm/auth';
 import { getCrmData } from '@/lib/crm/data';
 import { CrmShell } from '@/components/crm/CrmShell';
 import { CrmBadge, StateBlock } from '@/components/crm/ui';
+import { LeadActionsClient } from '@/components/crm/LeadActionsClient';
 
 export const dynamic = 'force-dynamic';
 
@@ -54,6 +55,10 @@ export default async function CrmLeadDetailPage({
           <div className="rounded-xl bg-amber-50 border border-amber-200 px-4 py-3 text-xs text-amber-900">
             Possible match with lead <span className="font-mono font-semibold">{lead.possibleDuplicateOf}</span>. Review before merging.
           </div>
+        )}
+
+        {auth.me.role !== 'Accounts' && auth.me.role !== 'Developer' && (
+          <LeadActionsClient lead={lead} />
         )}
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
