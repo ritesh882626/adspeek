@@ -50,6 +50,8 @@ import { QuoteTermsScreen } from './QuoteTermsScreen';
 import {
   collectKnownCatalogueIds,
   computeDefaultWorkingDays,
+  createResetQuoteState,
+  DEFAULT_CUSTOM_PAYMENTS,
   type WorkspaceLead,
   type WorkspaceOptions,
   type WorkspacePaymentRow,
@@ -222,10 +224,9 @@ export const QuoteBuilder: React.FC<QuoteBuilderProps> = ({
   const [clientRequest, setClientRequest] = useState('');
   const [selectedPlan, setSelectedPlan] = useState(DEFAULT_WS_OPTIONS.normalPlan);
   const [customPlanMode, setCustomPlanMode] = useState(false);
-  const [customPayments, setCustomPayments] = useState<WorkspacePaymentRow[]>([
-    { payment: 'Advance', share: 50, amount: 0, when: 'Before work starts', waits: 'Yes' },
-    { payment: 'Balance', share: 50, amount: 0, when: 'Before launch', waits: 'Yes' },
-  ]);
+  const [customPayments, setCustomPayments] = useState<WorkspacePaymentRow[]>(() =>
+    DEFAULT_CUSTOM_PAYMENTS.map((row) => ({ ...row }))
+  );
   const [workingDays, setWorkingDays] = useState(14);
   const [extraDays, setExtraDays] = useState(5);
 
@@ -823,16 +824,34 @@ export const QuoteBuilder: React.FC<QuoteBuilderProps> = ({
     setStep('login');
   };
 
-  // Reset quote
-  const handleNewQuote = () => {
+  const resetQuoteState = useCallback(() => {
+    const reset = createResetQuoteState(wsOptions.normalPlan);
     setSelection(DEFAULT_SELECTION);
     setClient(DEFAULT_CLIENT);
-    setPriceOverrides({});
-    setLockedKeys({});
+    setLeadId(reset.leadId);
+    setReviseQuote(reset.reviseQuote);
+    setUpgradeParent(reset.upgradeParent);
+    setCustomStoredItems(reset.customStoredItems);
+    setClientRequest(reset.clientRequest);
+    setSelectedPlan(reset.selectedPlan);
+    setCustomPlanMode(reset.customPlanMode);
+    setCustomPayments(reset.customPayments);
+    setPriceOverrides(reset.priceOverrides);
+    setLockedKeys(reset.lockedKeys);
+    setWorkingDays(reset.workingDays);
+    setExtraDays(reset.extraDays);
+    setQuoteResult(null);
+    setSubmitError(null);
     try {
       sessionStorage.removeItem(STORAGE_SEL_KEY);
       sessionStorage.removeItem(STORAGE_CLI_KEY);
+      sessionStorage.removeItem(STORAGE_REQ_KEY);
     } catch {}
+  }, [wsOptions.normalPlan]);
+
+  // Reset quote
+  const handleNewQuote = () => {
+    resetQuoteState();
     setStep(isStaff ? 'client' : 'pick');
   };
 
@@ -907,16 +926,7 @@ export const QuoteBuilder: React.FC<QuoteBuilderProps> = ({
               loading={wsLoading}
               loadError={wsError}
               onNewQuote={() => {
-                setLeadId(null);
-                setReviseQuote(null);
-                setUpgradeParent(null);
-                setCustomStoredItems([]);
-                setClientRequest('');
-                setCustomPlanMode(false);
-                setSelectedPlan(wsOptions.normalPlan);
-                setSelection(DEFAULT_SELECTION);
-                setClient(DEFAULT_CLIENT);
-                setPriceOverrides({});
+                resetQuoteState();
                 setStep('client');
               }}
               onPickLead={(l) => {
@@ -3113,6 +3123,7 @@ export const QuoteBuilder: React.FC<QuoteBuilderProps> = ({
                   groups={serviceGroups}
                   totals={totals}
                   currency={selection.currency}
+                  firstMilestonePct={catalogue.settings?.milestones?.[0]}
                   clientState={client.state}
                   nextLabel={nextLabel}
                   nextDisabled={nextDisabled}

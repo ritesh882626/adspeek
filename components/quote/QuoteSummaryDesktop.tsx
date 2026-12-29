@@ -1,5 +1,5 @@
 import React from 'react';
-import { QuoteLine, QuoteTotals, Currency, formatCurrency, formatGstLabel, formatINR } from '@/lib/quote/pricing';
+import { QuoteLine, QuoteTotals, Currency, formatCurrency, formatDueToStartHint, formatGstLabel, formatINR } from '@/lib/quote/pricing';
 
 export interface ServiceGroupDisplay {
   k: string;
@@ -15,6 +15,7 @@ interface QuoteSummaryDesktopProps {
   groups: ServiceGroupDisplay[];
   totals: QuoteTotals;
   currency: Currency;
+  firstMilestonePct?: number;
   clientState?: string;
   nextLabel: string;
   nextDisabled: boolean;
@@ -31,6 +32,7 @@ export const QuoteSummaryDesktop: React.FC<QuoteSummaryDesktopProps> = ({
   groups,
   totals,
   currency,
+  firstMilestonePct,
   clientState,
   nextLabel,
   nextDisabled,
@@ -120,7 +122,7 @@ export const QuoteSummaryDesktop: React.FC<QuoteSummaryDesktopProps> = ({
             {fmt(totals.dueToStart)}
           </span>
           <span className="text-xs text-[#5C5F62]">
-            10% of one-time + first month + setup
+            {formatDueToStartHint(firstMilestonePct)}
           </span>
           {isForeign && (
             <span className="text-xs text-[#5C5F62] mt-0.5">

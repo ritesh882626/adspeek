@@ -13,6 +13,7 @@ import {
 import {
   Currency,
   formatCurrency,
+  formatDueToStartHint,
   formatGstLabel,
   getGstRates,
   getMilestones,
@@ -430,7 +431,7 @@ export const QuoteAdjustScreen: React.FC<QuoteAdjustScreenProps> = ({
               </div>
             )}
             <div className="text-[11.5px] text-[#6B6E72]">
-              {milestones[0]?.percent ?? 10}% of one-time + first month + setup
+              {formatDueToStartHint(catalogue.settings?.milestones?.[0])}
             </div>
           </div>
 

@@ -131,23 +131,6 @@ export const QuoteTeamStartScreen: React.FC<Props> = ({
             type="button"
             onClick={() => {
               setQuery('');
-              setTab('revise');
-            }}
-            className="text-left bg-white border border-[#E3E3E3] hover:border-[#008060] rounded-2xl p-6 flex flex-col gap-2 transition-colors cursor-pointer"
-          >
-            <span className="text-xs font-semibold uppercase tracking-wider text-[#5C5F62]">
-              Open quotes ({loading ? '…' : openQuotes.length})
-            </span>
-            <span className="text-lg font-bold text-[#1A1A1A]">Revise a quote</span>
-            <span className="text-sm text-[#5C5F62]">
-              Load an existing quote and create its next version.
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              setQuery('');
               setTab('upgrade');
             }}
             className="text-left bg-white border border-[#E3E3E3] hover:border-[#008060] rounded-2xl p-6 flex flex-col gap-2 transition-colors cursor-pointer"
@@ -161,6 +144,10 @@ export const QuoteTeamStartScreen: React.FC<Props> = ({
             </span>
           </button>
         </div>
+
+        <p className="text-xs text-[#5C5F62] m-0">
+          Revise from the sheet for now.
+        </p>
       </div>
     );
   }

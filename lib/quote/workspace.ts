@@ -212,3 +212,29 @@ export function computeDefaultWorkingDays(
 export function collectKnownCatalogueIds(catalogue: CatalogueData): Set<string> {
   return new Set((catalogue.items || []).map((it) => it.id));
 }
+
+export const DEFAULT_CUSTOM_PAYMENTS: WorkspacePaymentRow[] = [
+  { payment: 'Advance', share: 50, amount: 0, when: 'Before work starts', waits: 'Yes' },
+  { payment: 'Balance', share: 50, amount: 0, when: 'Before launch', waits: 'Yes' },
+];
+
+export function createResetQuoteState(normalPlan: string) {
+  return {
+    leadId: null as string | null,
+    reviseQuote: null as { quoteNo: string; version: number } | null,
+    upgradeParent: null as {
+      quoteNo: string;
+      type: 'Upgrade' | 'Extra';
+      lockedItems: WorkspaceQuoteItem[];
+    } | null,
+    customStoredItems: [] as WorkspaceQuoteItem[],
+    clientRequest: '',
+    selectedPlan: normalPlan,
+    customPlanMode: false,
+    customPayments: DEFAULT_CUSTOM_PAYMENTS.map((row) => ({ ...row })),
+    priceOverrides: {} as Record<string, number>,
+    lockedKeys: {} as Record<string, boolean>,
+    workingDays: 14,
+    extraDays: 5,
+  };
+}
