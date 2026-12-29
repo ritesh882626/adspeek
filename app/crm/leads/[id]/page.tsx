@@ -1,0 +1,89 @@
+import Link from 'next/link';
+import { redirect } from 'next/navigation';
+import { requireActor } from '@/lib/crm/auth';
+import { getCrmData } from '@/lib/crm/data';
+import { CrmShell } from '@/components/crm/CrmShell';
+import { CrmBadge, StateBlock } from '@/components/crm/ui';
+
+export const dynamic = 'force-dynamic';
+
+export default async function CrmLeadDetailPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const auth = await requireActor('Leads', 'see');
+  if (!auth.ok) {
+    if (auth.status === 401) redirect('/crm/login');
+    return (
+      <div className="p-6 max-w-lg mx-auto">
+        <StateBlock kind="no-access" title="No access" message={auth.error} />
+      </div>
+    );
+  }
+
+  const { id } = await params;
+  const data = getCrmData();
+  const [pulse, lead] = await Promise.all([data.getPulse(), data.getLead({ actor: auth.actor }, id)]);
+
+  if (!lead) {
+    return (
+      <CrmShell me={auth.me} initialPulse={pulse}>
+        <StateBlock kind="empty" title="Lead not found" action={<Link href="/crm/leads" className="text-sm underline">Back to leads</Link>} />
+      </CrmShell>
+    );
+  }
+
+  return (
+    <CrmShell me={auth.me} initialPulse={pulse}>
+      <div className="flex flex-col gap-5">
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <Link href="/crm/leads" className="text-xs text-crm-muted hover:text-crm-ink">
+              ← Back to leads
+            </Link>
+            <h1 className="text-xl font-semibold text-crm-ink mt-1 m-0">
+              {lead.business || lead.name}
+            </h1>
+            <div className="text-xs font-mono text-crm-muted mt-0.5">{lead.leadId}</div>
+          </div>
+          <CrmBadge tone={lead.status === 'Won' ? 'ok' : 'accent'}>{lead.status}</CrmBadge>
+        </div>
+
+        {lead.possibleDuplicateOf && (
+          <div className="rounded-xl bg-amber-50 border border-amber-200 px-4 py-3 text-xs text-amber-900">
+            Possible match with lead <span className="font-mono font-semibold">{lead.possibleDuplicateOf}</span>. Review before merging.
+          </div>
+        )}
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="bg-white border border-crm-border rounded-2xl p-5 flex flex-col gap-2 text-sm">
+            <h2 className="text-sm font-semibold m-0 mb-1">Contact & Source</h2>
+            <div><span className="text-crm-muted">Name:</span> {lead.name}</div>
+            <div><span className="text-crm-muted">Email:</span> {lead.email || '—'}</div>
+            <div><span className="text-crm-muted">WhatsApp:</span> {lead.whatsapp || '—'}</div>
+            <div><span className="text-crm-muted">First source:</span> {lead.source} {lead.campaign ? `(${lead.campaign})` : ''}</div>
+            <div><span className="text-crm-muted">Needs:</span> {lead.needs || '—'}</div>
+            <div><span className="text-crm-muted">Notes:</span> {lead.notes || '—'}</div>
+          </div>
+
+          <div className="bg-white border border-crm-border rounded-2xl p-5 flex flex-col gap-3">
+            <h2 className="text-sm font-semibold m-0">History</h2>
+            {lead.history.length === 0 ? (
+              <p className="text-xs text-crm-muted m-0">No activity recorded yet.</p>
+            ) : (
+              <div className="flex flex-col gap-2">
+                {lead.history.map((h, idx) => (
+                  <div key={idx} className="text-xs border-b border-crm-border/60 pb-2 last:border-0">
+                    <div className="font-medium text-crm-ink">{h.type}: {h.text}</div>
+                    <div className="text-crm-muted font-mono mt-0.5">{h.time} · {h.by}</div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </CrmShell>
+  );
+}
