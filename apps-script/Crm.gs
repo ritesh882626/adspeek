@@ -666,3 +666,93 @@ function crmSetupRun_(preview) {
 
   return report;
 }
+
+// ---------- existing client import (Prompt 10)
+function crmImportRows_() {
+  const propId = PropertiesService.getScriptProperties().getProperty('IMPORT_SHEET_ID');
+  if (!propId) return [];
+  const bk = SpreadsheetApp.openById(propId);
+  const sh = bk.getSheets()[0];
+  if (!sh) return [];
+  return read_(sh).rows;
+}
+
+function importPreview() {
+  crmInit_();
+  const rows = crmImportRows_();
+  const existingClients = table_('Clients').rows;
+  const out = [];
+  rows.forEach(function (r) {
+    const confirm = String(r.Confirm || '').trim().toLowerCase();
+    const biz = String(r.Business || '').trim();
+    if (confirm !== 'yes') {
+      out.push({ business: biz, status: 'SKIP', reason: 'Not marked Yes' });
+      return;
+    }
+    if (!biz || !r.Total) {
+      out.push({ business: biz, status: 'NEEDS_ANSWER', reason: 'Missing business or total' });
+      return;
+    }
+    const dup = existingClients.some(function (c) { return same_(c.Business, biz); });
+    out.push({ business: biz, status: dup ? 'SKIP_EXISTING' : 'ADD' });
+  });
+  return out;
+}
+
+function importRun() {
+  crmInit_();
+  const rows = crmImportRows_();
+  const existingQuotes = table_('Quotes').rows;
+  const added = [];
+  rows.forEach(function (r, idx) {
+    if (String(r.Confirm || '').trim().toLowerCase() !== 'yes') return;
+    const biz = String(r.Business || '').trim();
+    if (!biz || !r.Total) return;
+    const oldNo = 'OLD-' + String(idx + 1).padStart(4, '0');
+    if (existingQuotes.some(function (q) { return same_(q['Quote No'], oldNo); })) return;
+    const invNo = String(r['Invoice No'] || '').trim();
+    const invNote = invNo ? ('Old invoice ' + invNo + ' (' + crmDateOnly_(r.Date || new Date()) + ')') : '';
+    append_('Quotes', {
+      'Quote No': oldNo,
+      Version: 1,
+      Type: 'New',
+      Date: r.Date || new Date(),
+      Status: 'Won',
+      'Client name': r['Client name'] || biz,
+      Business: biz,
+      Email: r.Email || '',
+      Total: Number(r.Total || 0),
+      'Internal notes': invNote
+    });
+    if (invNo) {
+      append_('Invoices', {
+        'Invoice No': invNo,
+        Date: r.Date || new Date(),
+        'Quote No': oldNo,
+        Type: 'History',
+        Client: biz,
+        Email: r.Email || '',
+        Total: Number(r.Total || 0),
+        'Amount paid': Number(r.Received || 0),
+        Balance: Number(r.Total || 0) - Number(r.Received || 0),
+        Status: 'Paid'
+      });
+    }
+    added.push(oldNo);
+  });
+  if (typeof reconcile_ === 'function') {
+    const bad = reconcile_();
+    if (bad && bad.length) throw new Error('Reconcile mismatch: ' + bad.join('; '));
+  }
+  return added;
+}
+
+function importUndo() {
+  crmInit_();
+  let n = 0;
+  table_('Quotes').rows.filter(function (q) { return /^OLD-/.test(String(q['Quote No'])); }).forEach(function (q) {
+    update_('Quotes', q._row, { Status: 'Off' });
+    n++;
+  });
+  return n + ' imported quotes marked Off';
+}

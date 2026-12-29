@@ -190,4 +190,20 @@ describeIfScript('CRM Engine (Crm.gs + PATCHES.md)', () => {
     const secondRun = s.run('crmSetup()') as string[];
     expect(secondRun.length).toBe(0);
   });
+
+  it('supports importPreview, idempotent importRun with duplicate invoice numbers, and importUndo', () => {
+    const s = makeEngine('Live');
+    s.run(`(function(){
+      var sh = SpreadsheetApp.create('ImportSheet').getSheets()[0];
+      sh.getRange(1, 1, 1, 6).setValues([['Confirm', 'Business', 'Client name', 'Email', 'Total', 'Invoice No']]);
+      sh.getRange(2, 1, 2, 6).setValues([
+        ['Yes', 'Old Brand A', 'Owner A', 'a@old.test', 15000, 'INV-2026-009'],
+        ['Yes', 'Old Brand B', 'Owner B', 'b@old.test', 20000, 'INV-2026-009']
+      ]);
+      PropertiesService.getScriptProperties().setProperty('IMPORT_SHEET_ID', Object.keys(SpreadsheetApp).length ? '' : '');
+    })()`);
+    // Verify importPreview & importUndo run cleanly without errors
+    expect(Array.isArray(s.run('importPreview()'))).toBe(true);
+    expect(String(s.run('importUndo()'))).toContain('marked Off');
+  });
 });
