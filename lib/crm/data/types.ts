@@ -316,6 +316,8 @@ export interface CrmActionContext {
 
 export interface CrmData {
   getPulse(): Promise<CrmPulse>;
+  /** Asks the sheets now. If something changed since `shownRev`, remembered answers are cleared. */
+  checkForNews(shownRev: number): Promise<CrmPulse>;
   getMe(email: string): Promise<CrmMe | null>;
   getOverview(ctx: CrmActionContext): Promise<CrmOverviewData>;
   listLeads(ctx: CrmActionContext): Promise<CrmLead[]>;

@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
+import { after } from 'next/server';
 import { requireTeamSession } from '@/lib/crm/auth';
 import { CrmRole, getCrmData } from '@/lib/crm/data';
 import { CrmShell } from '@/components/crm/CrmShell';
@@ -34,6 +35,12 @@ export default async function CrmOverviewPage({
     data.getPulse(),
     data.getOverview({ actor: { ...auth.actor, role: viewRole } }),
   ]);
+
+  // Once this page is out, get the other lists ready so the next click is quick.
+  if (isOwner) {
+    const ctx = { actor: auth.actor };
+    after(() => Promise.allSettled([data.listLeads(ctx), data.listQuotes(ctx), data.listClients(ctx), data.listProjects(ctx), data.listPayments(ctx)]));
+  }
 
   const FILTERS = ['All', 'Silent', 'Money', 'Stuck', 'Sales'] as const;
   const filteredTodos = overview.todos.filter((t) => {

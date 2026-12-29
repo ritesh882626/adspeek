@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { getCrmScriptConfig } from '@/lib/crm/env';
+import { forgetReads, rememberedRead } from './read-cache';
 import {
   mapClient,
   mapExpense,
@@ -86,6 +87,7 @@ async function callScript(
       if (!parsed.ok) {
         throw new Error(parsed.error || parsed.code || 'Workspace script error');
       }
+      if (opts.isWrite) forgetReads();
       return parsed;
     } catch (err) {
       lastError = err;
@@ -97,6 +99,15 @@ async function callScript(
   }
 
   throw lastError instanceof Error ? lastError : new Error('Workspace request failed');
+}
+
+const TEN_MINUTES = 10 * 60_000;
+const FIVE_MINUTES = 5 * 60_000;
+
+/** A read that may be answered from the shared store. Falls back to asking the script directly. */
+async function readScript(action: string, actor: { kind: string; email?: string; role?: string }, maxAgeMs = TEN_MINUTES) {
+  const ask = () => callScript(action, { actor, isWrite: false });
+  return (await rememberedRead([action, actor.role ?? '', (actor.email ?? '').toLowerCase()], maxAgeMs, ask)) ?? ask();
 }
 
 async function cachedRead<T>(
@@ -117,28 +128,38 @@ const rowsFrom = (data: unknown, key: string): Record<string, unknown>[] => {
   return Array.isArray(list) ? (list as Record<string, unknown>[]) : [];
 };
 
+const toPulse = (res: z.infer<typeof scriptEnvelopeSchema>): CrmPulse =>
+  crmPulseSchema.parse({
+    rev: res.rev ?? 1,
+    at: res.at ?? new Date().toISOString(),
+    mode: res.mode ?? 'Copy',
+    copiedAt: res.copiedAt ?? null,
+  });
+
 export const sheetsCrmData: CrmData = {
   async getPulse(): Promise<CrmPulse> {
+    const remembered = await rememberedRead(['crm.pulse'], TEN_MINUTES, () => callScript('crm.pulse', { isWrite: false }));
+    if (remembered) return toPulse(remembered);
     if (pulseCache && Date.now() < pulseCache.expiresAt) {
       return pulseCache.value;
     }
-    const res = await callScript('crm.pulse', { isWrite: false });
-    const pulse = crmPulseSchema.parse({
-      rev: res.rev ?? 1,
-      at: res.at ?? new Date().toISOString(),
-      mode: res.mode ?? 'Copy',
-      copiedAt: res.copiedAt ?? null,
-    });
+    const pulse = toPulse(await callScript('crm.pulse', { isWrite: false }));
     pulseCache = { value: pulse, expiresAt: Date.now() + 10_000 };
+    return pulse;
+  },
+
+  async checkForNews(shownRev: number): Promise<CrmPulse> {
+    const pulse = toPulse(await callScript('crm.pulse', { isWrite: false }));
+    if (pulse.rev !== shownRev) {
+      pulseCache = null;
+      forgetReads();
+    }
     return pulse;
   },
 
   async getMe(email: string): Promise<CrmMe | null> {
     try {
-      const res = await callScript('crm.me', {
-        actor: { kind: 'team', email },
-        isWrite: false,
-      });
+      const res = await readScript('crm.me', { kind: 'team', email }, FIVE_MINUTES);
       const d = (res.data || {}) as Record<string, unknown>;
       return crmMeSchema.parse({
         email: d.email || email,
@@ -154,11 +175,15 @@ export const sheetsCrmData: CrmData = {
   },
 
   async getOverview(ctx: CrmActionContext): Promise<CrmOverviewData> {
-    const res = await callScript('crm.overview', { actor: ctx.actor, isWrite: false });
+    const res = await readScript('crm.overview', ctx.actor);
     return overviewSchema.parse(res.data || { todos: [], metrics: [] });
   },
 
   async listLeads(ctx: CrmActionContext): Promise<CrmLead[]> {
+    const remembered = await rememberedRead(['crm.leads.list', ctx.actor.role ?? '', ctx.actor.email.toLowerCase()], TEN_MINUTES, () =>
+      callScript('crm.leads.list', { actor: ctx.actor, isWrite: false })
+    );
+    if (remembered) return rowsFrom(remembered.data, 'leads').map(mapLead);
     const pulse = await this.getPulse();
     return cachedRead(`leads:${ctx.actor.role}:${ctx.actor.email}`, pulse.rev, async () => {
       const res = await callScript('crm.leads.list', { actor: ctx.actor, isWrite: false });
@@ -193,6 +218,10 @@ export const sheetsCrmData: CrmData = {
   },
 
   async listQuotes(ctx): Promise<CrmQuote[]> {
+    const remembered = await rememberedRead(['crm.quotes.list', ctx.actor.role ?? '', ctx.actor.email.toLowerCase()], TEN_MINUTES, () =>
+      callScript('crm.quotes.list', { actor: ctx.actor, isWrite: false })
+    );
+    if (remembered) return rowsFrom(remembered.data, 'quotes').map(mapQuote);
     const pulse = await this.getPulse();
     return cachedRead(`quotes:${ctx.actor.role}:${ctx.actor.email}`, pulse.rev, async () => {
       const res = await callScript('crm.quotes.list', { actor: ctx.actor, isWrite: false });
@@ -231,6 +260,10 @@ export const sheetsCrmData: CrmData = {
   },
 
   async listClients(ctx): Promise<CrmClient[]> {
+    const remembered = await rememberedRead(['crm.clients.list', ctx.actor.role ?? '', ctx.actor.email.toLowerCase()], TEN_MINUTES, () =>
+      callScript('crm.clients.list', { actor: ctx.actor, isWrite: false })
+    );
+    if (remembered) return rowsFrom(remembered.data, 'clients').map(mapClient);
     const pulse = await this.getPulse();
     return cachedRead(`clients:${ctx.actor.role}:${ctx.actor.email}`, pulse.rev, async () => {
       const res = await callScript('crm.clients.list', { actor: ctx.actor, isWrite: false });
@@ -259,6 +292,10 @@ export const sheetsCrmData: CrmData = {
   },
 
   async listPayments(ctx): Promise<CrmPayment[]> {
+    const remembered = await rememberedRead(['crm.payments.list', ctx.actor.role ?? '', ctx.actor.email.toLowerCase()], TEN_MINUTES, () =>
+      callScript('crm.payments.list', { actor: ctx.actor, isWrite: false })
+    );
+    if (remembered) return rowsFrom(remembered.data, 'payments').map(mapPayment);
     const pulse = await this.getPulse();
     return cachedRead(`payments:${ctx.actor.role}:${ctx.actor.email}`, pulse.rev, async () => {
       const res = await callScript('crm.payments.list', { actor: ctx.actor, isWrite: false });
@@ -279,6 +316,10 @@ export const sheetsCrmData: CrmData = {
   },
 
   async listProjects(ctx): Promise<CrmProject[]> {
+    const remembered = await rememberedRead(['crm.projects.list', ctx.actor.role ?? '', ctx.actor.email.toLowerCase()], TEN_MINUTES, () =>
+      callScript('crm.projects.list', { actor: ctx.actor, isWrite: false })
+    );
+    if (remembered) return rowsFrom(remembered.data, 'projects').map(mapProject);
     const pulse = await this.getPulse();
     return cachedRead(`projects:${ctx.actor.role}:${ctx.actor.email}`, pulse.rev, async () => {
       const res = await callScript('crm.projects.list', { actor: ctx.actor, isWrite: false });
@@ -373,7 +414,7 @@ export const sheetsCrmData: CrmData = {
   },
 
   async listExpenses(ctx): Promise<CrmExpense[]> {
-    const res = await callScript('crm.expenses.list', { actor: ctx.actor, isWrite: false });
+    const res = await readScript('crm.expenses.list', ctx.actor);
     return rowsFrom(res.data, 'expenses').map(mapExpense);
   },
 
@@ -389,7 +430,7 @@ export const sheetsCrmData: CrmData = {
   },
 
   async getSettings(ctx): Promise<CrmSettingsData> {
-    const res = await callScript('crm.settings.get', { actor: ctx.actor, isWrite: false });
+    const res = await readScript('crm.settings.get', ctx.actor);
     return settingsSchema.parse(res.data);
   },
 

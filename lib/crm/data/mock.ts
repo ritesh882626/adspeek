@@ -387,6 +387,10 @@ export const mockCrmData: CrmData = {
     };
   },
 
+  async checkForNews() {
+    return this.getPulse();
+  },
+
   async getMe(email: string): Promise<CrmMe | null> {
     const member = store().team.find((t) => t.email.toLowerCase() === email.toLowerCase());
     if (!member) return null;

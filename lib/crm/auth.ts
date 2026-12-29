@@ -118,7 +118,8 @@ async function getFreshMe(email: string): Promise<CrmMe | null> {
   const cached = meCheckCache.get(key);
   if (cached && Date.now() < cached.expiresAt) return cached.me;
   const me = await getCrmData().getMe(email);
-  meCheckCache.set(key, { me, expiresAt: Date.now() + 60_000 });
+  // A failed lookup is not remembered, so one slow answer from Google cannot lock someone out for a minute.
+  if (me) meCheckCache.set(key, { me, expiresAt: Date.now() + 60_000 });
   return me;
 }
 

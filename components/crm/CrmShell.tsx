@@ -6,6 +6,9 @@ import { usePathname, useRouter } from 'next/navigation';
 import type { CrmMe, CrmPulse } from '@/lib/crm/data/types';
 import { CrmBadge } from './ui';
 
+// Shared between pages, so moving around does not ask Google on every click.
+let lastCheckedAt = 0;
+
 export function CrmShell({
   me,
   initialPulse,
@@ -25,7 +28,8 @@ export function CrmShell({
 
   const checkPulse = useCallback(async () => {
     try {
-      const res = await fetch('/api/crm/pulse', { cache: 'no-store' });
+      const res = await fetch(`/api/crm/pulse?rev=${pulse.rev}`, { cache: 'no-store' });
+      lastCheckedAt = Date.now();
       if (res.status === 401) {
         router.push('/crm/login?error=session-ended');
         return;
@@ -46,6 +50,12 @@ export function CrmShell({
       setStaleError(true);
     }
   }, [pulse.rev, router]);
+
+  // The page may show remembered numbers for a moment, so check for news as soon as it opens.
+  useEffect(() => {
+    if (Date.now() - lastCheckedAt > 20_000) checkPulse();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     const interval = setInterval(() => {
