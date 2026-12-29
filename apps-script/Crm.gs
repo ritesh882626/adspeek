@@ -1408,6 +1408,56 @@ function crmAssertScope_(member, scope, kind, row) {
   }
 }
 
+function crmNextClientId_() {
+  crmInit_();
+  let maxNo = num_('Next Client counter', 0);
+  table_('Clients').rows.forEach(function (c) {
+    const m = String(c['Client ID'] || '').match(/^C(\d+)$/i);
+    if (m) {
+      const val = Number(m[1]);
+      if (val > maxNo) maxNo = val;
+    }
+  });
+  const next = maxNo + 1;
+  setRule_('Next Client counter', next);
+  return 'C' + String(next).padStart(4, '0');
+}
+
+function crmClearTests_(testClientIds, testLeadIds) {
+  crmInit_();
+  const cSet = {};
+  (testClientIds || []).forEach(function (id) { if (id) cSet[String(id)] = true; });
+  const lSet = {};
+  (testLeadIds || []).forEach(function (id) { if (id) lSet[String(id)] = true; });
+  const hasCid = function (r) { return Boolean(r['Client ID'] && cSet[String(r['Client ID'])]); };
+  const hasLid = function (r) { return Boolean(r['Lead ID'] && lSet[String(r['Lead ID'])]); };
+  const tabs = [
+    ['Checklist', function (r) { return isTest_(r['Quote No']); }],
+    ['Changes', function (r) { return isTest_(r['Quote No']); }],
+    ['Client access', hasCid],
+    ['Contacts', hasCid],
+    ['Links', function (r) { return isTest_(r['Quote No']); }],
+    ['Design versions', function (r) { return isTest_(r['Quote No']); }],
+    ['Client requests', function (r) { return isTest_(r['Quote No']) || hasCid(r); }],
+    ['Pauses', function (r) { return isTest_(r['Quote No']); }],
+    ['Messages', function (r) { return isTest_(r['Quote No']) || hasLid(r); }],
+    ['Credit notes', function (r) { return isTest_(r['Quote No']); }],
+    ['Payment plan changes', function (r) { return isTest_(r['Quote No']); }],
+    ['Events', function (r) { return isTest_(r['Quote No']) || hasCid(r); }]
+  ];
+  let n = 0;
+  tabs.forEach(function (pair) {
+    try {
+      const t = table_(pair[0]);
+      t.rows.filter(pair[1]).map(function (r) { return r._row; }).sort(function (a, b) { return b - a; }).forEach(function (rn) {
+        t.sh.deleteRow(rn);
+        n++;
+      });
+    } catch (e) {}
+  });
+  return n;
+}
+
 function crmNormStr_(v) {
   return String(v == null ? '' : v).trim().replace(/\s+/g, ' ').toLowerCase();
 }

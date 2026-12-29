@@ -188,6 +188,8 @@ describe('clearTests and non-reused Client IDs', () => {
     const afterCid = rows('Clients', (c) => c.Email === 'after@brand.test')[0]['Client ID'] as string;
     expect(afterCid).not.toBe(testCid);
     expect(Number(afterCid.replace(/\D/g, ''))).toBeGreaterThan(Number(testCid.replace(/\D/g, '')));
+    vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 61_000);
     expect((await a.requireClientActor(oldTesterToken)).ok).toBe(false);
+    vi.restoreAllMocks();
   });
 });

@@ -312,3 +312,42 @@ function resume_(no) { const p = project_(no); if (!p['Paused since']) { update_
 ```js
   if (projectPaid_(p['Quote No'])) { if (typeof crmTickStep_ === 'function') crmTickStep_(p['Quote No'], '26'); sendMail_('all_paid', p['Quote No'], {}); }
 ```
+
+---
+
+## 17. `tryOpen_` — never reuse Client IDs
+
+**Find this:**
+```js
+  else append_('Clients', { 'Client ID': 'C' + String(table_('Clients').rows.length + 1).padStart(4, '0'), 'Client name': q['Client name'], Business: q.Business, Email: q.Email, WhatsApp: q.WhatsApp, 'Store owner email': q.Email, Approver: q['Client name'], Status: 'Active', 'Client since': today_(), Projects: no, State: q.State, Country: q.Country, Address: q.Address, GSTIN: q.GSTIN });
+```
+**Replace with this:**
+```js
+  else append_('Clients', { 'Client ID': typeof crmNextClientId_ === 'function' ? crmNextClientId_() : ('C' + String(table_('Clients').rows.length + 1).padStart(4, '0')), 'Client name': q['Client name'], Business: q.Business, Email: q.Email, WhatsApp: q.WhatsApp, 'Store owner email': q.Email, Approver: q['Client name'], Status: 'Active', 'Client since': today_(), Projects: no, State: q.State, Country: q.Country, Address: q.Address, GSTIN: q.GSTIN });
+```
+
+---
+
+## 18. `clearTests` — remove test rows from all 12 new CRM tabs
+
+**Find this:**
+```js
+function clearTests() {
+  let n = 0; const folders = [];
+  table_('Clients').rows.filter(c => isTest_(c.Projects) && c['Upload folder']).forEach(c => { ['Upload folder', 'From AdsPeek folder', 'Our files folder'].forEach(k => { if (c[k]) folders.push(idFrom_(c[k])); }); });
+  [['Leads', r => /^TL/.test(r['Lead ID'])], ['Quotes', r => isTest_(r['Quote No'])], ['Quote Items', r => isTest_(r['Quote No'])], ['Clients', r => isTest_(r.Projects)], ['Payments', r => isTest_(r['Quote No'])], ['Receipts', r => isTest_(r['Quote No'])], ['Invoices', r => isTest_(r['Quote No'])], ['Invoice Items', r => isTest_(r['Invoice No'])], ['Projects', r => isTest_(r['Quote No'])], ['Stage Log', r => isTest_(r['Quote No'])]].forEach(x => { const t = table_(x[0]); t.rows.filter(x[1]).map(r => r._row).sort((a, b) => b - a).forEach(r => { t.sh.deleteRow(r); n++; }); });
+  folders.forEach(id => { try { DriveApp.getFolderById(id).setTrashed(true); } catch (e) {} }); rebuildMain_(); reports_(); log_('Test records removed', '', n + ' rows'); return n + ' test rows removed';
+}
+```
+**Replace with this:**
+```js
+function clearTests() {
+  let n = 0; const folders = [];
+  const testClientIds = table_('Clients').rows.filter(c => isTest_(c.Projects)).map(c => c['Client ID']);
+  const testLeadIds = table_('Leads').rows.filter(r => /^TL/.test(r['Lead ID'])).map(r => r['Lead ID']);
+  table_('Clients').rows.filter(c => isTest_(c.Projects) && c['Upload folder']).forEach(c => { ['Upload folder', 'From AdsPeek folder', 'Our files folder'].forEach(k => { if (c[k]) folders.push(idFrom_(c[k])); }); });
+  [['Leads', r => /^TL/.test(r['Lead ID'])], ['Quotes', r => isTest_(r['Quote No'])], ['Quote Items', r => isTest_(r['Quote No'])], ['Clients', r => isTest_(r.Projects)], ['Payments', r => isTest_(r['Quote No'])], ['Receipts', r => isTest_(r['Quote No'])], ['Invoices', r => isTest_(r['Quote No'])], ['Invoice Items', r => isTest_(r['Invoice No'])], ['Projects', r => isTest_(r['Quote No'])], ['Stage Log', r => isTest_(r['Quote No'])]].forEach(x => { const t = table_(x[0]); t.rows.filter(x[1]).map(r => r._row).sort((a, b) => b - a).forEach(r => { t.sh.deleteRow(r); n++; }); });
+  if (typeof crmClearTests_ === 'function') n += crmClearTests_(testClientIds, testLeadIds);
+  folders.forEach(id => { try { DriveApp.getFolderById(id).setTrashed(true); } catch (e) {} }); rebuildMain_(); reports_(); log_('Test records removed', '', n + ' rows'); return n + ' test rows removed';
+}
+```
