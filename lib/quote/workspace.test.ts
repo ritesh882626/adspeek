@@ -189,4 +189,53 @@ describe('AdsPeek Workspace Integration & Validation', () => {
     const badActionRes = await workspacePost(badActionReq);
     expect(badActionRes.status).toBe(400);
   });
+
+  it('uses the first percentage from the price list for due-to-start hint and shows no percentage when absent', async () => {
+    const { formatDueToStartHint } = await import('./pricing');
+    const fs = await import('fs');
+    const path = await import('path');
+
+    expect(formatDueToStartHint(25)).toBe('25% of one-time + first month + setup');
+    expect(formatDueToStartHint(10)).toBe('10% of one-time + first month + setup');
+    expect(formatDueToStartHint(undefined)).toBe('Advance + first month + setup');
+    expect(formatDueToStartHint(null)).toBe('Advance + first month + setup');
+    expect(formatDueToStartHint(0)).toBe('Advance + first month + setup');
+    expect(formatDueToStartHint(undefined)).not.toContain('%');
+
+    const desktopSrc = fs.readFileSync(
+      path.join(process.cwd(), 'components/quote/QuoteSummaryDesktop.tsx'),
+      'utf8'
+    );
+    const adjustSrc = fs.readFileSync(
+      path.join(process.cwd(), 'components/quote/QuoteAdjustScreen.tsx'),
+      'utf8'
+    );
+    expect(desktopSrc).not.toContain('10% of one-time');
+    expect(adjustSrc).not.toContain('?? 10}% of one-time');
+  });
+
+  it('clears lead, revise, upgrade, kept items, client request, payment plan, custom parts and locked lines on reset', async () => {
+    const { createResetQuoteState, DEFAULT_CUSTOM_PAYMENTS } = await import('./workspace');
+    const fs = await import('fs');
+    const path = await import('path');
+
+    const reset = createResetQuoteState('Standard');
+    expect(reset.leadId).toBeNull();
+    expect(reset.reviseQuote).toBeNull();
+    expect(reset.upgradeParent).toBeNull();
+    expect(reset.customStoredItems).toEqual([]);
+    expect(reset.clientRequest).toBe('');
+    expect(reset.selectedPlan).toBe('Standard');
+    expect(reset.customPlanMode).toBe(false);
+    expect(reset.customPayments).toEqual(DEFAULT_CUSTOM_PAYMENTS);
+    expect(reset.customPayments).not.toBe(DEFAULT_CUSTOM_PAYMENTS);
+    expect(reset.priceOverrides).toEqual({});
+    expect(reset.lockedKeys).toEqual({});
+
+    const builderSrc = fs.readFileSync(
+      path.join(process.cwd(), 'components/quote/QuoteBuilder.tsx'),
+      'utf8'
+    );
+    expect(builderSrc).toMatch(/const handleNewQuote = \(\) => \{\s*resetQuoteState\(\);/);
+  });
 });

@@ -53,6 +53,13 @@ export function getMilestones(catalogue: CatalogueData = FALLBACK_CATALOGUE) {
   ] as const;
 }
 
+export function formatDueToStartHint(firstPercent?: number | null): string {
+  if (typeof firstPercent === 'number' && Number.isFinite(firstPercent) && firstPercent > 0) {
+    return `${firstPercent}% of one-time + first month + setup`;
+  }
+  return 'Advance + first month + setup';
+}
+
 export const MILESTONES = getMilestones(FALLBACK_CATALOGUE);
 export const FREE_DISC = getFreeDiscount(FALLBACK_CATALOGUE);
 
