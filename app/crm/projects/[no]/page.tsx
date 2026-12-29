@@ -4,6 +4,7 @@ import { requireActor } from '@/lib/crm/auth';
 import { getCrmData } from '@/lib/crm/data';
 import { CrmShell } from '@/components/crm/CrmShell';
 import { CrmBadge, StateBlock } from '@/components/crm/ui';
+import { ProjectActionsClient } from '@/components/crm/ProjectActionsClient';
 
 export const dynamic = 'force-dynamic';
 
@@ -82,6 +83,10 @@ export default async function CrmProjectDetailPage({
             </div>
           </div>
         </div>
+
+        {(auth.me.role === 'Owner' || auth.me.role === 'Project lead' || auth.me.role === 'Developer') && (
+          <ProjectActionsClient project={project} payments={projectPayments} role={auth.me.role} />
+        )}
 
         {/* URL-synced tabs */}
         <div className="flex items-center gap-2 border-b border-crm-border">

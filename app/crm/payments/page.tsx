@@ -5,6 +5,7 @@ import { getCrmData } from '@/lib/crm/data';
 import { CrmShell } from '@/components/crm/CrmShell';
 import { FilterBar } from '@/components/crm/FilterBar';
 import { CrmBadge, DataTable, StateBlock } from '@/components/crm/ui';
+import { PaymentsActionClient } from '@/components/crm/PaymentsActionClient';
 
 export const dynamic = 'force-dynamic';
 const PAGE_SIZE = 20;
@@ -61,6 +62,10 @@ export default async function CrmPaymentsPage({
             </p>
           )}
         </div>
+
+        {(auth.me.role === 'Owner' || auth.me.role === 'Accounts') && (
+          <PaymentsActionClient payments={payments} />
+        )}
 
         <FilterBar q={sp.q || ''} status={status} statuses={statuses} placeholder="Search payments…" page={page} totalPages={totalPages} />
 
