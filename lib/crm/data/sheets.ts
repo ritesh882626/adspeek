@@ -243,6 +243,11 @@ export const sheetsCrmData: CrmData = {
     return list.find((c) => c.clientId === clientId) || null;
   },
 
+  async setupClient(ctx, clientId) {
+    await callScript('crm.client.setup', { actor: ctx.actor, data: { clientId }, requestId: ctx.requestId, isWrite: true });
+    pulseCache = null;
+  },
+
   async addClientContact(ctx, clientId, contact) {
     await callScript('crm.client.save', {
       actor: ctx.actor,

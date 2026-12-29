@@ -2,6 +2,7 @@ import { z } from 'zod';
 import {
   CrmChange,
   CrmChecklistItem,
+  CrmStepStatus,
   CrmClient,
   CrmClientContact,
   CrmDesignVersion,
@@ -190,7 +191,7 @@ const PAYMENT_STATUS_MAP: Record<string, CrmPayment['status']> = {
   'Due now': 'Due now',
   Overdue: 'Overdue',
   'Still to come': 'Still to come',
-  'Not agreed': 'Still to come',
+  'Not agreed': 'Not agreed',
   'Part received': 'Part received',
   Cancelled: 'Cancelled',
   'Client says paid': 'Client says paid',
@@ -229,10 +230,31 @@ export function mapPayment(r: RawRow): CrmPayment {
   };
 }
 
+export const STEP_STATUS_MAP: Record<string, CrmStepStatus> = {
+  done: 'Done',
+  'not needed': 'Not needed',
+  'n/a': 'Not needed',
+  'sent by client': 'Sent by client',
+  waiting: 'Waiting',
+  'not started': 'Not started',
+  pending: 'Not started',
+  'not checked': 'Not checked',
+};
+
+const CHANGE_TYPE_MAP: Record<string, CrmChange['type']> = {
+  bug: 'Bug',
+  'included round': 'Included round',
+  revision: 'Included round',
+  'small fix': 'Small fix',
+  'small change': 'Small fix',
+  'paid extra': 'Paid extra',
+  'new work': 'Paid extra',
+};
+
 export function mapChecklistItem(r: RawRow): CrmChecklistItem {
-  const rawSt = str(r.Status ?? r.status, 'Pending');
-  const status: CrmChecklistItem['status'] =
-    rawSt === 'Sent by client' || rawSt === 'Done' || rawSt === 'N/A' ? rawSt : 'Pending';
+  // Unknown words count as "Not checked": it blocks a launch and is never shown to the client.
+  const rawSt = str(r.Status ?? r.status).trim().toLowerCase();
+  const status = STEP_STATUS_MAP[rawSt] ?? 'Not checked';
   return {
     no: str(r.No ?? r.no),
     area: str(r.Area ?? r.area),
@@ -247,11 +269,7 @@ export function mapChecklistItem(r: RawRow): CrmChecklistItem {
 }
 
 export function mapChange(r: RawRow, idx: number): CrmChange {
-  const rawType = str(r.Type ?? r.type, 'Small fix');
-  const type: CrmChange['type'] =
-    rawType === 'Bug' || rawType === 'Included round' || rawType === 'Paid extra'
-      ? rawType
-      : 'Small fix';
+  const type = CHANGE_TYPE_MAP[str(r.Type ?? r.type).trim().toLowerCase()] ?? 'Small fix';
   return {
     id: str(r.id ?? r.ID, `CHG-${idx + 1}`),
     date: str(r.Date ?? r.date),

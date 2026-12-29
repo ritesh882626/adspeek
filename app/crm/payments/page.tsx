@@ -45,6 +45,8 @@ export default async function CrmPaymentsPage({
 
   const statuses = Array.from(new Set(payments.map((p) => p.status)));
   const filtered = payments.filter((p) => {
+    // Parts of unsigned quotes are not money we expect yet: show them only when asked for.
+    if (!status && p.status === 'Not agreed') return false;
     if (status && p.status !== status) return false;
     if (q) {
       const hay = `${p.paymentId} ${p.quoteNo} ${p.business} ${p.payment}`.toLowerCase();

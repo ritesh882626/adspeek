@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { requireActor } from '@/lib/crm/auth';
 import { getCrmData } from '@/lib/crm/data';
+import { isStepFinished } from '@/lib/crm/data/types';
 import { CrmShell } from '@/components/crm/CrmShell';
 import { CrmBadge, StateBlock } from '@/components/crm/DataTable';
 import { formatHumanDate } from '@/lib/crm/format';
@@ -79,6 +80,8 @@ export default async function CrmClientDetailPage({
           clientId={client.clientId}
           contacts={client.contacts}
           canEdit={auth.me.role === 'Owner' || auth.me.role === 'Project lead'}
+          canSetup={auth.me.role === 'Owner'}
+          clientEmail={client.email}
         />
 
         {/* Items bought grouped by service */}
@@ -101,7 +104,7 @@ export default async function CrmClientDetailPage({
         <div className="bg-white border border-crm-border rounded-2xl p-5">
           <h2 className="text-sm font-semibold m-0 mb-3">Projects & Files</h2>
           {clientProjects.map((p) => {
-            const doneCount = p.checklist.filter((c) => c.status === 'Done').length;
+            const doneCount = p.checklist.filter((c) => isStepFinished(c.status)).length;
             return (
               <div key={p.quoteNo} className="flex flex-wrap items-center justify-between gap-2 py-2 border-b border-crm-border/50 last:border-0 text-sm">
                 <div>

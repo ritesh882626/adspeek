@@ -62,7 +62,7 @@ export function buildSafeClientPayload(
         paused: p.paused,
         waitingOn: p.waitingOn,
         todo: p.checklist
-          .filter((c) => c.owner === 'Client' && c.status !== 'Done')
+          .filter((c) => c.owner === 'Client' && ['Not started', 'Waiting', 'Sent by client'].includes(c.status))
           .map((c) => ({ no: c.no, item: c.item, askedOn: c.askedOn, status: c.status })),
         waitingDesign: waiting ? { version: waiting.version, link: waiting.link, sentOn: waiting.sentOn } : null,
         requests: p.changes.map((ch) => ({

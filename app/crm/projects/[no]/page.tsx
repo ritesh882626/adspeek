@@ -6,6 +6,7 @@ import { CrmShell } from '@/components/crm/CrmShell';
 import { CrmBadge, StateBlock } from '@/components/crm/DataTable';
 import { formatHumanDate } from '@/lib/crm/format';
 import { ProjectActionsClient } from '@/components/crm/ProjectActionsClient';
+import { ChecklistClient } from '@/components/crm/ChecklistClient';
 import { ProjectRequestReplyClient } from '@/components/crm/ProjectRequestReplyClient';
 
 export const dynamic = 'force-dynamic';
@@ -49,6 +50,7 @@ export default async function CrmProjectDetailPage({
   const waitingOnClient = project.checklist.filter((c) => c.owner === 'Client');
   const ourWork = project.checklist.filter((c) => c.owner !== 'Client');
   const projectPayments = payments.filter((p) => p.quoteNo === project.quoteNo);
+  const editSteps = auth.me.role === 'Owner' || auth.me.role === 'Project lead' ? 'all' : auth.me.role === 'Developer' ? 'build' : 'none';
   const hideAmounts = auth.me.role === 'Project lead' || auth.me.role === 'Developer';
 
   return (
@@ -133,35 +135,8 @@ export default async function CrmProjectDetailPage({
 
         {activeTab === 'checklist' && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="bg-white border border-crm-border rounded-2xl p-5">
-              <h2 className="text-sm font-semibold m-0 mb-3">Waiting on the client</h2>
-              {waitingOnClient.map((c) => (
-                <div key={c.no} className="flex items-start justify-between gap-3 py-2 border-b border-crm-border/50 last:border-0 text-sm">
-                  <div>
-                    <div className="font-medium">{c.item}</div>
-                    <div className="text-xs text-crm-muted">
-                      Asked {formatHumanDate(c.askedOn)} · {c.daysWaiting}d waiting
-                    </div>
-                  </div>
-                  <CrmBadge tone={c.status === 'Done' ? 'ok' : c.status === 'Sent by client' ? 'warn' : 'neutral'}>
-                    {c.status}
-                  </CrmBadge>
-                </div>
-              ))}
-            </div>
-
-            <div className="bg-white border border-crm-border rounded-2xl p-5">
-              <h2 className="text-sm font-semibold m-0 mb-3">Our work</h2>
-              {ourWork.map((c) => (
-                <div key={c.no} className="flex items-start justify-between gap-3 py-2 border-b border-crm-border/50 last:border-0 text-sm">
-                  <div>
-                    <div className="font-medium">{c.item}</div>
-                    <div className="text-xs text-crm-muted">Owner: {c.owner}</div>
-                  </div>
-                  <CrmBadge tone={c.status === 'Done' ? 'ok' : 'neutral'}>{c.status}</CrmBadge>
-                </div>
-              ))}
-            </div>
+            <ChecklistClient quoteNo={project.quoteNo} title="Waiting on the client" items={waitingOnClient} editable={editSteps} />
+            <ChecklistClient quoteNo={project.quoteNo} title="Our work" items={ourWork} editable={editSteps} showOwner />
           </div>
         )}
 

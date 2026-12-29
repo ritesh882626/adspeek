@@ -321,8 +321,8 @@ function createInitialStore(): MockStore {
       checklist: [
         { no: '1', area: 'Content', item: 'Product catalogue CSV & photos', owner: 'Client', blocksLaunch: true, status: 'Done', askedOn: '2026-12-13', daysWaiting: 0, notes: 'Verified in Drive' },
         { no: '2', area: 'Content', item: 'GST & policies text', owner: 'Client', blocksLaunch: true, status: 'Sent by client', askedOn: '2026-12-14', daysWaiting: 3, notes: 'Waiting for team check' },
-        { no: '3', area: 'Build', item: 'Configure COD & shipping zones', owner: 'Developer', blocksLaunch: true, status: 'Pending', askedOn: '2026-12-20', daysWaiting: 0, notes: '' },
-        { no: '4', area: 'Build', item: 'Verify Meta Pixel + CAPI events', owner: 'Developer', blocksLaunch: true, status: 'Pending', askedOn: '2026-12-20', daysWaiting: 0, notes: '' },
+        { no: '3', area: 'Build', item: 'Configure COD & shipping zones', owner: 'Developer', blocksLaunch: true, status: 'Not started', askedOn: '2026-12-20', daysWaiting: 0, notes: '' },
+        { no: '4', area: 'Build', item: 'Verify Meta Pixel + CAPI events', owner: 'Developer', blocksLaunch: true, status: 'Not started', askedOn: '2026-12-20', daysWaiting: 0, notes: '' },
       ],
       changes: [],
       designs: [
@@ -654,6 +654,15 @@ export const mockCrmData: CrmData = {
 
   async getClient(_ctx, clientId): Promise<CrmClient | null> {
     return store().clients.find((c) => c.clientId === clientId) || null;
+  },
+
+  async setupClient(_ctx, clientId: string) {
+    const c = store().clients.find((x) => x.clientId === clientId);
+    if (!c) throw new Error('Client not found');
+    if (!c.contacts.some((x) => x.email === c.email)) {
+      c.contacts.push({ name: c.name, email: c.email, phone: c.whatsapp, role: 'Main approver', mainApprover: true, status: 'Active' });
+    }
+    store().rev += 1;
   },
 
   async addClientContact(_ctx, clientId: string, contact: CrmClientContact) {

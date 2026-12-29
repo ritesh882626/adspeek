@@ -351,3 +351,16 @@ function clearTests() {
   folders.forEach(id => { try { DriveApp.getFolderById(id).setTrashed(true); } catch (e) {} }); rebuildMain_(); reports_(); log_('Test records removed', '', n + ' rows'); return n + ' test rows removed';
 }
 ```
+
+---
+
+## 19. `copyFromOld` — never reuse Client IDs
+
+**Find this:**
+```js
+append_('Clients', mapClient_(r, table_('Clients').rows.length + 1)); n.clients++;
+```
+**Replace with this:**
+```js
+append_('Clients', Object.assign(mapClient_(r, 0), { 'Client ID': typeof crmNextClientId_ === 'function' ? crmNextClientId_() : 'C' + String(table_('Clients').rows.length + 1).padStart(4, '0') })); n.clients++;
+```

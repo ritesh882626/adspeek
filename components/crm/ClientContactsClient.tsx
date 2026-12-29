@@ -9,10 +9,14 @@ export function ClientContactsClient({
   clientId,
   contacts,
   canEdit,
+  canSetup,
+  clientEmail,
 }: {
   clientId: string;
   contacts: CrmClientContact[];
   canEdit: boolean;
+  canSetup?: boolean;
+  clientEmail?: string;
 }) {
   const router = useRouter();
   const [name, setName] = useState('');
@@ -49,6 +53,22 @@ export function ClientContactsClient({
       <div className="flex items-center justify-between">
         <h2 className="text-sm font-semibold m-0">Contacts &amp; Approver</h2>
       </div>
+
+      {contacts.length === 0 && (
+        <div className="rounded-xl bg-crm-panel border border-crm-border p-4 text-sm flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div className="font-medium">Not set up yet</div>
+            <div className="text-xs text-crm-muted mt-1">
+              {clientEmail ? `This adds ${clientEmail} as main approver, with access to the client page. No email is sent.` : 'This client has no email yet.'}
+            </div>
+          </div>
+          {canSetup && clientEmail && (
+            <button type="button" disabled={busy} onClick={() => saveContact({ setup: true }, 'Contacts and access are set up')} className="min-h-[44px] px-4 rounded-xl bg-crm-ink text-white text-xs font-medium cursor-pointer disabled:opacity-50">
+              Set up contacts and access
+            </button>
+          )}
+        </div>
+      )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         {contacts.map((ct) => (

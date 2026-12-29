@@ -2,7 +2,8 @@
 
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import type { CrmChecklistItem, CrmPayment, CrmProject, CrmRole } from '@/lib/crm/data/types';
+import { isStepFinished, type CrmPayment, type CrmProject, type CrmRole } from '@/lib/crm/data/types';
+import { formatHumanDate } from '@/lib/crm/format';
 import { ConfirmDialog, CrmBadge, QuietToast } from './ui';
 
 const getNextAllowedSteps = (project: CrmProject): string[] => {
@@ -53,7 +54,7 @@ export function ProjectActionsClient({
   const [cancelRule, setCancelRule] = useState<'client_cancel' | 'adspeek_fail'>('client_cancel');
   const [missingDraft, setMissingDraft] = useState<string | null>(null);
 
-  const openBlocking = project.checklist.filter((c) => c.blocksLaunch && c.status !== 'Done' && c.status !== 'N/A');
+  const openBlocking = project.checklist.filter((c) => c.blocksLaunch && !isStepFinished(c.status));
   const unpaidDue = payments.filter((p) => p.balance > 0 && p.status !== 'Cancelled');
   const readyToLaunch = openBlocking.length === 0 && unpaidDue.length === 0 && (project.stage === 'Launch' || project.stage === 'Approve');
 
@@ -79,10 +80,10 @@ export function ProjectActionsClient({
   };
 
   const buildMissingDraft = () => {
-    const openClient = project.checklist.filter((c) => c.owner === 'Client' && c.status !== 'Done');
-    const lines = openClient.map((c) => `- ${c.item} (asked ${c.askedOn}, ${c.daysWaiting}d waiting)`);
+    const openClient = project.checklist.filter((c) => c.owner === 'Client' && (c.status === 'Waiting' || c.status === 'Not started'));
+    const lines = openClient.map((c) => `- ${c.item}${c.askedOn ? ` (asked ${formatHumanDate(c.askedOn)})` : ''}`);
     setMissingDraft(
-      `Hi ${project.client},\n\nTo keep ${project.business} on track for launch (${project.currentLaunchDate || 'TBD'}), we still need:\n${lines.join('\n') || '- All items received!'}\n\nPlease upload them to your Drive folder: ${project.uploadFolder}`
+      `Hi ${project.client},\n\nTo keep ${project.business} on track for launch (${project.currentLaunchDate ? formatHumanDate(project.currentLaunchDate) : 'to be confirmed'}), we still need:\n${lines.join('\n') || '- All items received!'}\n\nPlease upload them to your Drive folder: ${project.uploadFolder}`
     );
   };
 
@@ -126,24 +127,6 @@ export function ProjectActionsClient({
             ))}
           </div>
         )}
-
-        {/* Quick checklist toggles */}
-        <div className="border-t border-crm-border pt-3 flex flex-wrap gap-2">
-          {project.checklist.map((c) => (
-            <button
-              key={c.no}
-              type="button"
-              disabled={busy}
-              onClick={() => {
-                const next: CrmChecklistItem['status'] = c.status === 'Done' ? 'Pending' : 'Done';
-                postProject({ action: 'checklist', no: c.no, status: next }, `#${c.no} -> ${next}`);
-              }}
-              className="min-h-[36px] px-3 rounded-lg border border-crm-border bg-crm-panel text-xs cursor-pointer"
-            >
-              #{c.no} {c.item}: <strong>{c.status}</strong>
-            </button>
-          ))}
-        </div>
 
         {error && <div role="alert" className="text-xs text-red-700 font-medium">{error}</div>}
       </div>

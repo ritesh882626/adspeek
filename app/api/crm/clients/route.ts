@@ -22,7 +22,14 @@ export async function POST(req: Request) {
       role?: string;
       mainApprover?: boolean;
       requestId?: string;
+      setup?: boolean;
     };
+    if (body.setup) {
+      if (auth.me.role !== 'Owner') return NextResponse.json({ ok: false, error: 'Owner only' }, { status: 403 });
+      if (!body.clientId) return NextResponse.json({ ok: false, error: 'clientId is required' }, { status: 400 });
+      await getCrmData().setupClient({ actor: auth.actor, requestId: body.requestId }, body.clientId);
+      return NextResponse.json({ ok: true });
+    }
     if (!body.clientId || !body.email) {
       return NextResponse.json({ ok: false, error: 'clientId and email are required' }, { status: 400 });
     }

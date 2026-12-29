@@ -187,7 +187,7 @@ export interface CrmPayment {
   workWaits: 'Yes' | 'No';
   received: number;
   balance: number;
-  status: 'Paid' | 'Due now' | 'Overdue' | 'Still to come' | 'Part received' | 'Cancelled' | 'Client says paid';
+  status: 'Paid' | 'Due now' | 'Overdue' | 'Still to come' | 'Not agreed' | 'Part received' | 'Cancelled' | 'Client says paid';
   method: string;
   reference: string;
   invoiceNo: string;
@@ -195,13 +195,17 @@ export interface CrmPayment {
   clientClaimRef?: string;
 }
 
+export const CRM_STEP_STATUSES = ['Not checked', 'Not started', 'Waiting', 'Sent by client', 'Done', 'Not needed'] as const;
+export type CrmStepStatus = (typeof CRM_STEP_STATUSES)[number];
+export const isStepFinished = (s: CrmStepStatus) => s === 'Done' || s === 'Not needed';
+
 export interface CrmChecklistItem {
   no: string;
   area: string;
   item: string;
   owner: string;
   blocksLaunch: boolean;
-  status: 'Pending' | 'Sent by client' | 'Done' | 'N/A';
+  status: CrmStepStatus;
   askedOn: string;
   daysWaiting: number;
   notes: string;
@@ -345,6 +349,7 @@ export interface CrmData {
   listClients(ctx: CrmActionContext): Promise<CrmClient[]>;
   getClient(ctx: CrmActionContext, clientId: string): Promise<CrmClient | null>;
   addClientContact(ctx: CrmActionContext, clientId: string, contact: CrmClientContact): Promise<void>;
+  setupClient(ctx: CrmActionContext, clientId: string): Promise<void>;
   listPayments(ctx: CrmActionContext): Promise<CrmPayment[]>;
   recordPayment(
     ctx: CrmActionContext,

@@ -7,7 +7,7 @@ import { ConfirmDialog, QuietToast } from './ui';
 
 export function PaymentsActionClient({ payments }: { payments: CrmPayment[] }) {
   const router = useRouter();
-  const unpaid = payments.filter((p) => p.balance > 0 && p.status !== 'Cancelled');
+  const unpaid = payments.filter((p) => p.balance > 0 && p.status !== 'Cancelled' && p.status !== 'Not agreed');
   const [selectedIds, setSelectedIds] = useState<string[]>(unpaid[0] ? [unpaid[0].paymentId] : []);
   const [amount, setAmount] = useState(unpaid[0] ? String(unpaid[0].balance) : '');
   const [method, setMethod] = useState('UPI');
