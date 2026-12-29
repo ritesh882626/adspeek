@@ -9,6 +9,10 @@ import { CrmBadge } from './ui';
 // Shared between pages, so moving around does not ask Google on every click.
 let lastCheckedAt = 0;
 
+// The menu of the page just left, kept in this browser tab only, so it stays put while the next page loads.
+let lastShell: { me: CrmMe; pulse: CrmPulse } | null = null;
+export const getLastShell = () => lastShell;
+
 export function CrmShell({
   me,
   initialPulse,
@@ -51,6 +55,11 @@ export function CrmShell({
     }
   }, [pulse.rev, router]);
 
+  // Set in an effect on purpose: effects never run on the server, where people share memory.
+  useEffect(() => {
+    lastShell = { me, pulse };
+  }, [me, pulse]);
+
   // The page may show remembered numbers for a moment, so check for news as soon as it opens.
   useEffect(() => {
     if (Date.now() - lastCheckedAt > 20_000) checkPulse();
@@ -78,6 +87,7 @@ export function CrmShell({
   }, [checkPulse, router]);
 
   const handleLogout = async () => {
+    lastShell = null;
     await fetch('/api/crm/auth/logout', { method: 'POST' });
     router.push('/crm/login');
   };
