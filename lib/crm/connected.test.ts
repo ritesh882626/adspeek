@@ -91,4 +91,106 @@ describe('safety', () => {
     c.post({ action: 'client.code.request', data: { email: 'real@client.test', ip: '1' } });
     expect(c.mails.filter((m) => m.to === 'real@client.test').length).toBe(0);
   });
+
+  it('every website callScript action has a real handler in Crm.gs', () => {
+    const fs = require('node:fs');
+    const path = require('node:path');
+    const sheetsSrc = fs.readFileSync(path.join(process.cwd(), 'lib/crm/data/sheets.ts'), 'utf8');
+    const crmSrc = fs.readFileSync(path.join(process.cwd(), 'apps-script/Crm.gs'), 'utf8');
+    const actions = Array.from(sheetsSrc.matchAll(/callScript\('([^']+)'/g)).map((m) => (m as RegExpMatchArray)[1]);
+    expect(actions.length).toBeGreaterThan(15);
+    for (const act of actions) {
+      expect(crmSrc.includes(`'${act}'`), `Missing handler in Crm.gs for ${act}`).toBe(true);
+    }
+  });
+
+  it('private quote link never exposes internalNotes or discountNote', async () => {
+    const r = await getCrmData().createQuote(ctx(), {
+      client,
+      items,
+      discountPct: 12,
+      discountNote: 'SECRET_DISCOUNT_REASON',
+      internalNotes: 'SECRET_INTERNAL_NOTE',
+    } as never);
+    const { token } = await getCrmData().createQuoteLink(ctx(), r.quoteNo);
+    const pub = await getCrmData().getQuoteByLink(token);
+    expect(pub.status).toBe('active');
+    expect(pub.quote.quoteNo).toBe(r.quoteNo);
+    expect(JSON.stringify(pub)).not.toContain('SECRET_DISCOUNT_REASON');
+    expect(JSON.stringify(pub)).not.toContain('SECRET_INTERNAL_NOTE');
+  });
+});
+
+describe('multi-part payment, setup, import, and full connected lifecycle', () => {
+  it('1 multi-part transfer creates 2 receipts and 1 combined invoice', async () => {
+    const invBefore = rows('Invoices').length;
+    const recBefore = rows('Receipts').length;
+    const res = await getCrmData().recordPayment(ctx(), {
+      parts: [
+        { paymentId: `${no}-2`, amount: 17250 },
+        { paymentId: `${no}-3`, amount: 8624 },
+      ],
+      date: '2026-12-05',
+      method: 'NEFT',
+      reference: 'UTR-MULTI-1',
+    });
+    expect(res.receiptNo).toBeTruthy();
+    expect(rows('Receipts').length).toBe(recBefore + 2);
+    expect(rows('Invoices').length).toBe(invBefore + 1);
+  });
+
+  it('crmSetup seeds Roles, Systems, and Service steps when empty', () => {
+    const fresh = makeEngine('Live');
+    fresh.run(`
+      ['Systems', 'Service steps'].forEach(function (t) {
+        var sh = book_(t).getSheetByName(t);
+        if (sh && sh.d && sh.d.length > 1) sh.d.splice(1);
+      });
+    `);
+    const report = fresh.run('crmSetup()') as string[];
+    expect(Array.isArray(report)).toBe(true);
+    expect(fresh.rows('Systems').length).toBeGreaterThan(0);
+    expect(fresh.rows('Service steps').length).toBeGreaterThan(0);
+  });
+
+  it('importRun creates Client, Project, Payments, Receipts, and part-paid Invoices (even duplicate invoice no), and importUndo marks all Off', () => {
+    const fresh = makeEngine('Live');
+    fresh.run(`
+      PropertiesService.getScriptProperties().setProperty('IMPORT_SHEET_ID', 'import_book_1');
+      var ib = SpreadsheetApp.openById('import_book_1');
+      var sh = ib.insertSheet('Sheet1');
+      sh.getRange(1, 1, 3, 9).setValues([
+        ['Confirm', 'Business', 'Client name', 'Email', 'Phone', 'Total', 'Received', 'Invoice No', 'Date'],
+        ['Yes', 'Zest Coffee', 'Asha', 'asha@zest.test', '9811100001', 50000, 20000, 'INV-2025-99', '2025-11-10'],
+        ['Yes', 'Loom Studio', 'Dev', 'dev@loom.test', '9811100002', 30000, 30000, 'INV-2025-99', '2025-11-12']
+      ]);
+    `);
+    const added = fresh.run('importRun()') as string[];
+    expect(added).toEqual(['OLD-0001', 'OLD-0002']);
+    expect(fresh.rows('Clients', (c) => c.Business === 'Zest Coffee').length).toBe(1);
+    expect(fresh.rows('Projects', (p) => p['Quote No'] === 'OLD-0001').length).toBe(1);
+    expect(fresh.rows('Payments', (p) => p['Quote No'] === 'OLD-0001').length).toBe(1);
+    expect(fresh.rows('Receipts', (r) => r['Quote No'] === 'OLD-0001').length).toBe(1);
+    const invs = fresh.rows('Invoices', (i) => i['Invoice No'] === 'INV-2025-99');
+    expect(invs.length).toBe(2);
+    expect(invs[0].Status).toBe('Part paid');
+
+    fresh.run('importUndo()');
+    expect(fresh.rows('Quotes', (q) => q['Quote No'] === 'OLD-0001')[0].Status).toBe('Off');
+    expect(fresh.rows('Clients', (c) => c.Business === 'Zest Coffee')[0].Status).toBe('Off');
+    expect(fresh.rows('Payments', (p) => p['Quote No'] === 'OLD-0001')[0].Status).toBe('Off');
+  });
+
+  it('connected lifecycle: refuses extra work until quote accepted, and detects silent client by name', async () => {
+    // Test 3: paid extra change does not start work until an upgrade quote is signed
+    await getCrmData().addChangeRequest(ctx(), no, { whatWasAsked: 'Custom ERP sync', type: 'Paid extra', extraPrice: 12000 });
+    const projBefore = await getCrmData().getProject(ctx(), no);
+    expect(projBefore?.changes.some((c) => c.whatWasAsked === 'Custom ERP sync' && c.status === 'Quote pending')).toBe(true);
+    await expect(getCrmData().stepProject(ctx(), no, 'Start build')).rejects.toThrow();
+
+    // Test 6: silent client (10+ working days in Content without content complete)
+    s.run(`update_('Projects', project_('${no}')._row, { 'Stage since': '2026-11-01', 'Content complete': 'No' });`);
+    const ov = await getCrmData().getOverview(ctx());
+    expect(ov.todos.some((t) => t.title.includes('Silent client') && t.title.includes('Nimbus Home'))).toBe(true);
+  });
 });

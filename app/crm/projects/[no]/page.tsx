@@ -3,7 +3,8 @@ import { redirect } from 'next/navigation';
 import { requireActor } from '@/lib/crm/auth';
 import { getCrmData } from '@/lib/crm/data';
 import { CrmShell } from '@/components/crm/CrmShell';
-import { CrmBadge, StateBlock } from '@/components/crm/ui';
+import { CrmBadge, StateBlock } from '@/components/crm/DataTable';
+import { formatHumanDate } from '@/lib/crm/format';
 import { ProjectActionsClient } from '@/components/crm/ProjectActionsClient';
 
 export const dynamic = 'force-dynamic';
@@ -72,8 +73,8 @@ export default async function CrmProjectDetailPage({
           </div>
           <div>
             <div className="text-xs text-crm-muted">Clock &amp; Launch</div>
-            <div className="font-mono mt-0.5">
-              {project.paused ? `Paused (${project.waitingOn})` : project.timeLeft} · Launch {project.currentLaunchDate || 'TBD'}
+            <div className="mt-0.5">
+              {project.paused ? `Paused (${project.waitingOn})` : project.timeLeft} · Launch {project.currentLaunchDate ? formatHumanDate(project.currentLaunchDate) : 'TBD'}
             </div>
           </div>
           <div>
@@ -89,11 +90,13 @@ export default async function CrmProjectDetailPage({
         )}
 
         {/* URL-synced tabs */}
-        <div className="flex items-center gap-2 border-b border-crm-border">
+        <div className="flex items-center gap-2 border-b border-crm-border overflow-x-auto">
           {[
-            { id: 'checklist', label: 'Checklist' },
-            { id: 'changes', label: `Changes (${project.changes.length})` },
+            { id: 'checklist', label: 'Work' },
+            { id: 'changes', label: `Requests (${project.changes.length})` },
+            { id: 'messages', label: `Messages (${project.messages.length})` },
             { id: 'payments', label: `Payments (${projectPayments.length})` },
+            { id: 'file', label: 'Project file' },
           ].map((t) => (
             <Link
               key={t.id}
@@ -116,7 +119,7 @@ export default async function CrmProjectDetailPage({
                   <div>
                     <div className="font-medium">{c.item}</div>
                     <div className="text-xs text-crm-muted">
-                      Asked {c.askedOn} · {c.daysWaiting}d waiting
+                      Asked {formatHumanDate(c.askedOn)} · {c.daysWaiting}d waiting
                     </div>
                   </div>
                   <CrmBadge tone={c.status === 'Done' ? 'ok' : c.status === 'Sent by client' ? 'warn' : 'neutral'}>
@@ -147,15 +150,64 @@ export default async function CrmProjectDetailPage({
               <p className="text-sm text-crm-muted m-0">No change requests yet.</p>
             ) : (
               project.changes.map((ch) => (
-                <div key={ch.id} className="flex items-center justify-between py-2 border-b border-crm-border/50 last:border-0 text-sm">
+                <div key={ch.id} className="flex items-center justify-between gap-3 py-2 border-b border-crm-border/50 last:border-0 text-sm">
                   <div>
                     <div className="font-medium">{ch.whatWasAsked}</div>
-                    <div className="text-xs text-crm-muted">{ch.date} · {ch.type}</div>
+                    <div className="text-xs text-crm-muted">{formatHumanDate(ch.date)} · {ch.type}</div>
                   </div>
-                  <CrmBadge>{ch.status}</CrmBadge>
+                  <div className="flex items-center gap-2 shrink-0">
+                    {ch.type === 'Paid extra' && !ch.linkedQuote && (
+                      <Link
+                        href={`/crm/quotes/new?upgrade=${encodeURIComponent(project.quoteNo)}`}
+                        className="px-2.5 py-1 rounded-lg border border-crm-border text-xs font-medium text-crm-ink hover:bg-crm-panel"
+                      >
+                        Quote this change
+                      </Link>
+                    )}
+                    <CrmBadge>{ch.status}</CrmBadge>
+                  </div>
                 </div>
               ))
             )}
+          </div>
+        )}
+
+        {activeTab === 'messages' && (
+          <div className="bg-white border border-crm-border rounded-2xl p-5">
+            {project.messages.length === 0 ? (
+              <p className="text-sm text-crm-muted m-0">No messages logged yet.</p>
+            ) : (
+              project.messages.map((m, idx) => (
+                <div key={idx} className="py-2.5 border-b border-crm-border/50 last:border-0 text-sm">
+                  <div className="flex items-center justify-between text-xs text-crm-muted">
+                    <span>{m.from} · {m.type}</span>
+                    <span>{formatHumanDate(m.time)}</span>
+                  </div>
+                  <div className="mt-1">{m.text}</div>
+                </div>
+              ))
+            )}
+          </div>
+        )}
+
+        {activeTab === 'file' && (
+          <div className="bg-white border border-crm-border rounded-2xl p-5 grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+            <div>
+              <div className="text-xs text-crm-muted">Services</div>
+              <div className="mt-0.5">{project.services.join(', ') || '—'}</div>
+            </div>
+            <div>
+              <div className="text-xs text-crm-muted">Owner / Backup</div>
+              <div className="mt-0.5">{project.owner || '—'} {project.backupOwner ? `· Backup: ${project.backupOwner}` : ''}</div>
+            </div>
+            <div>
+              <div className="text-xs text-crm-muted">Upload folder</div>
+              <div className="mt-0.5 break-all">{project.uploadFolder || '—'}</div>
+            </div>
+            <div>
+              <div className="text-xs text-crm-muted">Support ends</div>
+              <div className="mt-0.5">{formatHumanDate(project.supportEnds)}</div>
+            </div>
           </div>
         )}
 

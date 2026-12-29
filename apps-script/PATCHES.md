@@ -121,6 +121,9 @@ function saveLead_(b) {
 
 **Find this:**
 ```js
+    case 'Send design': need(); sendMail_('design_ready', no, {}); stage_(no, 'Design', 'Client approves the design', 'Client'); pause_(no, 'Client'); return 'Design sent, clock paused';
+    case 'Change requested': { need(); const n = Number(p['Revisions used'] || 0) + 1; update_('Projects', p._row, { 'Revisions used': n }); resume_(no); stage_(no, 'Design', 'Make the changes'); return n > Number(p['Revision limit'] || 2) ? 'Round ' + n + ' is extra: quote it first' : 'Round ' + n + ' of ' + p['Revision limit']; }
+    case 'Design approved': need(); resume_(no); stage_(no, 'Design', 'Start the build after payment', 'Client'); sendMail_('design_approved', no, {}); stepDone_(no, 'Design approved'); return 'Design approved';
     case 'Start build': { need(); const w = waiting_(no); if (w.length) throw new Error(w[0].Payment + ' of ' + rs_(w[0].Balance) + ' is not paid. Set "Work waits" to No in Payments to continue anyway'); stage_(no, 'Build', 'Build and test'); return 'Build started'; }
     case 'Send preview': need(); sendMail_('preview_ready', no, {}); stage_(no, 'Approve', 'Client checks the preview', 'Client'); pause_(no, 'Client'); return 'Preview sent, clock paused';
     case 'Preview approved': need(); resume_(no); stage_(no, 'Launch', 'Collect the last payment, then transfer'); stepDone_(no, 'Preview approved'); stepDone_(no, 'Before transfer'); return 'Preview approved';
@@ -130,6 +133,7 @@ function saveLead_(b) {
 **Replace with this:**
 ```js
     case 'Send design': need(); if (!yes_(p['Content complete'])) throw new Error('Complete content first'); sendMail_('design_ready', no, {}); stage_(no, 'Design', 'Client approves the design', 'Client'); pause_(no, 'Client'); return 'Design sent, clock paused';
+    case 'Change requested': { need(); const n = Number(p['Revisions used'] || 0) + 1; update_('Projects', p._row, { 'Revisions used': n }); resume_(no); stage_(no, 'Design', 'Make the changes'); return n > Number(p['Revision limit'] || 2) ? 'Round ' + n + ' is extra: quote it first' : 'Round ' + n + ' of ' + p['Revision limit']; }
     case 'Design approved': need(); if (p.Stage !== 'Design') throw new Error('Design must be sent first'); resume_(no); stage_(no, 'Design', 'Start the build after payment', 'Client'); sendMail_('design_approved', no, {}); stepDone_(no, 'Design approved'); if (waiting_(no).length) pause_(no, 'Client'); return 'Design approved';
     case 'Start build': { need(); if (!yes_(p['Content complete'])) throw new Error('Complete content first'); if (p.Stage !== 'Design' || !String(p['Next step'] || '').match(/build|payment/i)) throw new Error('Design must be approved first'); const w = waiting_(no); if (w.length) throw new Error(w[0].Payment + ' of ' + rs_(w[0].Balance) + ' is not paid. Set "Work waits" to No in Payments to continue anyway'); stage_(no, 'Build', 'Build and test'); return 'Build started'; }
     case 'Send preview': need(); if (p.Stage !== 'Build') throw new Error('Start build first'); sendMail_('preview_ready', no, {}); stage_(no, 'Approve', 'Client checks the preview', 'Client'); pause_(no, 'Client'); return 'Preview sent, clock paused';
@@ -137,7 +141,6 @@ function saveLead_(b) {
     case 'Store transferred': need(); if (p.Stage !== 'Launch') throw new Error('Preview must be approved first'); paidGate_(no); stage_(no, 'Handover', 'Client accepts the store within 7 days', 'Client'); return sendMail_('store_transfer', no, {});
     case 'Send handover': { need(); if (p.Stage !== 'Handover') throw new Error('Transfer store first'); paidGate_(no); const f = signOff_(no), end = plus_(today_(), num_('Free fixes (days)', 15)); sendMail_('handover', no, {}, f); finalInvoice_(no); stage_(no, 'Support', 'Free fixes until ' + fmt_(end), 'Nobody'); update_('Projects', p._row, { 'Handover sent on': new Date(), 'Completed on': today_(), 'Support ends': end, 'Check-in date': plus_(today_(), 30) }); return 'Handover sent'; }
 ```
-*(Also remove the older duplicate `case 'Send design':` and `case 'Design approved':` lines right above `case 'Start build':`.)*
 
 ---
 

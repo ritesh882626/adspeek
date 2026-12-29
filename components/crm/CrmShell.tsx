@@ -210,8 +210,8 @@ export function CrmShell({
             >
               {pulse.mode === 'Copy' ? 'Copy, view only' : pulse.mode}
             </CrmBadge>
-            <span className="hidden sm:inline text-xs font-mono text-crm-muted">
-              r{pulse.rev}
+            <span className="hidden sm:inline text-xs text-crm-muted">
+              Synced
             </span>
           </div>
         </header>

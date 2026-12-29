@@ -223,6 +223,8 @@ export async function verifyClientSessionToken(token: string): Promise<{
   }
 }
 
+const clientAccessCache = new Map<string, { allowed: boolean; expiresAt: number }>();
+
 export async function requireClientActor(cookieTokenOverride?: string) {
   if (!isCrmEnabled()) {
     return { ok: false as const, status: 404 as const, error: 'Not found' };
@@ -235,6 +237,25 @@ export async function requireClientActor(cookieTokenOverride?: string) {
   if (!token) return { ok: false as const, status: 401 as const, error: 'Sign in required' };
   const client = await verifyClientSessionToken(token);
   if (!client) return { ok: false as const, status: 401 as const, error: 'Invalid session' };
+
+  const cacheKey = `${client.clientId}:${client.email.toLowerCase()}`;
+  const cached = clientAccessCache.get(cacheKey);
+  if (!cached || Date.now() >= cached.expiresAt) {
+    try {
+      const home = await getCrmData().getClientPortalHome(client.clientId);
+      const allowed = Boolean(home && home.client.status !== 'Off');
+      clientAccessCache.set(cacheKey, { allowed, expiresAt: Date.now() + 60_000 });
+      if (!allowed) {
+        return { ok: false as const, status: 401 as const, error: 'Your access was turned off' };
+      }
+    } catch {
+      clientAccessCache.set(cacheKey, { allowed: false, expiresAt: Date.now() + 10_000 });
+      return { ok: false as const, status: 401 as const, error: 'Your access was turned off' };
+    }
+  } else if (!cached.allowed) {
+    return { ok: false as const, status: 401 as const, error: 'Your access was turned off' };
+  }
+
   return { ok: true as const, client };
 }
 

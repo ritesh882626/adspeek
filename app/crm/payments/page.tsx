@@ -4,7 +4,7 @@ import { requireActor } from '@/lib/crm/auth';
 import { getCrmData } from '@/lib/crm/data';
 import { CrmShell } from '@/components/crm/CrmShell';
 import { FilterBar } from '@/components/crm/FilterBar';
-import { CrmBadge, DataTable, StateBlock } from '@/components/crm/ui';
+import { CrmBadge, DataTable, StateBlock } from '@/components/crm/DataTable';
 import { PaymentsActionClient } from '@/components/crm/PaymentsActionClient';
 
 export const dynamic = 'force-dynamic';

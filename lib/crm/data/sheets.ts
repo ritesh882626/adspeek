@@ -1,10 +1,30 @@
 import { z } from 'zod';
 import { getCrmScriptConfig } from '@/lib/crm/env';
 import {
+  mapClient,
+  mapExpense,
+  mapLead,
+  mapPayment,
+  mapProject,
+  mapQuote,
+  mapQuoteItem,
+  mapQuotePaymentPart,
+  overviewSchema,
+  settingsSchema,
+} from './mappers';
+import {
   CrmActionContext,
+  CrmClient,
   CrmData,
+  CrmExpense,
+  CrmLead,
   CrmMe,
+  CrmOverviewData,
+  CrmPayment,
+  CrmProject,
   CrmPulse,
+  CrmQuote,
+  CrmSettingsData,
   crmMeSchema,
   crmPulseSchema,
 } from './types';
@@ -91,6 +111,12 @@ async function cachedRead<T>(
   return val;
 }
 
+const rowsFrom = (data: unknown, key: string): Record<string, unknown>[] => {
+  const d = (data && typeof data === 'object' ? data : {}) as Record<string, unknown>;
+  const list = d[key];
+  return Array.isArray(list) ? (list as Record<string, unknown>[]) : [];
+};
+
 export const sheetsCrmData: CrmData = {
   async getPulse(): Promise<CrmPulse> {
     if (pulseCache && Date.now() < pulseCache.expiresAt) {
@@ -127,22 +153,20 @@ export const sheetsCrmData: CrmData = {
     }
   },
 
-  async getOverview(ctx: CrmActionContext) {
+  async getOverview(ctx: CrmActionContext): Promise<CrmOverviewData> {
     const res = await callScript('crm.overview', { actor: ctx.actor, isWrite: false });
-    const d = (res.data || {}) as { todos?: []; metrics?: [] };
-    return { todos: d.todos || [], metrics: d.metrics || [] };
+    return overviewSchema.parse(res.data || { todos: [], metrics: [] });
   },
 
-  async listLeads(ctx: CrmActionContext) {
+  async listLeads(ctx: CrmActionContext): Promise<CrmLead[]> {
     const pulse = await this.getPulse();
     return cachedRead(`leads:${ctx.actor.role}:${ctx.actor.email}`, pulse.rev, async () => {
       const res = await callScript('crm.leads.list', { actor: ctx.actor, isWrite: false });
-      const d = (res.data || {}) as { leads?: unknown[] };
-      return (d.leads || []) as never;
+      return rowsFrom(res.data, 'leads').map(mapLead);
     });
   },
 
-  async getLead(ctx, leadId) {
+  async getLead(ctx, leadId): Promise<CrmLead | null> {
     const list = await this.listLeads(ctx);
     return list.find((l) => l.leadId === leadId) || null;
   },
@@ -155,7 +179,7 @@ export const sheetsCrmData: CrmData = {
       isWrite: true,
     });
     pulseCache = null;
-    return res.data as { leadId: string };
+    return z.object({ leadId: z.string() }).parse(res.data);
   },
 
   async logLeadNote(ctx, leadId, text, type = 'Note') {
@@ -168,16 +192,15 @@ export const sheetsCrmData: CrmData = {
     pulseCache = null;
   },
 
-  async listQuotes(ctx) {
+  async listQuotes(ctx): Promise<CrmQuote[]> {
     const pulse = await this.getPulse();
     return cachedRead(`quotes:${ctx.actor.role}:${ctx.actor.email}`, pulse.rev, async () => {
       const res = await callScript('crm.quotes.list', { actor: ctx.actor, isWrite: false });
-      const d = (res.data || {}) as { quotes?: unknown[] };
-      return (d.quotes || []) as never;
+      return rowsFrom(res.data, 'quotes').map(mapQuote);
     });
   },
 
-  async getQuote(ctx, quoteNo) {
+  async getQuote(ctx, quoteNo): Promise<CrmQuote | null> {
     const list = await this.listQuotes(ctx);
     return list.find((q) => q.quoteNo === quoteNo) || null;
   },
@@ -190,7 +213,7 @@ export const sheetsCrmData: CrmData = {
       isWrite: true,
     });
     pulseCache = null;
-    return res.data as { quoteNo: string; total: number };
+    return z.object({ quoteNo: z.string(), total: z.number().default(0) }).parse(res.data);
   },
 
   async createQuoteLink(ctx, quoteNo) {
@@ -200,19 +223,18 @@ export const sheetsCrmData: CrmData = {
       requestId: ctx.requestId,
       isWrite: true,
     });
-    return res.data as { token: string };
+    return z.object({ token: z.string() }).parse(res.data);
   },
 
-  async listClients(ctx) {
+  async listClients(ctx): Promise<CrmClient[]> {
     const pulse = await this.getPulse();
     return cachedRead(`clients:${ctx.actor.role}:${ctx.actor.email}`, pulse.rev, async () => {
       const res = await callScript('crm.clients.list', { actor: ctx.actor, isWrite: false });
-      const d = (res.data || {}) as { clients?: unknown[] };
-      return (d.clients || []) as never;
+      return rowsFrom(res.data, 'clients').map(mapClient);
     });
   },
 
-  async getClient(ctx, clientId) {
+  async getClient(ctx, clientId): Promise<CrmClient | null> {
     const list = await this.listClients(ctx);
     return list.find((c) => c.clientId === clientId) || null;
   },
@@ -227,12 +249,11 @@ export const sheetsCrmData: CrmData = {
     pulseCache = null;
   },
 
-  async listPayments(ctx) {
+  async listPayments(ctx): Promise<CrmPayment[]> {
     const pulse = await this.getPulse();
     return cachedRead(`payments:${ctx.actor.role}:${ctx.actor.email}`, pulse.rev, async () => {
       const res = await callScript('crm.payments.list', { actor: ctx.actor, isWrite: false });
-      const d = (res.data || {}) as { payments?: unknown[] };
-      return (d.payments || []) as never;
+      return rowsFrom(res.data, 'payments').map(mapPayment);
     });
   },
 
@@ -244,19 +265,19 @@ export const sheetsCrmData: CrmData = {
       isWrite: true,
     });
     pulseCache = null;
-    return res.data as { receiptNo: string };
+    const d = (res.data || {}) as Record<string, unknown>;
+    return { receiptNo: String(d.receiptNo || '') };
   },
 
-  async listProjects(ctx) {
+  async listProjects(ctx): Promise<CrmProject[]> {
     const pulse = await this.getPulse();
     return cachedRead(`projects:${ctx.actor.role}:${ctx.actor.email}`, pulse.rev, async () => {
       const res = await callScript('crm.projects.list', { actor: ctx.actor, isWrite: false });
-      const d = (res.data || {}) as { projects?: unknown[] };
-      return (d.projects || []) as never;
+      return rowsFrom(res.data, 'projects').map(mapProject);
     });
   },
 
-  async getProject(ctx, quoteNo) {
+  async getProject(ctx, quoteNo): Promise<CrmProject | null> {
     const list = await this.listProjects(ctx);
     return list.find((p) => p.quoteNo === quoteNo) || null;
   },
@@ -269,7 +290,7 @@ export const sheetsCrmData: CrmData = {
       isWrite: true,
     });
     pulseCache = null;
-    return res.data as { message: string };
+    return z.object({ message: z.string() }).parse(res.data);
   },
 
   async overrideProject(ctx, quoteNo, toStage, reason) {
@@ -323,18 +344,18 @@ export const sheetsCrmData: CrmData = {
   },
 
   async addProjectMessage(ctx, quoteNo, msg) {
-    await callScript('crm.project.step', {
+    await callScript('crm.project.message', {
       actor: ctx.actor,
-      data: { quoteNo, msg },
+      data: { quoteNo, ...msg },
       requestId: ctx.requestId,
       isWrite: true,
     });
     pulseCache = null;
   },
 
-  async listExpenses(ctx) {
+  async listExpenses(ctx): Promise<CrmExpense[]> {
     const res = await callScript('crm.expenses.list', { actor: ctx.actor, isWrite: false });
-    return ((res.data as { expenses?: unknown[] })?.expenses || []) as never;
+    return rowsFrom(res.data, 'expenses').map(mapExpense);
   },
 
   async addExpense(ctx, exp) {
@@ -345,12 +366,12 @@ export const sheetsCrmData: CrmData = {
       isWrite: true,
     });
     pulseCache = null;
-    return res.data as { id: string };
+    return z.object({ id: z.string() }).parse(res.data);
   },
 
-  async getSettings(ctx) {
+  async getSettings(ctx): Promise<CrmSettingsData> {
     const res = await callScript('crm.settings.get', { actor: ctx.actor, isWrite: false });
-    return res.data as never;
+    return settingsSchema.parse(res.data);
   },
 
   async saveSettings(ctx, patch) {
@@ -369,7 +390,7 @@ export const sheetsCrmData: CrmData = {
       data: { email, ip },
       isWrite: true,
     });
-    return res.data as { message: string };
+    return z.object({ message: z.string() }).parse(res.data);
   },
 
   async verifyClientCode(email, code) {
@@ -379,7 +400,7 @@ export const sheetsCrmData: CrmData = {
         data: { email, code },
         isWrite: true,
       });
-      return res.data as { clientId: string; name: string; email: string };
+      return z.object({ clientId: z.string(), name: z.string(), email: z.string() }).parse(res.data);
     } catch {
       return null;
     }
@@ -390,7 +411,14 @@ export const sheetsCrmData: CrmData = {
       actor: { kind: 'client', clientId },
       isWrite: false,
     });
-    return res.data as never;
+    const d = (res.data || {}) as Record<string, unknown>;
+    if (!d.client) return null;
+    return {
+      client: mapClient(d.client as Record<string, unknown>),
+      projects: rowsFrom(d, 'projects').map(mapProject),
+      payments: rowsFrom(d, 'payments').map(mapPayment),
+      quotes: rowsFrom(d, 'quotes').map(mapQuote),
+    };
   },
 
   async clientMarkTodoSent(clientId, quoteNo, no) {
@@ -426,12 +454,23 @@ export const sheetsCrmData: CrmData = {
   },
 
   async getQuoteByLink(token) {
-    const res = await callScript('link.quote.get', {
-      actor: { kind: 'link' },
-      data: { token },
-      isWrite: false,
-    });
-    return res.data as never;
+    try {
+      const res = await callScript('link.quote.get', {
+        actor: { kind: 'link' },
+        data: { token },
+        isWrite: false,
+      });
+      const d = (res.data || {}) as Record<string, unknown>;
+      const q = mapQuote((d.quote || {}) as Record<string, unknown>);
+      q.items = rowsFrom(d, 'items').map(mapQuoteItem);
+      q.payments = rowsFrom(d, 'payments').map(mapQuotePaymentPart);
+      return { quote: q, status: 'active' };
+    } catch {
+      return {
+        quote: mapQuote({}),
+        status: 'invalid',
+      };
+    }
   },
 
   async acceptQuoteByLink(token, input) {
@@ -440,7 +479,11 @@ export const sheetsCrmData: CrmData = {
       data: { token, ...input },
       isWrite: true,
     });
-    return res.data as { quoteNo: string; version: number };
+    const d = (res.data || {}) as Record<string, unknown>;
+    return {
+      quoteNo: String(d.quoteNo || ''),
+      version: Number(d.version || 1),
+    };
   },
 
   async listDevEmails() {

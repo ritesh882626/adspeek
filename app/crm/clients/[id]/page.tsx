@@ -3,7 +3,8 @@ import { redirect } from 'next/navigation';
 import { requireActor } from '@/lib/crm/auth';
 import { getCrmData } from '@/lib/crm/data';
 import { CrmShell } from '@/components/crm/CrmShell';
-import { CrmBadge, StateBlock } from '@/components/crm/ui';
+import { CrmBadge, StateBlock } from '@/components/crm/DataTable';
+import { formatHumanDate } from '@/lib/crm/format';
 
 export const dynamic = 'force-dynamic';
 
@@ -65,8 +66,8 @@ export default async function CrmClientDetailPage({
               ← Back to clients
             </Link>
             <h1 className="text-xl font-semibold text-crm-ink mt-1 m-0">{client.business || client.name}</h1>
-            <div className="text-xs font-mono text-crm-muted mt-0.5">
-              {client.clientId} · Since {client.clientSince}
+            <div className="text-xs text-crm-muted mt-0.5">
+              {client.clientId} · Since {formatHumanDate(client.clientSince)}
             </div>
           </div>
           <CrmBadge tone="ok">{client.status}</CrmBadge>

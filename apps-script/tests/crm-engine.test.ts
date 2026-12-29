@@ -23,7 +23,7 @@ describeIfScript('CRM Engine (Crm.gs + PATCHES.md)', () => {
     expect(badToken.error).toBe('unauthorised');
 
     const badAction = s.post({ action: 'crm.unknown.thing', actor: { email: 'owner@adspeek.test' } });
-    expect(badAction.ok).toBe(true); // falls into default team handler or BAD_INPUT for non-crm
+    expect(badAction.ok).toBe(false);
     const unknownTop = s.post({ action: 'notAnAction' });
     expect(unknownTop.ok).toBe(false);
     expect(unknownTop.error).toBe('unknown action');
@@ -56,16 +56,19 @@ describeIfScript('CRM Engine (Crm.gs + PATCHES.md)', () => {
     // Accounts can record payments, cannot create quotes
     expect(s.post({ action: 'crm.quote.create', actor: { email: 'acc@adspeek.test' }, data: {} }).code).toBe('FORBIDDEN');
 
-    // Project lead gets quotes without prices
+    // Project lead gets assigned quotes without prices
     const q = s.post({
       action: 'crm.quote.create',
       actor: { email: 'owner@adspeek.test' },
       data: { client: clientPayload, items },
     });
     expect(q.ok).toBe(true);
+    const qNo = String((q.data as { quoteNo: string }).quoteNo);
+    s.run(`append_('Projects', { 'Quote No': '${qNo}', Business: 'Acme', Owner: 'lead@adspeek.test', Stage: 'Content' });`);
     const leadQuotes = s.post({ action: 'crm.quotes.list', actor: { email: 'lead@adspeek.test' } });
     expect(leadQuotes.ok).toBe(true);
     const rows = (leadQuotes.data as { quotes: Record<string, unknown>[] }).quotes;
+    expect(rows.length).toBe(1);
     expect(rows[0].Total).toBeUndefined();
   });
 

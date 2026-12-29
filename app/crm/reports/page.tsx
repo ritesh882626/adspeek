@@ -2,7 +2,7 @@ import { redirect } from 'next/navigation';
 import { requireActor } from '@/lib/crm/auth';
 import { getCrmData } from '@/lib/crm/data';
 import { CrmShell } from '@/components/crm/CrmShell';
-import { DataTable, StateBlock } from '@/components/crm/ui';
+import { DataTable, StateBlock } from '@/components/crm/DataTable';
 
 export const dynamic = 'force-dynamic';
 

@@ -4,6 +4,8 @@
  * Runs against `next start` with CRM_DATA_SOURCE=mock and all live env vars emptied.
  */
 import { spawn } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
 import { chromium } from 'playwright';
 
 const PORT = Number(process.env.CRM_PAGES_PORT || 3199);
@@ -134,11 +136,21 @@ async function main() {
       const page = await context.newPage();
       await page.goto(`${BASE_URL}/crm/login`, { waitUntil: 'networkidle' });
       await page.getByRole('button', { name: role.label }).click();
-      await page.waitForURL((url) => url.pathname === '/crm', { timeout: 15000 });
+      await page.waitForURL((url) => url.pathname === '/crm' || url.pathname === '/crm/', { timeout: 15000 });
 
       for (const route of CRM_ROUTES) {
         totalChecks += 1;
         await checkRoute(page, role.email, route, failures);
+        if (process.env.CRM_SCREENSHOTS === '1' && role.email === 'owner@example.com') {
+          const outDir = path.join(process.cwd(), 'docs/crm/screens');
+          fs.mkdirSync(outDir, { recursive: true });
+          const slug = route.replace(/^\//, '').replace(/\//g, '_') || 'crm';
+          await page.setViewportSize({ width: 1440, height: 900 });
+          await page.screenshot({ path: path.join(outDir, `${slug}-1440.png`), fullPage: false });
+          await page.setViewportSize({ width: 390, height: 844 });
+          await page.screenshot({ path: path.join(outDir, `${slug}-390.png`), fullPage: false });
+          await page.setViewportSize({ width: 1440, height: 900 });
+        }
       }
       await context.close();
     }
@@ -151,7 +163,7 @@ async function main() {
       await page.getByRole('button', { name: /Send sign-in code/i }).click();
       await page.getByLabel(/6-digit code/i).fill('123456');
       await page.getByRole('button', { name: /Sign in/i }).click();
-      await page.waitForURL((url) => url.pathname === '/client', { timeout: 15000 });
+      await page.waitForURL((url) => url.pathname === '/client' || url.pathname === '/client/', { timeout: 15000 });
 
       for (const route of CLIENT_ROUTES) {
         totalChecks += 1;

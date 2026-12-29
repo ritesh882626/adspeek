@@ -72,17 +72,6 @@ function crmErr_(code, msg) {
   return json_({ ok: false, code: code, error: msg, rev: getRev_() });
 }
 
-function crmOk_(data) {
-  return json_({
-    ok: true,
-    rev: getRev_(),
-    at: crmNowIso_(),
-    mode: mode_(),
-    copiedAt: mode_() === 'Copy' ? crmNowIso_() : null,
-    data: data || {}
-  });
-}
-
 function crmHash_(str) {
   const bytes = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(str));
   return bytes.map(function (b) {
@@ -154,6 +143,31 @@ function crmDefaultRoles_() {
   ];
 }
 
+function crmDefaultSystems_() {
+  return [
+    { Key: 'overview', Name: 'Overview', 'Menu group': 'Work', Route: '/crm', Status: 'On', Roles: 'Owner,Project lead,Sales,Accounts', Version: '1', 'Last OK': '', Notes: '' },
+    { Key: 'leads', Name: 'Leads', 'Menu group': 'Work', Route: '/crm/leads', Status: 'On', Roles: 'Owner,Sales', Version: '1', 'Last OK': '', Notes: '' },
+    { Key: 'quotes', Name: 'Quotes', 'Menu group': 'Work', Route: '/crm/quotes', Status: 'On', Roles: 'Owner,Project lead,Sales,Accounts', Version: '1', 'Last OK': '', Notes: '' },
+    { Key: 'clients', Name: 'Clients', 'Menu group': 'Work', Route: '/crm/clients', Status: 'On', Roles: 'Owner,Project lead,Sales,Accounts,Developer', Version: '1', 'Last OK': '', Notes: '' },
+    { Key: 'projects', Name: 'Projects', 'Menu group': 'Work', Route: '/crm/projects', Status: 'On', Roles: 'Owner,Project lead,Sales,Accounts,Developer', Version: '1', 'Last OK': '', Notes: '' },
+    { Key: 'payments', Name: 'Payments', 'Menu group': 'Money', Route: '/crm/payments', Status: 'On', Roles: 'Owner,Project lead,Sales,Accounts', Version: '1', 'Last OK': '', Notes: '' },
+    { Key: 'monthly', Name: 'Monthly', 'Menu group': 'Money', Route: '/crm/monthly', Status: 'On', Roles: 'Owner,Accounts', Version: '1', 'Last OK': '', Notes: '' },
+    { Key: 'expenses', Name: 'Expenses', 'Menu group': 'Money', Route: '/crm/expenses', Status: 'On', Roles: 'Owner,Accounts', Version: '1', 'Last OK': '', Notes: '' },
+    { Key: 'reports', Name: 'Reports', 'Menu group': 'Money', Route: '/crm/reports', Status: 'On', Roles: 'Owner,Accounts', Version: '1', 'Last OK': '', Notes: '' },
+    { Key: 'settings', Name: 'Settings', 'Menu group': 'Setup', Route: '/crm/settings', Status: 'On', Roles: 'Owner', Version: '1', 'Last OK': '', Notes: '' }
+  ];
+}
+
+function crmDefaultServiceSteps_() {
+  return [
+    { Service: 'Shopify store', 'Item ID': 'sh-plan-growth', Kind: 'Checklist', No: '1', Area: 'Content', Text: 'Brand logo and product list', Owner: 'Client', 'Due step': 'Content', 'Blocks launch': 'Yes', 'Client text': 'Upload your logo and product sheet', Active: 'Yes' },
+    { Service: 'Shopify store', 'Item ID': 'sh-plan-growth', Kind: 'Checklist', No: '2', Area: 'Content', Text: 'Shipping and refund policy', Owner: 'Client', 'Due step': 'Content', 'Blocks launch': 'Yes', 'Client text': 'Share shipping and refund policy details', Active: 'Yes' },
+    { Service: 'Shopify store', 'Item ID': 'sh-plan-growth', Kind: 'Checklist', No: '3', Area: 'Design', Text: 'Homepage wireframe & visual design', Owner: 'Project lead', 'Due step': 'Design', 'Blocks launch': 'Yes', 'Client text': 'Design review', Active: 'Yes' },
+    { Service: 'Shopify store', 'Item ID': 'sh-plan-growth', Kind: 'Checklist', No: '4', Area: 'Build', Text: 'Theme build & payment gateway setup', Owner: 'Developer', 'Due step': 'Build', 'Blocks launch': 'Yes', 'Client text': 'Store build in progress', Active: 'Yes' },
+    { Service: 'Shopify store', 'Item ID': 'sh-plan-growth', Kind: 'Checklist', No: '5', Area: 'Launch', Text: 'Domain & store transfer', Owner: 'Project lead', 'Due step': 'Launch', 'Blocks launch': 'Yes', 'Client text': 'Final store transfer', Active: 'Yes' }
+  ];
+}
+
 function crmLookupMember_(email) {
   crmInit_();
   let rows = [];
@@ -179,13 +193,31 @@ function crmCan_(role, action) {
     if (action === 'crm.plan.change' && same_(role, 'Accounts')) return { allowed: true, scope: 'All' };
     return { allowed: false, scope: 'None' };
   }
-  if (same_(role, 'Developer') && action !== 'crm.projects.list' && action !== 'crm.project.get' && action !== 'crm.checklist.set' && action !== 'crm.clients.list') {
+  if (same_(role, 'Developer') && ['crm.projects.list', 'crm.project.get', 'crm.checklist.set', 'crm.clients.list', 'crm.client.get'].indexOf(action) < 0) {
     return { allowed: false, scope: 'None' };
   }
   const rule = crmRoleRule_(role, info.area);
   if (!rule) return { allowed: false, scope: 'None' };
   const ok = info.op === 'See' ? yes_(rule.See) : yes_(rule.Do);
   return { allowed: ok, scope: rule.Scope || 'None' };
+}
+
+function crmOwnedQuoteNos_(member, scope) {
+  if (scope === 'All') return null;
+  const quotes = table_('Quotes').rows;
+  const projects = table_('Projects').rows;
+  const matchPerson = function (val) {
+    if (!val) return false;
+    const s = String(val).toLowerCase();
+    return s.indexOf(member.email.toLowerCase()) >= 0 || (member.name && s.indexOf(member.name.toLowerCase()) >= 0);
+  };
+  if (scope === 'Own') {
+    return quotes.filter(function (q) { return matchPerson(q['Created by']); }).map(function (q) { return root_(q['Quote No']); });
+  }
+  if (scope === 'Assigned') {
+    return projects.filter(function (p) { return matchPerson(p.Owner) || matchPerson(p['Backup owner']); }).map(function (p) { return root_(p['Quote No']); });
+  }
+  return [];
 }
 
 function crmLogEvent_(type, quoteNo, clientId, summary, dataObj) {
@@ -223,12 +255,27 @@ function crmTestGuardQuote_(no) {
   }
 }
 
+function crmSafeTable_(tab) {
+  try { return table_(tab).rows; } catch (e) { return []; }
+}
+
 function crmPost_(b) {
   crmInit_();
   RULES_ = null;
   const action = String(b.action || '');
   const isWrite = crmIsWrite_(action);
   const actor = b.actor || {};
+
+  if (action === 'crm.pulse') {
+    return json_({
+      ok: true,
+      rev: getRev_(),
+      at: crmNowIso_(),
+      mode: mode_(),
+      copiedAt: mode_() === 'Copy' ? crmNowIso_() : null,
+      data: { rev: getRev_(), mode: mode_() }
+    });
+  }
 
   if (isWrite && mode_() === 'Copy' && action.indexOf('client.code.') !== 0) {
     return crmErr_('COPY_MODE', 'Workspace is in Copy mode');
@@ -241,7 +288,6 @@ function crmPost_(b) {
   }
 
   try {
-    // Request ID idempotency for writes
     const cache = CacheService.getScriptCache();
     const reqKey = isWrite && b.requestId ? 'crm_req_' + b.requestId : '';
     if (reqKey) {
@@ -290,13 +336,140 @@ function crmPost_(b) {
 function crmHandleTeam_(action, b, member, scope) {
   const data = b.data || {};
   if (action === 'crm.pulse') return { rev: getRev_(), mode: mode_() };
-  if (action === 'crm.me') return { email: member.email, name: member.name, role: member.role };
 
-  if (action === 'crm.leads.list') {
+  if (action === 'crm.me') {
+    let sysRows = crmSafeTable_('Systems');
+    if (!sysRows.length) sysRows = crmDefaultSystems_();
+    const systems = sysRows.filter(function (s) {
+      if (same_(s.Status, 'Off')) return false;
+      const roles = String(s.Roles || '').split(',').map(function (x) { return x.trim(); }).filter(Boolean);
+      return same_(member.role, 'Owner') || !roles.length || roles.some(function (r) { return same_(r, member.role); });
+    }).map(function (s) {
+      return {
+        key: String(s.Key || ''),
+        name: String(s.Name || ''),
+        menuGroup: String(s['Menu group'] || 'Work'),
+        route: String(s.Route || '/crm'),
+        status: String(s.Status || 'On') === 'Test' ? 'Test' : 'On',
+        roles: String(s.Roles || '').split(',').map(function (x) { return x.trim(); }).filter(Boolean)
+      };
+    });
+    return {
+      email: member.email,
+      name: member.name,
+      role: member.role,
+      status: 'Active',
+      sessionVersion: member.sessionVersion,
+      systems: systems
+    };
+  }
+
+  if (action === 'crm.overview') {
+    const owned = crmOwnedQuoteNos_(member, scope);
+    const leads = table_('Leads').rows.filter(function (r) { return mode_() !== 'Test' || /^TL/.test(r['Lead ID']); });
+    const projects = table_('Projects').rows.filter(function (p) { return (mode_() !== 'Test' || isTest_(p['Quote No'])) && (!owned || owned.indexOf(root_(p['Quote No'])) >= 0); });
+    const payments = table_('Payments').rows.filter(function (p) { return (mode_() !== 'Test' || isTest_(p['Quote No'])) && (!owned || owned.indexOf(root_(p['Quote No'])) >= 0); });
+    const requests = crmSafeTable_('Client requests').filter(function (r) { return same_(r.Status, 'Open') && (!owned || owned.indexOf(root_(r['Quote No'])) >= 0); });
+
+    const todos = [];
+    const today = today_();
+    const tStr = crmDateOnly_(new Date());
+
+    payments.filter(function (p) {
+      return yes_(p.Agreed) && p.Status !== 'Cancelled' && Number(p.Amount || 0) - Number(p.Received || 0) > 0;
+    }).forEach(function (p) {
+      const bal = Number(p.Amount || 0) - Number(p.Received || 0);
+      const due = p['Due date'] ? day_(p['Due date']) : null;
+      const isOverdue = p.Status === 'Overdue' || (due && due < today);
+      if (isOverdue || p.Status === 'Due now' || p.Status === 'Part received') {
+        todos.push({
+          id: 'pay-' + p['Payment ID'],
+          title: (isOverdue ? 'Payment overdue: ' : 'Payment due: ') + (p.Business || p['Quote No']),
+          subtitle: p.Payment + (same_(member.role, 'Project lead') ? '' : ' — ' + rs_(bal)),
+          href: '/crm/payments',
+          urgency: isOverdue ? 'high' : 'normal'
+        });
+      }
+    });
+
+    requests.filter(function (r) { return same_(r.Type, 'Payment claim'); }).forEach(function (r) {
+      todos.push({
+        id: 'claim-' + r['Quote No'] + '-' + r.Text,
+        title: 'Client says paid: ' + (r['Quote No'] || r['Client ID']),
+        subtitle: String(r.Text || ''),
+        href: '/crm/payments',
+        urgency: 'high'
+      });
+    });
+
+    const silentDays = num_('Silent client alert (days)', 10);
+    projects.filter(function (p) { return p.Stage !== 'Closed' && p.Stage !== 'Support'; }).forEach(function (p) {
+      if (p.Stage === 'Content' && !yes_(p['Content complete']) && p['Stage since'] && workBetween_(p['Stage since'], today) >= silentDays) {
+        todos.push({
+          id: 'silent-' + p['Quote No'],
+          title: 'Silent client: ' + p.Business,
+          subtitle: 'Call client for content',
+          href: '/crm/projects/' + p['Quote No'],
+          urgency: 'high'
+        });
+      } else if (same_(p['Waiting on'], 'Us')) {
+        todos.push({
+          id: 'proj-' + p['Quote No'],
+          title: p.Business + ': ' + (p['Next step'] || p.Stage),
+          subtitle: p['Quote No'] + ' · ' + p.Stage,
+          href: '/crm/projects/' + p['Quote No'],
+          urgency: 'normal'
+        });
+      }
+    });
+
+    if (same_(member.role, 'Owner') || same_(member.role, 'Sales')) {
+      leads.filter(function (l) {
+        if (['Won', 'Lost', 'Junk'].indexOf(l.Status) >= 0) return false;
+        if (scope === 'Own' && l.Owner && !same_(l.Owner, member.email) && !same_(l.Owner, member.name)) return false;
+        return l['Next follow-up'] && crmDateOnly_(l['Next follow-up']) <= tStr;
+      }).forEach(function (l) {
+        todos.push({
+          id: 'lead-' + l['Lead ID'],
+          title: 'Follow up: ' + (l.Business || l.Name),
+          subtitle: l['Lead ID'] + ' · ' + (l.Needs || l.Source),
+          href: '/crm/leads/' + l['Lead ID'],
+          urgency: 'normal'
+        });
+      });
+    }
+
+    const metrics = [
+      { label: 'Active projects', value: String(projects.filter(function (p) { return p.Stage !== 'Closed' && p.Stage !== 'Support'; }).length) },
+      { label: 'Open leads', value: String(leads.filter(function (l) { return ['Won', 'Lost', 'Junk'].indexOf(l.Status) < 0; }).length) }
+    ];
+    if (!same_(member.role, 'Project lead')) {
+      const agreed = payments.filter(function (p) { return yes_(p.Agreed) && p.Status !== 'Cancelled'; });
+      const dueBal = agreed.reduce(function (a, p) { return a + Math.max(0, Number(p.Amount || 0) - Number(p.Received || 0)); }, 0);
+      const got = agreed.reduce(function (a, p) { return a + Number(p.Received || 0); }, 0);
+      metrics.push({ label: 'Received', value: rs_(got) });
+      metrics.push({ label: 'Balance to collect', value: rs_(dueBal) });
+    }
+    return { todos: todos, metrics: metrics };
+  }
+
+  if (action === 'crm.leads.list' || action === 'crm.lead.get') {
     let rows = table_('Leads').rows;
     if (mode_() === 'Test') rows = rows.filter(function (r) { return /^TL/.test(r['Lead ID']); });
     if (scope === 'Own') rows = rows.filter(function (r) { return !r.Owner || same_(r.Owner, member.email) || same_(r.Owner, member.name); });
-    return { leads: rows.map(function (r) { return Object.assign({}, r, { Date: crmDateOnly_(r.Date), 'Next follow-up': crmDateOnly_(r['Next follow-up']) }); }) };
+    const acts = crmSafeTable_('Activity');
+    const out = rows.map(function (r) {
+      const history = acts.filter(function (a) { return same_(a['Lead ID'], r['Lead ID']); }).map(function (a) {
+        return { time: crmDateOnly_(a.Time) || String(a.Time || ''), type: String(a.Type || 'Note'), text: String(a.Text || a.Outcome || ''), by: String(a.By || '') };
+      });
+      return Object.assign({}, r, { Date: crmDateOnly_(r.Date), 'Next follow-up': crmDateOnly_(r['Next follow-up']), history: history });
+    });
+    if (action === 'crm.lead.get') {
+      const one = out.find(function (r) { return same_(r['Lead ID'], data.leadId); });
+      if (!one) throw { code: 'NOT_FOUND', message: 'Lead not found' };
+      return { lead: one };
+    }
+    return { leads: out };
   }
 
   if (action === 'crm.lead.save') {
@@ -305,12 +478,29 @@ function crmHandleTeam_(action, b, member, scope) {
       const row = table_('Leads').rows.find(function (r) { return same_(r['Lead ID'], data.leadId); });
       if (!row) throw { code: 'NOT_FOUND', message: 'Lead not found' };
       if (!crmCheckExpect_(row, b.expect)) throw { code: 'CHANGED', message: 'This changed. Refresh and try again.' };
-      if ((data.Status === 'Lost' || data.Status === 'Junk') && !String(data['Lost reason'] || '').trim()) {
+      const statusVal = data.Status !== undefined ? data.Status : data.status;
+      const lostVal = data['Lost reason'] !== undefined ? data['Lost reason'] : data.lostReason;
+      if ((statusVal === 'Lost' || statusVal === 'Junk') && !String(lostVal || '').trim()) {
         throw { code: 'BAD_INPUT', message: 'Lost or Junk needs a reason' };
       }
+      const fieldMap = {
+        Name: data.Name !== undefined ? data.Name : data.name,
+        Business: data.Business !== undefined ? data.Business : data.business,
+        Email: data.Email !== undefined ? data.Email : data.email,
+        WhatsApp: data.WhatsApp !== undefined ? data.WhatsApp : data.whatsapp,
+        Needs: data.Needs !== undefined ? data.Needs : data.needs,
+        Budget: data.Budget !== undefined ? data.Budget : data.budget,
+        Status: statusVal,
+        'Lost reason': lostVal,
+        Notes: data.Notes !== undefined ? data.Notes : data.notes,
+        Owner: data.Owner !== undefined ? data.Owner : data.owner,
+        'Next follow-up': data['Next follow-up'] !== undefined ? data['Next follow-up'] : data.nextFollowUp,
+        Website: data.Website !== undefined ? data.Website : data.website,
+        'Possible duplicate of': data['Possible duplicate of'] !== undefined ? data['Possible duplicate of'] : data.possibleDuplicateOf
+      };
       const patch = {};
-      ['Name', 'Business', 'Email', 'WhatsApp', 'Needs', 'Budget', 'Status', 'Lost reason', 'Notes', 'Owner', 'Next follow-up'].forEach(function (k) {
-        if (data[k] !== undefined) patch[k] = data[k];
+      Object.keys(fieldMap).forEach(function (k) {
+        if (fieldMap[k] !== undefined) patch[k] = fieldMap[k];
       });
       patch['Updated on'] = crmNowIso_();
       update_('Leads', row._row, patch);
@@ -322,30 +512,130 @@ function crmHandleTeam_(action, b, member, scope) {
     return { leadId: id };
   }
 
-  if (action === 'crm.quotes.list') {
-    let rows = table_('Quotes').rows.filter(function (q) { return mode_() !== 'Test' || isTest_(q['Quote No']); });
-    if (scope === 'Own') rows = rows.filter(function (q) { return same_(q['Created by'], member.email) || same_(q['Created by'], member.name); });
+  if (action === 'crm.lead.log' || action === 'crm.lead.status') {
+    crmTestGuardLead_(data.leadId);
+    const row = table_('Leads').rows.find(function (r) { return same_(r['Lead ID'], data.leadId); });
+    if (!row) throw { code: 'NOT_FOUND', message: 'Lead not found' };
+    if (action === 'crm.lead.status') {
+      const st = String(data.status || '');
+      if ((st === 'Lost' || st === 'Junk') && !String(data.lostReason || '').trim()) {
+        throw { code: 'BAD_INPUT', message: 'Lost or Junk needs a reason' };
+      }
+      update_('Leads', row._row, { Status: st, 'Lost reason': data.lostReason || '', 'Updated on': crmNowIso_() });
+    }
+    append_('Activity', {
+      Time: new Date(),
+      'Lead ID': data.leadId,
+      'Quote No': row['Quote No'] || '',
+      Type: data.type || (action === 'crm.lead.status' ? 'Status' : 'Note'),
+      Outcome: data.status || '',
+      Text: data.text || data.lostReason || data.status || '',
+      By: member.email
+    });
+    crmLogEvent_('lead.logged', row['Quote No'] || '', '', 'Lead activity: ' + data.leadId, {});
+    return { ok: true };
+  }
+
+  if (action === 'crm.quotes.list' || action === 'crm.quote.get') {
+    const owned = crmOwnedQuoteNos_(member, scope);
+    let rows = table_('Quotes').rows.filter(function (q) {
+      return (mode_() !== 'Test' || isTest_(q['Quote No'])) && (!owned || owned.indexOf(root_(q['Quote No'])) >= 0);
+    });
+    const allItems = table_('Quote Items').rows;
+    const allPays = table_('Payments').rows;
     const hidePrices = same_(member.role, 'Project lead');
-    return {
-      quotes: rows.map(function (q) {
-        const out = Object.assign({}, q, { Date: crmDateOnly_(q.Date), 'Valid until': crmDateOnly_(q['Valid until']) });
-        if (hidePrices) {
-          ['List price', 'Discount', 'One-time', 'Setup', 'Monthly', 'GST amount', 'Total', 'Discount %', 'Discount note'].forEach(function (f) { delete out[f]; });
-        }
-        return out;
-      })
-    };
+    const outList = rows.map(function (q) {
+      const qItems = allItems.filter(function (i) { return same_(i['Quote No'], q['Quote No']); }).map(function (i) {
+        const obj = Object.assign({}, i);
+        if (hidePrices) { delete obj.Amount; delete obj['List price']; }
+        return obj;
+      });
+      const qPays = allPays.filter(function (p) { return same_(p['Quote No'], q['Quote No']); }).map(function (p) {
+        return {
+          payment: p.Payment,
+          share: Number(p['Share %'] || 0),
+          amount: hidePrices ? 0 : Number(p.Amount || 0),
+          when: p['Due when'] || '',
+          waits: yes_(p['Work waits']) ? 'Yes' : 'No'
+        };
+      });
+      const out = Object.assign({}, q, {
+        Date: crmDateOnly_(q.Date),
+        'Valid until': crmDateOnly_(q['Valid until']),
+        'Signed on': crmDateOnly_(q['Signed on']),
+        items: qItems,
+        payments: qPays
+      });
+      if (hidePrices) {
+        ['List price', 'Discount', 'One-time', 'Setup', 'Monthly', 'GST amount', 'Total', 'Discount %', 'Discount note'].forEach(function (f) { delete out[f]; });
+      }
+      return out;
+    });
+    if (action === 'crm.quote.get') {
+      const one = outList.filter(function (q) { return same_(q['Quote No'], data.quoteNo); }).pop();
+      if (!one) throw { code: 'NOT_FOUND', message: 'Quote not found' };
+      return { quote: one };
+    }
+    return { quotes: outList };
   }
 
   if (action === 'crm.quote.create' || action === 'crm.quote.revise') {
-    const opts = Object.assign({}, data.opts || {}, { createdBy: member.email });
+    const rawOpts = data.opts || {};
+    const opts = Object.assign({}, rawOpts, {
+      createdBy: member.email,
+      discount: rawOpts.discount !== undefined ? rawOpts.discount : (data.discountPct !== undefined ? data.discountPct : 0),
+      discountNote: rawOpts.discountNote !== undefined ? rawOpts.discountNote : (data.discountNote || ''),
+      gst: rawOpts.gst !== undefined ? rawOpts.gst : data.gstPct,
+      currency: rawOpts.currency !== undefined ? rawOpts.currency : (data.currency || 'INR'),
+      plan: rawOpts.plan !== undefined ? rawOpts.plan : data.paymentPlan,
+      payments: rawOpts.payments !== undefined ? rawOpts.payments : data.payments,
+      workingDays: rawOpts.workingDays !== undefined ? rawOpts.workingDays : data.workingDays,
+      extraDays: rawOpts.extraDays !== undefined ? rawOpts.extraDays : data.extraDays,
+      clientRequest: rawOpts.clientRequest !== undefined ? rawOpts.clientRequest : (data.clientRequest || ''),
+      revise: rawOpts.revise !== undefined ? rawOpts.revise : data.reviseQuoteNo,
+      parent: rawOpts.parent !== undefined ? rawOpts.parent : data.parentQuoteNo,
+      type: rawOpts.type !== undefined ? rawOpts.type : data.type,
+      leadId: rawOpts.leadId !== undefined ? rawOpts.leadId : data.leadId
+    });
     if (action === 'crm.quote.revise' && data.quoteNo) opts.revise = data.quoteNo;
     if (opts.revise) crmTestGuardQuote_(opts.revise);
     if (opts.parent) crmTestGuardQuote_(opts.parent);
-    check_({ client: data.client, items: data.items, opts: opts });
-    const no = createQuote_(data.client, data.items, opts);
-    crmLogEvent_('quote.created', no, '', 'Quote created: ' + no, { version: opts.revise ? 'revised' : 1 });
-    return { quoteNo: no };
+
+    const disc = Number(opts.discount || 0);
+    if (!same_(member.role, 'Owner')) {
+      const maxDisc = num_('Largest discount %', 30);
+      const freeDisc = num_('Discount needs a reason above %', 10);
+      if (disc > maxDisc) throw { code: 'FORBIDDEN', message: 'Discount exceeds maximum allowed (' + maxDisc + '%)' };
+      if (disc > freeDisc && !String(opts.discountNote || '').trim()) {
+        throw { code: 'BAD_INPUT', message: 'Discount above ' + freeDisc + '% needs a reason' };
+      }
+    }
+
+    const clientObj = data.client ? Object.assign({}, data.client, { notes: data.client.notes || data.internalNotes || '' }) : null;
+    const normItems = (data.items || []).map(function (i) {
+      return {
+        service: i.service,
+        item: i.item,
+        detail: i.detail || '',
+        billing: i.billing || 'One-time',
+        amount: Number(i.amount || 0),
+        listAmount: i.listAmount !== undefined ? Number(i.listAmount) : (i.listPrice !== undefined ? Number(i.listPrice) : Number(i.amount || 0)),
+        itemId: i.itemId || ''
+      };
+    });
+    check_({ client: clientObj, items: normItems, opts: opts });
+    const no = createQuote_(clientObj, normItems, opts);
+    const created = quote_(no);
+    crmLogEvent_('quote.created', no, '', 'Quote created: ' + no, { version: created.Version });
+    return { quoteNo: no, total: Number(created.Total || 0) };
+  }
+
+  if (action === 'crm.quote.approveDiscount') {
+    crmTestGuardQuote_(data.quoteNo);
+    const q = quote_(data.quoteNo);
+    update_('Quotes', q._row, { 'Discount note': String(q['Discount note'] || '') + ' [Approved by ' + member.email + ']' });
+    crmLogEvent_('quote.discountApproved', data.quoteNo, '', 'Discount approved by owner', {});
+    return { ok: true };
   }
 
   if (action === 'crm.quote.link') {
@@ -368,12 +658,40 @@ function crmHandleTeam_(action, b, member, scope) {
     return { token: rawToken, quoteNo: q['Quote No'], version: Number(q.Version || 1) };
   }
 
+  if (action === 'crm.plan.change') {
+    crmTestGuardQuote_(data.quoteNo);
+    if (!String(data.reason || '').trim()) throw { code: 'BAD_INPUT', message: 'Reason is required to change a payment plan' };
+    const q = quote_(data.quoteNo);
+    const unpaid = table_('Payments').rows.filter(function (p) { return same_(p['Quote No'], data.quoteNo) && Number(p.Received || 0) === 0 && p.Status !== 'Cancelled'; });
+    append_('Payment plan changes', {
+      Time: crmNowIso_(),
+      'Quote No': data.quoteNo,
+      Before: unpaid.map(function (p) { return p.Payment + ':' + p.Amount; }).join(', '),
+      After: JSON.stringify(data.payments || []),
+      Reason: data.reason,
+      'Approved by client on': crmDateOnly_(new Date()),
+      By: member.email
+    });
+    crmLogEvent_('plan.changed', data.quoteNo, '', 'Payment plan updated', { reason: data.reason });
+    return { ok: true };
+  }
+
   if (action === 'crm.payments.list') {
-    const rows = table_('Payments').rows.filter(function (p) { return mode_() !== 'Test' || isTest_(p['Quote No']); });
+    const owned = crmOwnedQuoteNos_(member, scope);
+    const rows = table_('Payments').rows.filter(function (p) {
+      return (mode_() !== 'Test' || isTest_(p['Quote No'])) && (!owned || owned.indexOf(root_(p['Quote No'])) >= 0);
+    });
+    const claims = crmSafeTable_('Client requests').filter(function (r) { return same_(r.Type, 'Payment claim') && same_(r.Status, 'Open'); });
     const hideAmounts = same_(member.role, 'Project lead');
     return {
       payments: rows.map(function (p) {
-        const out = Object.assign({}, p, { 'Due date': crmDateOnly_(p['Due date']), 'Last received on': crmDateOnly_(p['Last received on']) });
+        const claim = claims.find(function (c) { return String(c.Text || '').indexOf(p['Payment ID']) === 0; });
+        const out = Object.assign({}, p, {
+          'Due date': crmDateOnly_(p['Due date']),
+          'Last received on': crmDateOnly_(p['Last received on']),
+          Status: claim ? 'Client says paid' : p.Status,
+          clientClaimRef: claim ? String(claim.Text || '').split('|').slice(1).join('|').trim() : ''
+        });
         if (hideAmounts) {
           delete out.Amount; delete out.Received; delete out.Balance;
         }
@@ -387,52 +705,170 @@ function crmHandleTeam_(action, b, member, scope) {
     if (!parts.length) throw { code: 'BAD_INPUT', message: 'No payment parts specified' };
     const ref = String(data.reference || '').trim();
     const recRows = table_('Receipts').rows;
-    parts.forEach(function (part) {
+    const payDate = data.date ? new Date(data.date) : new Date();
+    const method = data.method || 'UPI';
+
+    const resolved = parts.map(function (part) {
       const pRow = table_('Payments').rows.find(function (x) { return same_(x['Payment ID'], part.paymentId); });
       if (!pRow) throw { code: 'NOT_FOUND', message: 'Payment not found: ' + part.paymentId };
       crmTestGuardQuote_(pRow['Quote No']);
       if (b.expect && parts.length === 1 && !crmCheckExpect_(pRow, b.expect)) {
         throw { code: 'CHANGED', message: 'This changed. Refresh and try again.' };
       }
+      const amt = Number(part.amount);
+      if (amt > 0 && amt > Number(pRow.Amount) - Number(pRow.Received || 0)) {
+        throw { code: 'BAD_INPUT', message: 'Amount exceeds balance for ' + part.paymentId };
+      }
       if (ref && recRows.some(function (r) { return same_(r.Reference, ref) && same_(r['Payment ID'], part.paymentId); })) {
         throw { code: 'DUPLICATE', message: 'This payment reference is already recorded' };
       }
+      return { part: part, row: pRow, amt: amt };
     });
+
+    const negParts = resolved.filter(function (x) { return x.amt < 0; });
+    const posParts = resolved.filter(function (x) { return x.amt > 0; });
     const results = [];
-    parts.forEach(function (part) {
-      const amt = Number(part.amount);
-      if (amt < 0) {
-        // Refund creates credit note and never reopens payment
-        const pRow = table_('Payments').rows.find(function (x) { return same_(x['Payment ID'], part.paymentId); });
-        append_('Credit notes', {
-          'Credit No': 'CN-' + Date.now(),
-          Date: crmDateOnly_(data.date || new Date()),
-          'Quote No': pRow['Quote No'],
-          'Payment ID': part.paymentId,
-          Amount: Math.abs(amt),
-          Reason: data.reason || 'Refund',
-          By: member.email
+    let lastInvNo = '';
+
+    negParts.forEach(function (x) {
+      append_('Credit notes', {
+        'Credit No': 'CN-' + Date.now(),
+        Date: crmDateOnly_(payDate),
+        'Quote No': x.row['Quote No'],
+        'Payment ID': x.part.paymentId,
+        Amount: Math.abs(x.amt),
+        Reason: data.reason || 'Refund',
+        By: member.email
+      });
+      crmLogEvent_('payment.refund', x.row['Quote No'], '', 'Credit note issued', { amount: Math.abs(x.amt), paymentId: x.part.paymentId });
+      results.push({ paymentId: x.part.paymentId, refunded: Math.abs(x.amt) });
+    });
+
+    if (posParts.length === 1) {
+      const x = posParts[0];
+      const got = receive_(x.part.paymentId, x.amt, payDate, method, ref);
+      const updated = table_('Payments').rows.find(function (r) { return same_(r['Payment ID'], x.part.paymentId); });
+      lastInvNo = (updated && updated['Invoice No']) || ref || 'REC';
+      results.push({ paymentId: x.part.paymentId, received: got });
+    } else if (posParts.length > 1) {
+      // Multi-part transfer: 1 receipt row per part, 1 combined invoice
+      const recRowNums = [];
+      let totalAmt = 0;
+      const labels = [];
+      posParts.forEach(function (x) {
+        const p = x.row;
+        const got = Number(p.Received || 0) + x.amt;
+        totalAmt += x.amt;
+        labels.push(p.Payment);
+        const recRow = append_('Receipts', {
+          Date: payDate,
+          'Payment ID': x.part.paymentId,
+          'Quote No': p['Quote No'],
+          Amount: x.amt,
+          Method: method,
+          Reference: ref,
+          'Recorded by': user_(),
+          'Recorded on': new Date()
         });
-        crmLogEvent_('payment.refund', pRow['Quote No'], '', 'Credit note issued', { amount: Math.abs(amt), paymentId: part.paymentId });
-        results.push({ paymentId: part.paymentId, refunded: Math.abs(amt) });
-      } else {
-        const got = receive_(part.paymentId, amt, data.date ? new Date(data.date) : new Date(), data.method || 'UPI', ref);
-        results.push({ paymentId: part.paymentId, received: got });
+        recRowNums.push(recRow);
+        update_('Payments', p._row, {
+          Received: got,
+          Balance: Number(p.Amount) - got,
+          'Last received on': payDate,
+          'Amount received now': '',
+          'Date received': '',
+          Method: method,
+          Reference: ref,
+          Confirm: false
+        });
+        results.push({ paymentId: x.part.paymentId, received: got });
+      });
+      const firstRow = posParts[0].row;
+      refreshPayments_(firstRow['Quote No']);
+      syncClient_(firstRow['Quote No']);
+      rebuildMain_();
+      const inv = invoice_(Object.assign({}, firstRow, { Payment: labels.join(' + ') }), totalAmt, payDate, method, ref);
+      lastInvNo = inv.no;
+      posParts.forEach(function (x) {
+        update_('Payments', x.row._row, { 'Invoice No': inv.no, 'Invoice PDF': inv.url });
+      });
+      recRowNums.forEach(function (rn) {
+        update_('Receipts', rn, { 'Invoice No': inv.no });
+      });
+      sendMail_('payment_received', firstRow['Quote No'], { payment_name: labels.join(' + '), amount: rs_(totalAmt), invoice_no: inv.no }, inv.pdf);
+      tryOpen_(firstRow['Quote No']);
+      if (projectPaid_(firstRow['Quote No'])) sendMail_('all_paid', firstRow['Quote No'], {});
+      log_('Payment received', posParts.map(function (x) { return x.part.paymentId; }).join(','), rs_(totalAmt) + ' ' + method + ' ' + ref);
+    }
+
+    // Mark matching payment claim requests done
+    crmSafeTable_('Client requests').filter(function (r) { return same_(r.Type, 'Payment claim') && same_(r.Status, 'Open'); }).forEach(function (r) {
+      if (posParts.some(function (x) { return String(r.Text || '').indexOf(x.part.paymentId) === 0; })) {
+        update_('Client requests', r._row, { Status: 'Done', Reply: 'Recorded ' + lastInvNo });
       }
     });
-    return { results: results };
+
+    return { receiptNo: lastInvNo, results: results };
   }
 
-  if (action === 'crm.projects.list') {
-    let rows = table_('Projects').rows.filter(function (p) { return mode_() !== 'Test' || isTest_(p['Quote No']); });
-    if (scope === 'Assigned') rows = rows.filter(function (p) { return !p.Owner || String(p.Owner).toLowerCase().indexOf(member.email.toLowerCase()) >= 0 || String(p.Owner).toLowerCase().indexOf(member.name.toLowerCase()) >= 0; });
-    return { projects: rows };
+  if (action === 'crm.payment.request') {
+    const pRow = table_('Payments').rows.find(function (x) { return same_(x['Payment ID'], data.paymentId); });
+    if (!pRow) throw { code: 'NOT_FOUND', message: 'Payment not found' };
+    crmTestGuardQuote_(pRow['Quote No']);
+    sendMail_('payment_due', pRow['Quote No'], { payment_name: pRow.Payment, amount: rs_(Number(pRow.Amount) - Number(pRow.Received || 0)) });
+    crmLogEvent_('payment.requested', pRow['Quote No'], '', 'Payment reminder sent: ' + pRow['Payment ID'], {});
+    return { ok: true };
   }
 
-  if (action === 'crm.project.step') {
+  if (action === 'crm.projects.list' || action === 'crm.project.get') {
+    const owned = crmOwnedQuoteNos_(member, scope);
+    let rows = table_('Projects').rows.filter(function (p) {
+      return (mode_() !== 'Test' || isTest_(p['Quote No'])) && (!owned || owned.indexOf(root_(p['Quote No'])) >= 0);
+    });
+    const allChecklist = crmSafeTable_('Checklist');
+    const allChanges = crmSafeTable_('Changes');
+    const allDesigns = crmSafeTable_('Design versions');
+    const allMessages = crmSafeTable_('Messages');
+
+    const enriched = rows.map(function (p) {
+      const qNo = p['Quote No'];
+      return Object.assign({}, p, {
+        'Current launch date': crmDateOnly_(p['Current launch date']),
+        'Support ends': crmDateOnly_(p['Support ends']),
+        checklist: allChecklist.filter(function (c) { return same_(c['Quote No'], qNo); }),
+        changes: allChanges.filter(function (c) { return same_(c['Quote No'], qNo); }),
+        designs: allDesigns.filter(function (d) { return same_(d['Quote No'], qNo); }),
+        messages: allMessages.filter(function (m) { return same_(m['Quote No'], qNo); })
+      });
+    });
+    if (action === 'crm.project.get') {
+      const one = enriched.find(function (p) { return same_(p['Quote No'], data.quoteNo); });
+      if (!one) throw { code: 'NOT_FOUND', message: 'Project not found' };
+      return { project: one };
+    }
+    return { projects: enriched };
+  }
+
+  if (action === 'crm.project.step' || action === 'crm.project.message') {
     crmTestGuardQuote_(data.quoteNo);
     const p = project_(data.quoteNo);
     if (!p) throw { code: 'NOT_FOUND', message: 'Project not found' };
+    if (data.msg || action === 'crm.project.message') {
+      const m = data.msg || data;
+      append_('Messages', {
+        Time: crmNowIso_(),
+        'Quote No': data.quoteNo,
+        'Lead ID': '',
+        From: m.from || member.name,
+        Type: m.type || 'Information',
+        Text: m.text || '',
+        'File link': m.fileLink || '',
+        'Checklist item': m.checklistItem || '',
+        By: member.email
+      });
+      crmLogEvent_('project.message', data.quoteNo, '', 'Message logged', {});
+      return { message: 'Message logged' };
+    }
     if (!crmCheckExpect_(p, b.expect)) throw { code: 'CHANGED', message: 'This changed. Refresh and try again.' };
     const msg = act_(data.quoteNo, data.step);
     crmLogEvent_('project.step', data.quoteNo, '', data.step + ': ' + msg, { step: data.step });
@@ -449,16 +885,44 @@ function crmHandleTeam_(action, b, member, scope) {
     return { ok: true };
   }
 
-  if (action === 'crm.project.cancel') {
+  if (action === 'crm.project.cancel' || action === 'crm.project.refund') {
     crmTestGuardQuote_(data.quoteNo);
     if (!String(data.reason || '').trim()) throw { code: 'BAD_INPUT', message: 'Reason is required to cancel' };
     const p = project_(data.quoteNo);
     if (!p) throw { code: 'NOT_FOUND', message: 'Project not found' };
-    table_('Payments').rows.filter(function (x) { return same_(root_(x['Quote No']), root_(data.quoteNo)) && Number(x.Amount) - Number(x.Received || 0) > 0; }).forEach(function (x) {
+    const rootNo = root_(data.quoteNo);
+    const pays = table_('Payments').rows.filter(function (x) { return same_(root_(x['Quote No']), rootNo); });
+    pays.filter(function (x) { return Number(x.Amount) - Number(x.Received || 0) > 0; }).forEach(function (x) {
       update_('Payments', x._row, { Status: 'Cancelled' });
     });
+
+    const rule = data.refundRule || 'client_cancel';
+    if (rule === 'adspeek_fail') {
+      pays.filter(function (x) { return Number(x.Received || 0) > 0; }).forEach(function (x) {
+        append_('Credit notes', {
+          'Credit No': 'CN-' + Date.now() + '-' + x['Payment ID'],
+          Date: crmDateOnly_(new Date()),
+          'Quote No': x['Quote No'],
+          'Payment ID': x['Payment ID'],
+          Amount: Number(x.Received || 0),
+          Reason: data.reason,
+          By: member.email
+        });
+      });
+    } else if (rule === 'dispute' && Number(data.refundAmount || 0) > 0) {
+      append_('Credit notes', {
+        'Credit No': 'CN-' + Date.now(),
+        Date: crmDateOnly_(new Date()),
+        'Quote No': data.quoteNo,
+        'Payment ID': (pays[0] && pays[0]['Payment ID']) || '',
+        Amount: Number(data.refundAmount || 0),
+        Reason: data.reason,
+        By: member.email
+      });
+    }
+
     stage_(data.quoteNo, 'Closed', 'Cancelled: ' + data.reason, 'Nobody', member.email);
-    crmLogEvent_('project.cancelled', data.quoteNo, '', 'Project cancelled: ' + data.reason, { refundRule: data.refundRule || 'client_cancel' });
+    crmLogEvent_('project.cancelled', data.quoteNo, '', 'Project cancelled: ' + data.reason, { refundRule: rule });
     return { status: 'Closed' };
   }
 
@@ -475,16 +939,261 @@ function crmHandleTeam_(action, b, member, scope) {
     return { ok: true };
   }
 
-  if (action === 'crm.overview') {
-    return { rev: getRev_(), mode: mode_(), role: member.role };
+  if (action === 'crm.change.add') {
+    crmTestGuardQuote_(data.quoteNo);
+    const p = project_(data.quoteNo);
+    if (!p) throw { code: 'NOT_FOUND', message: 'Project not found' };
+    const row = {
+      Date: crmDateOnly_(new Date()),
+      'Quote No': data.quoteNo,
+      Business: p.Business || '',
+      'What was asked': data.whatWasAsked || '',
+      'Asked by': data.askedBy || member.name,
+      Type: data.type || 'Small fix',
+      'What happens': data.type === 'Paid extra' ? 'Quote required' : 'Included',
+      'Extra price (\u20B9)': Number(data.extraPrice || 0),
+      Status: data.type === 'Paid extra' ? 'Quote pending' : 'Open',
+      Notes: data.notes || ''
+    };
+    append_('Changes', row);
+    crmLogEvent_('change.added', data.quoteNo, '', 'Change logged: ' + row['What was asked'], {});
+    return { ok: true };
   }
 
-  if (action === 'crm.clients.list') {
-    let rows = table_('Clients').rows.filter(function (c) { return mode_() !== 'Test' || isTest_(c.Projects); });
-    return { clients: rows };
+  if (action === 'crm.change.decide') {
+    crmTestGuardQuote_(data.quoteNo);
+    const rows = table_('Changes').rows.filter(function (r) { return same_(r['Quote No'], data.quoteNo); });
+    const target = rows[Number(data.index || 0)] || rows[rows.length - 1];
+    if (!target) throw { code: 'NOT_FOUND', message: 'Change not found' };
+    update_('Changes', target._row, { Status: data.status || 'Approved', Notes: data.notes || target.Notes || '' });
+    return { ok: true };
   }
 
-  return { ok: true };
+  if (action === 'crm.design.send') {
+    crmTestGuardQuote_(data.quoteNo);
+    const p = project_(data.quoteNo);
+    if (!p) throw { code: 'NOT_FOUND', message: 'Project not found' };
+    if (!yes_(p['Content complete'])) throw { code: 'BAD_INPUT', message: 'Complete content first' };
+    const existing = crmSafeTable_('Design versions').filter(function (d) { return same_(d['Quote No'], data.quoteNo); });
+    const nextV = existing.length + 1;
+    append_('Design versions', {
+      'Quote No': data.quoteNo,
+      Version: nextV,
+      Link: data.link || '',
+      'Sent on': crmDateOnly_(new Date()),
+      Status: 'Waiting',
+      'Client comment': '',
+      'Decided by': '',
+      'Decided on': ''
+    });
+    const msg = act_(data.quoteNo, 'Send design');
+    crmLogEvent_('design.sent', data.quoteNo, '', 'Design v' + nextV + ' sent', { link: data.link });
+    return { version: nextV, message: msg };
+  }
+
+  if (action === 'crm.missing.draft' || action === 'crm.missing.send') {
+    crmTestGuardQuote_(data.quoteNo);
+    const missing = crmSafeTable_('Checklist').filter(function (c) { return same_(c['Quote No'], data.quoteNo) && same_(c.Owner, 'Client') && c.Status === 'Pending'; });
+    const draft = 'Pending items for ' + data.quoteNo + ': ' + (missing.map(function (m) { return m.Item; }).join(', ') || 'None');
+    if (action === 'crm.missing.send') {
+      sendMail_('missing_content', data.quoteNo, { missing_items: missing.map(function (m) { return m.Item; }).join(', ') });
+      crmLogEvent_('missing.sent', data.quoteNo, '', 'Missing content reminder sent', {});
+    }
+    return { draft: draft, count: missing.length };
+  }
+
+  if (action === 'crm.clients.list' || action === 'crm.client.get') {
+    const owned = crmOwnedQuoteNos_(member, scope);
+    let rows = table_('Clients').rows.filter(function (c) {
+      if (mode_() === 'Test' && !isTest_(c.Projects)) return false;
+      if (owned) {
+        const cProjs = String(c.Projects || '').split(',').map(function (x) { return root_(x.trim()); }).filter(Boolean);
+        return cProjs.some(function (p) { return owned.indexOf(p) >= 0; });
+      }
+      return true;
+    });
+    const contacts = crmSafeTable_('Contacts');
+    const out = rows.map(function (c) {
+      return Object.assign({}, c, {
+        'Client since': crmDateOnly_(c['Client since']),
+        contacts: contacts.filter(function (ct) { return same_(ct['Client ID'], c['Client ID']); })
+      });
+    });
+    if (action === 'crm.client.get') {
+      const one = out.find(function (c) { return same_(c['Client ID'], data.clientId); });
+      if (!one) throw { code: 'NOT_FOUND', message: 'Client not found' };
+      return { client: one };
+    }
+    return { clients: out };
+  }
+
+  if (action === 'crm.client.save') {
+    const cRow = table_('Clients').rows.find(function (c) { return same_(c['Client ID'], data.clientId); });
+    if (!cRow) throw { code: 'NOT_FOUND', message: 'Client not found' };
+    if (data.contact) {
+      const ct = data.contact;
+      append_('Contacts', {
+        'Client ID': data.clientId,
+        Email: ct.email || '',
+        Name: ct.name || '',
+        Phone: ct.phone || '',
+        Role: ct.role || 'Colleague',
+        'Main approver': ct.mainApprover ? 'Yes' : 'No',
+        Status: ct.status || 'Active',
+        'Added on': crmDateOnly_(new Date()),
+        'Added by': member.email
+      });
+      crmLogEvent_('client.contactAdded', '', data.clientId, 'Contact added: ' + (ct.name || ct.email), {});
+    }
+    return { ok: true };
+  }
+
+  if (action === 'crm.clientAccess.add' || action === 'crm.clientAccess.off') {
+    if (action === 'crm.clientAccess.add') {
+      append_('Client access', {
+        'Client ID': data.clientId,
+        Email: String(data.email || '').toLowerCase(),
+        Name: data.name || '',
+        Level: data.level || 'Viewer',
+        Status: 'Active',
+        'Session version': 1,
+        'Added by': member.email,
+        'Added on': crmDateOnly_(new Date()),
+        'Last active': ''
+      });
+    } else {
+      const row = table_('Client access').rows.find(function (r) { return same_(r['Client ID'], data.clientId) && same_(r.Email, data.email); });
+      if (!row) throw { code: 'NOT_FOUND', message: 'Access entry not found' };
+      update_('Client access', row._row, { Status: 'Off', 'Session version': Number(row['Session version'] || 1) + 1 });
+    }
+    return { ok: true };
+  }
+
+  if (action === 'crm.expenses.list') {
+    const rows = crmSafeTable_('Expenses').map(function (e, idx) {
+      return Object.assign({}, e, { id: e.ID || e['Expense ID'] || ('EXP-' + (idx + 1)), Date: crmDateOnly_(e.Date) });
+    });
+    return { expenses: rows };
+  }
+
+  if (action === 'crm.expenses.add') {
+    const id = 'EXP-' + (crmSafeTable_('Expenses').length + 1);
+    append_('Expenses', {
+      ID: id,
+      Date: data.date || crmDateOnly_(new Date()),
+      Item: data.item || '',
+      Category: data.category || 'Other',
+      Amount: Number(data.amount || 0),
+      'Quote No': data.quoteNo || '',
+      Vendor: data.vendor || '',
+      'Paid from': data.paidFrom || '',
+      'Repeats monthly': data.repeatsMonthly ? 'Yes' : 'No',
+      'GST claimable': data.gstClaimable ? 'Yes' : 'No'
+    });
+    return { id: id };
+  }
+
+  if (action === 'crm.reports.get' || action === 'crm.monthly.list') {
+    const payments = table_('Payments').rows.filter(function (p) { return mode_() !== 'Test' || isTest_(p['Quote No']); });
+    const expenses = crmSafeTable_('Expenses');
+    return { payments: payments, expenses: expenses };
+  }
+
+  if (action === 'crm.settings.get') {
+    const s = rules_();
+    const plans = uniq_(table_('Payment plans').rows.map(function (r) { return r.Plan; })).map(function (n) {
+      return {
+        name: n,
+        payments: planRows_(n).map(function (r) {
+          return {
+            payment: r.Payment,
+            share: Number(r['Share %'] || 0),
+            amount: Number(r['Fixed amount'] || 0),
+            when: r['Due when'] || '',
+            waits: yes_(r['Work waits']) ? 'Yes' : 'No'
+          };
+        })
+      };
+    });
+    const services = table_('Prices').rows.filter(function (r) { return r['Item ID']; }).map(function (r) {
+      return {
+        service: r.Service,
+        itemId: r['Item ID'],
+        name: r.Item,
+        billing: r.Billing || 'One-time',
+        price: Number(r.Price || 0),
+        active: !same_(r.Active, 'No')
+      };
+    });
+    const team = table_('Team').rows.map(function (t) {
+      return {
+        email: t.Email,
+        name: t.Name,
+        role: t.Role,
+        status: same_(t.Status, 'Active') ? 'Active' : 'Off',
+        sessionVersion: Number(t['Session version'] || 1)
+      };
+    });
+    let sysRows = crmSafeTable_('Systems');
+    if (!sysRows.length) sysRows = crmDefaultSystems_();
+    const systems = sysRows.map(function (sy) {
+      return {
+        key: String(sy.Key || ''),
+        name: String(sy.Name || ''),
+        menuGroup: String(sy['Menu group'] || 'Work'),
+        route: String(sy.Route || '/crm'),
+        status: sy.Status === 'Off' ? 'Off' : (sy.Status === 'Test' ? 'Test' : 'On'),
+        roles: String(sy.Roles || '').split(',').map(function (x) { return x.trim(); }).filter(Boolean)
+      };
+    });
+    return {
+      mode: mode_(),
+      normalPlan: s['Normal payment plan'] || 'Standard',
+      defaultGst: num_('Default GST %', 0),
+      freeDiscount: num_('Discount needs a reason above %', 10),
+      largestDiscount: num_('Largest discount %', 30),
+      silentDaysAlert: num_('Silent client alert (days)', 10),
+      backupEmail: String(s['Backup email'] || ''),
+      paymentPlans: plans,
+      services: services,
+      team: team,
+      systems: systems
+    };
+  }
+
+  if (action === 'crm.settings.save') {
+    if (data.normalPlan !== undefined) setRule_('Normal payment plan', data.normalPlan);
+    if (data.defaultGst !== undefined) setRule_('Default GST %', data.defaultGst);
+    if (data.freeDiscount !== undefined) setRule_('Discount needs a reason above %', data.freeDiscount);
+    if (data.largestDiscount !== undefined) setRule_('Largest discount %', data.largestDiscount);
+    if (data.silentDaysAlert !== undefined) setRule_('Silent client alert (days)', data.silentDaysAlert);
+    if (data.backupEmail !== undefined) setRule_('Backup email', data.backupEmail);
+    return { ok: true };
+  }
+
+  if (action === 'crm.team.list') return { team: table_('Team').rows };
+  if (action === 'crm.team.save') {
+    const existing = table_('Team').rows.find(function (t) { return same_(t.Email, data.email); });
+    if (existing) {
+      const nextVer = (data.status === 'Off' || (data.role && !same_(data.role, existing.Role)))
+        ? Number(existing['Session version'] || 1) + 1
+        : Number(existing['Session version'] || 1);
+      update_('Team', existing._row, {
+        Name: data.name !== undefined ? data.name : existing.Name,
+        Role: data.role !== undefined ? data.role : existing.Role,
+        Status: data.status !== undefined ? data.status : existing.Status,
+        'Session version': nextVer
+      });
+    } else {
+      append_('Team', { Email: data.email, Name: data.name || data.email, Role: data.role || 'Sales', Status: data.status || 'Active', 'Session version': 1, 'Added on': crmDateOnly_(new Date()), 'Last active': '', Notes: '' });
+    }
+    return { ok: true };
+  }
+
+  if (action === 'crm.services.list') return { services: table_('Prices').rows };
+  if (action === 'crm.systems.list') return { systems: crmSafeTable_('Systems') };
+
+  throw { code: 'BAD_INPUT', message: 'Unknown action: ' + action };
 }
 
 function crmHandleClient_(action, b, actor) {
@@ -510,14 +1219,22 @@ function crmHandleClient_(action, b, actor) {
       if (e && e.code === 'LIMIT') throw e;
     }
 
-    let accessRows = [];
-    try { accessRows = table_('Client access').rows; } catch (e) {}
+    let accessRows = crmSafeTable_('Client access');
     const match = accessRows.find(function (r) { return same_(r.Email, email) && same_(r.Status, 'Active'); });
     if (match) {
       const code = String(Math.floor(100000 + Math.random() * 900000));
       const payload = JSON.stringify({ hash: crmHash_(email + ':' + code), exp: Date.now() + 600000, tries: 0, clientId: match['Client ID'], name: match.Name });
       cache.put('otp_' + crmHash_(email), payload, 600);
-      GmailApp.sendEmail(email, 'Your AdsPeek sign-in code: ' + code, 'Your 6-digit code is ' + code + '. Valid for 10 minutes.');
+      const m = mode_();
+      if (m === 'Live') {
+        GmailApp.sendEmail(email, 'Your AdsPeek sign-in code: ' + code, 'Your 6-digit code is ' + code + '. Valid for 10 minutes.');
+      } else if (m === 'Test') {
+        const ownerEmail = PropertiesService.getScriptProperties().getProperty('CRM_OWNER_EMAIL') || user_();
+        if (ownerEmail) {
+          GmailApp.sendEmail(ownerEmail, '[TEST for ' + email + '] Your AdsPeek sign-in code: ' + code, 'Your 6-digit code is ' + code + '. Valid for 10 minutes.');
+        }
+      }
+      // Copy mode: never send any email
     }
     return { message: 'If this email is registered, a code is on its way.' };
   }
@@ -543,14 +1260,39 @@ function crmHandleClient_(action, b, actor) {
   // Authenticated client actions: clientId comes ONLY from session actor, never data.clientId
   const sessionClientId = String(actor.clientId || '');
   if (!sessionClientId) throw { code: 'UNAUTHORISED', message: 'Sign in required' };
+  if (actor.email) {
+    const accessRow = crmSafeTable_('Client access').find(function (r) {
+      return same_(r['Client ID'], sessionClientId) && same_(r.Email, actor.email);
+    });
+    if (accessRow && !same_(accessRow.Status, 'Active')) {
+      throw { code: 'UNAUTHORISED', message: 'Your access was turned off' };
+    }
+  }
   const cRow = table_('Clients').rows.find(function (c) { return same_(c['Client ID'], sessionClientId); });
   if (!cRow) throw { code: 'NOT_FOUND', message: 'Client not found' };
-  const myProjects = String(cRow.Projects || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+  const myProjects = String(cRow.Projects || '').split(',').map(function (s) { return root_(s.trim()); }).filter(Boolean);
 
   if (action === 'client.home') {
-    const projects = table_('Projects').rows.filter(function (p) { return myProjects.indexOf(root_(p['Quote No'])) >= 0; });
+    const allChecklist = crmSafeTable_('Checklist');
+    const allDesigns = crmSafeTable_('Design versions');
+    const allChanges = crmSafeTable_('Changes');
+    const allMessages = crmSafeTable_('Messages');
+    const projects = table_('Projects').rows.filter(function (p) { return myProjects.indexOf(root_(p['Quote No'])) >= 0; }).map(function (p) {
+      const qNo = p['Quote No'];
+      return Object.assign({}, p, {
+        'Current launch date': crmDateOnly_(p['Current launch date']),
+        'Support ends': crmDateOnly_(p['Support ends']),
+        checklist: allChecklist.filter(function (c) { return same_(c['Quote No'], qNo); }),
+        designs: allDesigns.filter(function (d) { return same_(d['Quote No'], qNo); }),
+        changes: allChanges.filter(function (c) { return same_(c['Quote No'], qNo); }),
+        messages: allMessages.filter(function (m) { return same_(m['Quote No'], qNo); })
+      });
+    });
     const payments = table_('Payments').rows.filter(function (p) { return myProjects.indexOf(root_(p['Quote No'])) >= 0 && yes_(p.Agreed); });
-    return { client: { clientId: cRow['Client ID'], business: cRow.Business, name: cRow['Client name'] }, projects: projects, payments: payments };
+    const quotes = table_('Quotes').rows.filter(function (q) { return myProjects.indexOf(root_(q['Quote No'])) >= 0; });
+    const contacts = crmSafeTable_('Contacts').filter(function (ct) { return same_(ct['Client ID'], sessionClientId); });
+    const clientObj = Object.assign({}, cRow, { clientId: cRow['Client ID'], 'Client since': crmDateOnly_(cRow['Client since']), contacts: contacts });
+    return { client: clientObj, projects: projects, payments: payments, quotes: quotes };
   }
 
   if (action === 'client.todo.sent') {
@@ -568,12 +1310,72 @@ function crmHandleClient_(action, b, actor) {
     if (myProjects.indexOf(root_(qNo)) < 0) throw { code: 'FORBIDDEN', message: 'Not your project' };
     const access = table_('Client access').rows.find(function (r) { return same_(r['Client ID'], sessionClientId) && same_(r.Email, actor.email); });
     if (!access || !same_(access.Level, 'Approver')) throw { code: 'FORBIDDEN', message: 'Only the main approver can approve' };
+    const designs = crmSafeTable_('Design versions').filter(function (d) { return same_(d['Quote No'], qNo); });
+    const latest = designs[designs.length - 1];
+    if (latest) {
+      update_('Design versions', latest._row, {
+        Status: data.decision === 'approve' ? 'Approved' : 'Changes requested',
+        'Client comment': data.comment || '',
+        'Decided by': actor.email || '',
+        'Decided on': crmDateOnly_(new Date())
+      });
+    }
     if (data.decision === 'approve') act_(qNo, 'Design approved');
     else act_(qNo, 'Change requested');
     return { ok: true };
   }
 
-  return { ok: true };
+  if (action === 'client.request.add') {
+    if (data.type === 'Payment claim') {
+      const pRow = table_('Payments').rows.find(function (p) { return same_(p['Payment ID'], data.paymentId); });
+      if (!pRow || myProjects.indexOf(root_(pRow['Quote No'])) < 0) {
+        throw { code: 'FORBIDDEN', message: 'Not your payment' };
+      }
+      append_('Client requests', {
+        Time: crmNowIso_(),
+        'Quote No': pRow['Quote No'],
+        'Client ID': sessionClientId,
+        Type: 'Payment claim',
+        Text: String(data.paymentId || '') + ' | ' + String(data.reference || ''),
+        Status: 'Open',
+        Reply: '',
+        'Linked quote': ''
+      });
+      crmLogEvent_('client.paymentClaim', pRow['Quote No'], sessionClientId, 'Client reported payment ' + data.paymentId, {});
+      return { ok: true };
+    }
+    const qNo = String(data.quoteNo || myProjects[0] || '');
+    if (qNo && myProjects.indexOf(root_(qNo)) < 0) throw { code: 'FORBIDDEN', message: 'Not your project' };
+    append_('Client requests', {
+      Time: crmNowIso_(),
+      'Quote No': qNo,
+      'Client ID': sessionClientId,
+      Type: data.type || 'Request',
+      Text: String(data.text || ''),
+      Status: 'Open',
+      Reply: '',
+      'Linked quote': ''
+    });
+    crmLogEvent_('client.requestAdded', qNo, sessionClientId, 'Client added request', {});
+    return { ok: true };
+  }
+
+  if (action === 'client.colleague.add') {
+    append_('Contacts', {
+      'Client ID': sessionClientId,
+      Email: data.email || '',
+      Name: data.name || '',
+      Phone: data.phone || '',
+      Role: data.role || 'Colleague',
+      'Main approver': 'No',
+      Status: 'Active',
+      'Added on': crmDateOnly_(new Date()),
+      'Added by': actor.email || 'client'
+    });
+    return { ok: true };
+  }
+
+  throw { code: 'BAD_INPUT', message: 'Unknown client action: ' + action };
 }
 
 function crmHandleLink_(action, b) {
@@ -591,7 +1393,37 @@ function crmHandleLink_(action, b) {
   }
 
   if (action === 'link.quote.get') {
-    return { quote: q, items: items_(q['Quote No']), payments: table_('Payments').rows.filter(function (p) { return same_(p['Quote No'], q['Quote No']); }) };
+    const publicQuote = {
+      'Quote No': q['Quote No'],
+      Version: Number(q.Version || 1),
+      Type: q.Type || 'New',
+      'Parent No': q['Parent No'] || '',
+      Date: crmDateOnly_(q.Date),
+      Status: q.Status || 'Quote sent',
+      'Client name': q['Client name'] || '',
+      Business: q.Business || '',
+      'What the client asked for': q['What the client asked for'] || '',
+      'List price': Number(q['List price'] || 0),
+      Discount: Number(q.Discount || 0),
+      'One-time': Number(q['One-time'] || 0),
+      Setup: Number(q.Setup || 0),
+      Monthly: Number(q.Monthly || 0),
+      'GST %': Number(q['GST %'] || 0),
+      'GST amount': Number(q['GST amount'] || 0),
+      Total: Number(q.Total || 0),
+      Currency: q.Currency || 'INR',
+      'Payment plan': q['Payment plan'] || 'Standard',
+      'Working days': Number(q['Working days'] || 0),
+      'Extra days': Number(q['Extra days'] || 0),
+      'Valid until': crmDateOnly_(q['Valid until']),
+      'Signed on': crmDateOnly_(q['Signed on']),
+      'Signed by': q['Signed by'] || ''
+    };
+    return {
+      quote: publicQuote,
+      items: items_(q['Quote No']),
+      payments: table_('Payments').rows.filter(function (p) { return same_(p['Quote No'], q['Quote No']); })
+    };
   }
 
   if (action === 'link.quote.accept') {
@@ -603,7 +1435,22 @@ function crmHandleLink_(action, b) {
     return { message: msg, version: Number(q.Version || 1) };
   }
 
-  return { ok: true };
+  if (action === 'link.quote.askChange') {
+    append_('Client requests', {
+      Time: crmNowIso_(),
+      'Quote No': q['Quote No'],
+      'Client ID': '',
+      Type: 'Quote change',
+      Text: String(data.text || ''),
+      Status: 'Open',
+      Reply: '',
+      'Linked quote': ''
+    });
+    crmLogEvent_('quote.changeAsked', q['Quote No'], '', 'Client asked for quote change', {});
+    return { ok: true };
+  }
+
+  throw { code: 'BAD_INPUT', message: 'Unknown link action: ' + action };
 }
 
 function crmSetupPreview() {
@@ -644,7 +1491,6 @@ function crmSetupRun_(preview) {
   });
 
   if (!preview) {
-    // Seed Roles if empty
     try {
       if (table_('Roles').rows.length === 0) {
         appendMany_('Roles', crmDefaultRoles_());
@@ -652,7 +1498,20 @@ function crmSetupRun_(preview) {
       }
     } catch (e) {}
 
-    // Seed Owner in Team if empty
+    try {
+      if (table_('Systems').rows.length === 0) {
+        appendMany_('Systems', crmDefaultSystems_());
+        report.push('SEEDED Systems (' + crmDefaultSystems_().length + ' rows)');
+      }
+    } catch (e) {}
+
+    try {
+      if (table_('Service steps').rows.length === 0) {
+        appendMany_('Service steps', crmDefaultServiceSteps_());
+        report.push('SEEDED Service steps (' + crmDefaultServiceSteps_().length + ' rows)');
+      }
+    } catch (e) {}
+
     try {
       if (table_('Team').rows.length === 0) {
         const ownerEmail = PropertiesService.getScriptProperties().getProperty('CRM_OWNER_EMAIL') || user_();
@@ -703,6 +1562,7 @@ function importRun() {
   crmInit_();
   const rows = crmImportRows_();
   const existingQuotes = table_('Quotes').rows;
+  const existingClients = table_('Clients').rows;
   const added = [];
   rows.forEach(function (r, idx) {
     if (String(r.Confirm || '').trim().toLowerCase() !== 'yes') return;
@@ -710,20 +1570,91 @@ function importRun() {
     if (!biz || !r.Total) return;
     const oldNo = 'OLD-' + String(idx + 1).padStart(4, '0');
     if (existingQuotes.some(function (q) { return same_(q['Quote No'], oldNo); })) return;
+    const total = Number(r.Total || 0);
+    const received = Number(r.Received || 0);
+    const balance = Math.max(0, total - received);
     const invNo = String(r['Invoice No'] || '').trim();
     const invNote = invNo ? ('Old invoice ' + invNo + ' (' + crmDateOnly_(r.Date || new Date()) + ')') : '';
+    const clientName = r['Client name'] || biz;
+    const email = r.Email || '';
+    const whatsapp = r.WhatsApp || r.Phone || '';
+
     append_('Quotes', {
       'Quote No': oldNo,
       Version: 1,
       Type: 'New',
       Date: r.Date || new Date(),
       Status: 'Won',
-      'Client name': r['Client name'] || biz,
+      'Client name': clientName,
       Business: biz,
-      Email: r.Email || '',
-      Total: Number(r.Total || 0),
+      Email: email,
+      WhatsApp: whatsapp,
+      Total: total,
       'Internal notes': invNote
     });
+
+    if (!existingClients.some(function (c) { return same_(c.Business, biz); })) {
+      const cid = 'C-OLD-' + String(idx + 1).padStart(4, '0');
+      append_('Clients', {
+        'Client ID': cid,
+        'Client name': clientName,
+        Business: biz,
+        Email: email,
+        WhatsApp: whatsapp,
+        Status: 'Active',
+        'Client since': crmDateOnly_(r.Date || new Date()),
+        Projects: oldNo,
+        Value: total,
+        Received: received,
+        'Due now': balance,
+        Overdue: 0,
+        'Still to come': 0
+      });
+    }
+
+    append_('Projects', {
+      'Quote No': oldNo,
+      Business: biz,
+      Client: clientName,
+      Stage: r.Stage || (balance > 0 ? 'Launch' : 'Support'),
+      'Waiting on': balance > 0 ? 'Client' : 'Nobody',
+      'Next step': balance > 0 ? 'Collect balance' : 'Imported history',
+      Services: r.Service || 'Shopify store',
+      Owner: r.Owner || ''
+    });
+
+    const payId = oldNo + '-1';
+    append_('Payments', {
+      'Payment ID': payId,
+      'Quote No': oldNo,
+      Business: biz,
+      Payment: 'Imported balance',
+      'Share %': 100,
+      Amount: total,
+      'Due when': 'Imported',
+      'Due date': crmDateOnly_(r.Date || new Date()),
+      'Work waits': 'No',
+      Received: received,
+      Balance: balance,
+      Status: balance <= 0 ? 'Paid' : (received > 0 ? 'Part received' : 'Due now'),
+      Agreed: 'Yes',
+      'Invoice No': invNo
+    });
+
+    if (received > 0) {
+      append_('Receipts', {
+        Date: r.Date || new Date(),
+        'Payment ID': payId,
+        'Quote No': oldNo,
+        Amount: received,
+        Method: r.Method || 'Imported',
+        Reference: invNo || oldNo,
+        'Invoice No': invNo,
+        'Recorded by': user_(),
+        'Recorded on': new Date()
+      });
+    }
+
     if (invNo) {
       append_('Invoices', {
         'Invoice No': invNo,
@@ -731,11 +1662,11 @@ function importRun() {
         'Quote No': oldNo,
         Type: 'History',
         Client: biz,
-        Email: r.Email || '',
-        Total: Number(r.Total || 0),
-        'Amount paid': Number(r.Received || 0),
-        Balance: Number(r.Total || 0) - Number(r.Received || 0),
-        Status: 'Paid'
+        Email: email,
+        Total: total,
+        'Amount paid': received,
+        Balance: balance,
+        Status: balance <= 0 ? 'Paid' : 'Part paid'
       });
     }
     added.push(oldNo);
@@ -753,6 +1684,18 @@ function importUndo() {
   table_('Quotes').rows.filter(function (q) { return /^OLD-/.test(String(q['Quote No'])); }).forEach(function (q) {
     update_('Quotes', q._row, { Status: 'Off' });
     n++;
+  });
+  table_('Clients').rows.filter(function (c) { return /^C-OLD-/.test(String(c['Client ID'])); }).forEach(function (c) {
+    update_('Clients', c._row, { Status: 'Off' });
+  });
+  table_('Projects').rows.filter(function (p) { return /^OLD-/.test(String(p['Quote No'])); }).forEach(function (p) {
+    update_('Projects', p._row, { Stage: 'Closed', 'Next step': 'Off' });
+  });
+  table_('Payments').rows.filter(function (p) { return /^OLD-/.test(String(p['Quote No'])); }).forEach(function (p) {
+    update_('Payments', p._row, { Status: 'Off' });
+  });
+  table_('Invoices').rows.filter(function (i) { return /^OLD-/.test(String(i['Quote No'])); }).forEach(function (i) {
+    update_('Invoices', i._row, { Status: 'Off' });
   });
   return n + ' imported quotes marked Off';
 }

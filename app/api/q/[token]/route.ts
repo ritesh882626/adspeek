@@ -16,7 +16,8 @@ export async function GET(
   const { token } = await params;
   try {
     const result = await getCrmData().getQuoteByLink(token);
-    return NextResponse.json({ ok: true, ...result });
+    const { internalNotes: _internalNotes, discountNote: _discountNote, ...safeQuote } = result.quote;
+    return NextResponse.json({ ok: true, ...result, quote: safeQuote });
   } catch (err) {
     return NextResponse.json(
       { ok: false, error: err instanceof Error ? err.message : 'Invalid link' },
