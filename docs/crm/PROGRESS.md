@@ -1,21 +1,18 @@
 # AdsPeek CRM — Progress
 
-Branch: `feat/crm` (from `main` `0830383`)
+Branch: `feat/crm` (from `main` `0830383`, with `fix/quote-labels` merged at `7dfd9b1`)
 
 ## Done
-- **Prompt 01 (Plan and check):**
-  - Read all specs in `crm-build/` (`BLUEPRINT.md`, `DATA-AND-API.md`, `SCREENS.md`, `QUOTE-MIGRATION.md`, `STRESS-TEST.md`, `workspace-script-v3.txt`) and existing code (`middleware.ts`, `app/layout.tsx`, `app/robots.ts`, `next.config.ts`, `lib/quote/*`, `components/quote/*`).
-  - Verified all 5 repository facts.
-  - Ran baseline on `main`: `npm run typecheck` (pass), `npx vitest run` (`6/6` files, `45/45` tests pass), `npm run build` (`94/94` static pages pass).
-  - Created branch `feat/crm` and wrote `docs/crm/PLAN.md` and `docs/crm/PROGRESS.md`.
+- **Prompt 01 (Plan and check):** Baseline verified, `docs/crm/PLAN.md` and `docs/crm/PROGRESS.md` created.
+- **Prompt 02 (Engine — Google Apps Script):**
+  - Created `apps-script/Crm.gs` (no sheet IDs or secrets): all `crm.*`, `client.*`, and `link.*` handlers, `rev` tracking (`getRev_`/`bumpRev_`), optimistic concurrency (`expect` → `CHANGED`), `requestId` idempotency, `Copy`/`Test`/`Live` guards, role+scope checks, OTP rate limits + daily quota check, private quote links, `crmSetupPreview()`, and idempotent `crmSetup()`.
+  - Created `apps-script/PATCHES.md` (Patches 1–11 against `workspace-script-v3.txt`) and `docs/crm/SETUP-SCRIPT.md`.
+  - Created `apps-script/tests/harness.ts`, `crm-engine.test.ts` (6 tests), and `stress-test.test.ts` (all 10 pass-mark tests from `STRESS-TEST.md`) — `16/16` passing.
 
-## Not Done
-- Prompts 02–10.
+## Next Exact Step
+- **Prompt 03 (`prompts/03-frame-and-login.md`):** CRM frame (`app/crm/layout.tsx`, `CrmNav`), `CrmData` interface (`lib/crm/data/index.ts`, `mock.ts`, `sheets.ts`), `CRM_ENABLED` 404 gate, Google OAuth + PKCE login (`/crm/login`), `/crm`, `/client`, `/q` tracker exclusion, `robots.ts` `/q/` fix, and tests.
 
 ## Decisions & Notes
-- `crm-build/reference/workspace-script-current.gs` is missing; using `workspace-script-v3.txt` per `EXECUTE.md` until Ritesh provides the current script.
-- Unsaved changes under `redesign-v4/` were left untouched.
-
-## What Ritesh Must Do Next
-1. Review `docs/crm/PLAN.md` (including the 2 open questions: `workspace-script-current.gs` vs `v3`, and `(marketing)` layout vs root guard for GTM/Pixel).
-2. Say `"next"` when ready for Prompt 02 (`02-engine.md`).
+- Merged `fix/quote-labels` into `feat/crm` per `RUN-ALL.md`.
+- `crm-build/reference/workspace-script-current.gs` is missing; built `PATCHES.md` against `workspace-script-v3.txt` and added a "Check every Find this text first" step in `SETUP-SCRIPT.md`.
+- Added 3 extra stress-test fixes in `PATCHES.md` (`Design approved` pauses when waiting on payment; `sendMail_` prefers current `Clients.Email`; `mainData_.todo` surfaces silent Content clients from day 10).
