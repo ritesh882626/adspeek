@@ -129,6 +129,9 @@ export default async function CrmOverviewPage({
                     <div className="text-xs text-crm-muted mt-0.5">{t.subtitle}</div>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
+                    <span className="hidden sm:inline text-xs text-crm-muted px-2 py-0.5 rounded-md bg-crm-panel border border-crm-border">
+                      {viewRole}
+                    </span>
                     {t.urgency === 'high' && <CrmBadge tone="accent">Action</CrmBadge>}
                     <Link
                       href={t.href}
@@ -143,11 +146,13 @@ export default async function CrmOverviewPage({
           )}
         </section>
 
-        {/* Silent clients panel */}
-        {silentTodos.length > 0 && (
-          <section className="bg-amber-50/70 border border-amber-200 rounded-2xl p-4 flex flex-col gap-2">
-            <h2 className="text-sm font-semibold text-amber-950 m-0">Silent &amp; paused clients</h2>
-            {silentTodos.map((t) => (
+        {/* When a client goes silent (always visible per Overview.dc.html) */}
+        <section className="bg-amber-50/70 border border-amber-200 rounded-2xl p-4 flex flex-col gap-2">
+          <h2 className="text-sm font-semibold text-amber-950 m-0">When a client goes silent</h2>
+          {silentTodos.length === 0 ? (
+            <p className="text-xs text-amber-900 m-0">No silent or paused clients right now.</p>
+          ) : (
+            silentTodos.map((t) => (
               <div key={`s-${t.id}`} className="flex items-center justify-between gap-3 text-xs text-amber-900">
                 <span>
                   <strong>{t.title}</strong> · {t.subtitle}
@@ -156,9 +161,9 @@ export default async function CrmOverviewPage({
                   Check project
                 </Link>
               </div>
-            ))}
-          </section>
-        )}
+            ))
+          )}
+        </section>
       </div>
     </CrmShell>
   );

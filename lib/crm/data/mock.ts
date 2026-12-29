@@ -807,6 +807,16 @@ export const mockCrmData: CrmData = {
     store().rev += 1;
   },
 
+  async replyClientRequest(_ctx, quoteNo, index, reply) {
+    const p = store().projects.find((x) => x.quoteNo === quoteNo);
+    if (!p) throw new Error('Project not found');
+    if (p.requests && p.requests[index]) {
+      p.requests[index].reply = reply;
+      p.requests[index].status = 'Done';
+    }
+    store().rev += 1;
+  },
+
   async listExpenses(): Promise<CrmExpense[]> {
     return store().expenses;
   },

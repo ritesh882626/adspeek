@@ -11,6 +11,8 @@ export interface SafeClientPortalPayload {
     stage: string;
     launchDate: string;
     doingNow: string;
+    paused: boolean;
+    waitingOn: string;
     todo: Array<{ no: string; item: string; askedOn: string; status: string }>;
     waitingDesign: { version: number; link: string; sentOn: string } | null;
     requests: Array<{ id: string; date: string; text: string; status: string }>;
@@ -57,6 +59,8 @@ export function buildSafeClientPayload(
         stage: p.stage,
         launchDate: p.currentLaunchDate || 'TBD',
         doingNow: p.nextStep || 'Working on your project.',
+        paused: p.paused,
+        waitingOn: p.waitingOn,
         todo: p.checklist
           .filter((c) => c.owner === 'Client' && c.status !== 'Done')
           .map((c) => ({ no: c.no, item: c.item, askedOn: c.askedOn, status: c.status })),

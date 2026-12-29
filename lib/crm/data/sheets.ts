@@ -357,6 +357,16 @@ export const sheetsCrmData: CrmData = {
     pulseCache = null;
   },
 
+  async replyClientRequest(ctx, quoteNo, index, reply) {
+    await callScript('crm.request.reply', {
+      actor: ctx.actor,
+      data: { quoteNo, index, reply },
+      requestId: ctx.requestId,
+      isWrite: true,
+    });
+    pulseCache = null;
+  },
+
   async listExpenses(ctx): Promise<CrmExpense[]> {
     const res = await callScript('crm.expenses.list', { actor: ctx.actor, isWrite: false });
     return rowsFrom(res.data, 'expenses').map(mapExpense);

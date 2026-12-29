@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import type { CrmQuote } from '@/lib/crm/data/types';
-import { formatHumanDate } from '@/lib/crm/format';
+import { formatHumanDateWithYear } from '@/lib/crm/format';
 import { CrmBadge } from './ui';
 
 export function QuoteAcceptClient({
@@ -74,7 +74,7 @@ export function QuoteAcceptClient({
           <div>
             <h1 className="text-xl font-semibold m-0">{quote.business || quote.clientName}</h1>
             <p className="text-xs text-crm-muted mt-1 m-0">
-              Prepared for {quote.clientName} · Valid until {quote.validUntil} · {quote.workingDays} working days
+              Prepared for {quote.clientName} · Valid until {formatHumanDateWithYear(quote.validUntil)} · {quote.workingDays} working days
             </p>
           </div>
           <CrmBadge tone={quote.status === 'Won' ? 'ok' : 'accent'}>{quote.status}</CrmBadge>
@@ -141,14 +141,25 @@ export function QuoteAcceptClient({
       {/* Agreement + acceptance */}
       {done || status === 'accepted' || quote.status === 'Won' ? (
         <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-6 text-sm text-emerald-900">
-          <strong>Accepted{quote.signedOn ? ` on ${formatHumanDate(quote.signedOn)}` : ''}</strong> — Quote {done?.quoteNo || quote.quoteNo} (v{done?.version || quote.version}) signed
+          <strong>Accepted{quote.signedOn ? ` on ${formatHumanDateWithYear(quote.signedOn)}` : ''}</strong> — Quote {done?.quoteNo || quote.quoteNo} (v{done?.version || quote.version}) signed
           {quote.signedBy ? ` by ${quote.signedBy}` : ''}.
         </div>
       ) : status === 'active' ? (
         <form onSubmit={handleAccept} className="bg-white border border-crm-border rounded-2xl p-6 flex flex-col gap-4">
           <h2 className="text-base font-semibold m-0">Agreement &amp; acceptance</h2>
-          <div className="bg-crm-panel border border-crm-border rounded-xl p-4 text-xs text-crm-muted leading-relaxed">
-            By signing below, you confirm the scope, working-day estimate ({quote.workingDays} working days), and payment schedule above for {quote.quoteNo} v{quote.version}. Store, domain, ad accounts, code, and files belong to you.
+          <div className="bg-crm-panel border border-crm-border rounded-xl p-4 text-xs text-crm-muted leading-relaxed flex flex-col gap-2">
+            <div>
+              <strong>Refund rule:</strong> If you cancel, payments already made are not refunded. If we fail to deliver, we refund 100% of what you paid.
+            </div>
+            <div>
+              <strong>Included:</strong> 2 design rounds included · 15 days free fixes after handover · Working days exclude Sundays and public holidays ({quote.workingDays} working days estimated).
+            </div>
+            <div>
+              By signing below, you confirm the scope and payment schedule above for {quote.quoteNo} v{quote.version}. Store, domain, ad accounts, code, and files belong to you.{' '}
+              <a href="/terms" target="_blank" rel="noopener noreferrer" className="underline text-crm-ink">
+                Read full agreement
+              </a>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

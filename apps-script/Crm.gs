@@ -6,7 +6,7 @@ let CRM_INITED_ = false;
 const CRM_NEW_TABS_ = {
   Team: { book: 'settings', head: ['Email', 'Name', 'Role', 'Status', 'Session version', 'Added on', 'Last active', 'Notes'] },
   Roles: { book: 'settings', head: ['Role', 'Area', 'See', 'Do', 'Scope'] },
-  'Service steps': { book: 'settings', head: ['Service', 'Item ID', 'Kind', 'No', 'Area', 'Text', 'Owner', 'Due step', 'Blocks launch', 'Client text', 'Active'] },
+  'Service steps': { book: 'settings', head: ['Service', 'Item ID', 'Match item name', 'Kind', 'No', 'Area', 'Text', 'Owner', 'Due step', 'Blocks launch', 'Client text', 'Active'] },
   Systems: { book: 'settings', head: ['Key', 'Name', 'Menu group', 'Route', 'Status', 'Roles', 'Version', 'Last OK', 'Notes'] },
   'Client access': { book: 'clients', head: ['Client ID', 'Email', 'Name', 'Level', 'Status', 'Session version', 'Added by', 'Added on', 'Last active'] },
   Contacts: { book: 'clients', head: ['Client ID', 'Email', 'Name', 'Phone', 'Role', 'Main approver', 'Status', 'Added on', 'Added by'] },
@@ -160,12 +160,1169 @@ function crmDefaultSystems_() {
 
 function crmDefaultServiceSteps_() {
   return [
-    { Service: 'Shopify store', 'Item ID': 'sh-plan-growth', Kind: 'Checklist', No: '1', Area: 'Content', Text: 'Brand logo and product list', Owner: 'Client', 'Due step': 'Content', 'Blocks launch': 'Yes', 'Client text': 'Upload your logo and product sheet', Active: 'Yes' },
-    { Service: 'Shopify store', 'Item ID': 'sh-plan-growth', Kind: 'Checklist', No: '2', Area: 'Content', Text: 'Shipping and refund policy', Owner: 'Client', 'Due step': 'Content', 'Blocks launch': 'Yes', 'Client text': 'Share shipping and refund policy details', Active: 'Yes' },
-    { Service: 'Shopify store', 'Item ID': 'sh-plan-growth', Kind: 'Checklist', No: '3', Area: 'Design', Text: 'Homepage wireframe & visual design', Owner: 'Project lead', 'Due step': 'Design', 'Blocks launch': 'Yes', 'Client text': 'Design review', Active: 'Yes' },
-    { Service: 'Shopify store', 'Item ID': 'sh-plan-growth', Kind: 'Checklist', No: '4', Area: 'Build', Text: 'Theme build & payment gateway setup', Owner: 'Developer', 'Due step': 'Build', 'Blocks launch': 'Yes', 'Client text': 'Store build in progress', Active: 'Yes' },
-    { Service: 'Shopify store', 'Item ID': 'sh-plan-growth', Kind: 'Checklist', No: '5', Area: 'Launch', Text: 'Domain & store transfer', Owner: 'Project lead', 'Due step': 'Launch', 'Blocks launch': 'Yes', 'Client text': 'Final store transfer', Active: 'Yes' }
-  ];
+  {
+    "Service": "Shopify store",
+    "Item ID": "",
+    "Match item name": "",
+    "Kind": "Client input",
+    "No": "1",
+    "Area": "Client details",
+    "Text": "Business details: legal name, GSTIN, registered address",
+    "Owner": "Client",
+    "Due step": "Content",
+    "Blocks launch": "Yes",
+    "Client text": "Your legal business name, GSTIN and registered address",
+    "Active": "Yes"
+  },
+  {
+    "Service": "Shopify store",
+    "Item ID": "",
+    "Match item name": "",
+    "Kind": "Client input",
+    "No": "2",
+    "Area": "Client details",
+    "Text": "Logo, brand colours and photos",
+    "Owner": "Client",
+    "Due step": "Content",
+    "Blocks launch": "Yes",
+    "Client text": "Your logo, brand colours and photos",
+    "Active": "Yes"
+  },
+  {
+    "Service": "Shopify store",
+    "Item ID": "",
+    "Match item name": "",
+    "Kind": "Client input",
+    "No": "3",
+    "Area": "Client details",
+    "Text": "Product list: names, prices, stock, weights, photos",
+    "Owner": "Client",
+    "Due step": "Content",
+    "Blocks launch": "Yes",
+    "Client text": "Your product list with names, prices, stock, weights and photos",
+    "Active": "Yes"
+  },
+  {
+    "Service": "Shopify store",
+    "Item ID": "",
+    "Match item name": "",
+    "Kind": "Task",
+    "No": "4",
+    "Area": "Client details",
+    "Text": "WhatsApp chat and files exported to the client's Drive folder",
+    "Owner": "Project lead",
+    "Due step": "Content",
+    "Blocks launch": "No",
+    "Client text": "",
+    "Active": "Yes"
+  },
+  {
+    "Service": "Shopify store",
+    "Item ID": "",
+    "Match item name": "",
+    "Kind": "Task",
+    "No": "5",
+    "Area": "Client details",
+    "Text": "Client data sheet and list of missing items",
+    "Owner": "Claude",
+    "Due step": "Content",
+    "Blocks launch": "No",
+    "Client text": "",
+    "Active": "Yes"
+  },
+  {
+    "Service": "Shopify store",
+    "Item ID": "",
+    "Match item name": "",
+    "Kind": "Client input",
+    "No": "6",
+    "Area": "Policies",
+    "Text": "Policy answers: returns, delivery time, COD, contact details",
+    "Owner": "Client",
+    "Due step": "Content",
+    "Blocks launch": "Yes",
+    "Client text": "Your return days, delivery time, COD rules and contact details",
+    "Active": "Yes"
+  },
+  {
+    "Service": "Shopify store",
+    "Item ID": "",
+    "Match item name": "",
+    "Kind": "Task",
+    "No": "7",
+    "Area": "Policies",
+    "Text": "Policies drafted: refund, shipping, privacy, terms",
+    "Owner": "Claude",
+    "Due step": "Design",
+    "Blocks launch": "Yes",
+    "Client text": "",
+    "Active": "Yes"
+  },
+  {
+    "Service": "Shopify store",
+    "Item ID": "",
+    "Match item name": "",
+    "Kind": "Client input",
+    "No": "8",
+    "Area": "Policies",
+    "Text": "Policies approved in writing",
+    "Owner": "Client",
+    "Due step": "Build",
+    "Blocks launch": "Yes",
+    "Client text": "Read your store policies and approve them",
+    "Active": "Yes"
+  },
+  {
+    "Service": "Shopify store",
+    "Item ID": "",
+    "Match item name": "",
+    "Kind": "Task",
+    "No": "9",
+    "Area": "Policies",
+    "Text": "Policies published and linked in the footer",
+    "Owner": "Project lead",
+    "Due step": "Launch",
+    "Blocks launch": "Yes",
+    "Client text": "",
+    "Active": "Yes"
+  },
+  {
+    "Service": "Shopify store",
+    "Item ID": "",
+    "Match item name": "",
+    "Kind": "Client input",
+    "No": "10",
+    "Area": "Payments",
+    "Text": "Gateway account created and KYC submitted",
+    "Owner": "Client",
+    "Due step": "Content",
+    "Blocks launch": "Yes",
+    "Client text": "Create your payment gateway account and send your papers to them",
+    "Active": "Yes"
+  },
+  {
+    "Service": "Shopify store",
+    "Item ID": "",
+    "Match item name": "",
+    "Kind": "Client input",
+    "No": "11",
+    "Area": "Payments",
+    "Text": "KYC approved by the gateway",
+    "Owner": "Client",
+    "Due step": "Launch",
+    "Blocks launch": "Yes",
+    "Client text": "Tell us when the payment gateway approves you",
+    "Active": "Yes"
+  },
+  {
+    "Service": "Shopify store",
+    "Item ID": "",
+    "Match item name": "",
+    "Kind": "Task",
+    "No": "12",
+    "Area": "Payments",
+    "Text": "Gateway connected and live, test mode off",
+    "Owner": "Project lead",
+    "Due step": "Launch",
+    "Blocks launch": "Yes",
+    "Client text": "",
+    "Active": "Yes"
+  },
+  {
+    "Service": "Shopify store",
+    "Item ID": "",
+    "Match item name": "",
+    "Kind": "Task",
+    "No": "13",
+    "Area": "Payments",
+    "Text": "COD and prepaid rules set",
+    "Owner": "Project lead",
+    "Due step": "Launch",
+    "Blocks launch": "Yes",
+    "Client text": "",
+    "Active": "Yes"
+  },
+  {
+    "Service": "Shopify store",
+    "Item ID": "",
+    "Match item name": "",
+    "Kind": "Task",
+    "No": "14",
+    "Area": "Shipping and tax",
+    "Text": "Courier account, pickup address and delivery rates",
+    "Owner": "Project lead",
+    "Due step": "Launch",
+    "Blocks launch": "Yes",
+    "Client text": "",
+    "Active": "Yes"
+  },
+  {
+    "Service": "Shopify store",
+    "Item ID": "",
+    "Match item name": "",
+    "Kind": "Task",
+    "No": "15",
+    "Area": "Shipping and tax",
+    "Text": "GST and tax settings",
+    "Owner": "Project lead",
+    "Due step": "Launch",
+    "Blocks launch": "Yes",
+    "Client text": "",
+    "Active": "Yes"
+  },
+  {
+    "Service": "Shopify store",
+    "Item ID": "",
+    "Match item name": "",
+    "Kind": "Client input",
+    "No": "16",
+    "Area": "Tracking",
+    "Text": "Access given to Meta Business and Google Analytics",
+    "Owner": "Client",
+    "Due step": "Content",
+    "Blocks launch": "No",
+    "Client text": "Give us access to Meta Business and Google Analytics",
+    "Active": "Yes"
+  },
+  {
+    "Service": "Shopify store",
+    "Item ID": "",
+    "Match item name": "",
+    "Kind": "Task",
+    "No": "17",
+    "Area": "Tracking",
+    "Text": "Meta pixel connected",
+    "Owner": "Project lead",
+    "Due step": "Launch",
+    "Blocks launch": "No",
+    "Client text": "",
+    "Active": "Yes"
+  },
+  {
+    "Service": "Shopify store",
+    "Item ID": "",
+    "Match item name": "",
+    "Kind": "Task",
+    "No": "18",
+    "Area": "Tracking",
+    "Text": "Google Analytics connected",
+    "Owner": "Project lead",
+    "Due step": "Launch",
+    "Blocks launch": "No",
+    "Client text": "",
+    "Active": "Yes"
+  },
+  {
+    "Service": "Shopify store",
+    "Item ID": "",
+    "Match item name": "",
+    "Kind": "Task",
+    "No": "19",
+    "Area": "Tracking",
+    "Text": "Purchase event checked with a test order",
+    "Owner": "Claude",
+    "Due step": "Launch",
+    "Blocks launch": "No",
+    "Client text": "",
+    "Active": "Yes"
+  },
+  {
+    "Service": "Shopify store",
+    "Item ID": "",
+    "Match item name": "",
+    "Kind": "Client input",
+    "No": "20",
+    "Area": "Design and build",
+    "Text": "Design approved in writing",
+    "Owner": "Client",
+    "Due step": "Design",
+    "Blocks launch": "Yes",
+    "Client text": "Look at your design and approve it",
+    "Active": "Yes"
+  },
+  {
+    "Service": "Shopify store",
+    "Item ID": "",
+    "Match item name": "",
+    "Kind": "Task",
+    "No": "21",
+    "Area": "Design and build",
+    "Text": "Store built from the approved design",
+    "Owner": "Antigravity",
+    "Due step": "Build",
+    "Blocks launch": "Yes",
+    "Client text": "",
+    "Active": "Yes"
+  },
+  {
+    "Service": "Shopify store",
+    "Item ID": "",
+    "Match item name": "",
+    "Kind": "Task",
+    "No": "22",
+    "Area": "Testing",
+    "Text": "Store tested on mobile and desktop",
+    "Owner": "Claude",
+    "Due step": "Approve",
+    "Blocks launch": "Yes",
+    "Client text": "",
+    "Active": "Yes"
+  },
+  {
+    "Service": "Shopify store",
+    "Item ID": "",
+    "Match item name": "",
+    "Kind": "Task",
+    "No": "23",
+    "Area": "Testing",
+    "Text": "Launch-blocking bugs fixed",
+    "Owner": "Antigravity",
+    "Due step": "Approve",
+    "Blocks launch": "Yes",
+    "Client text": "",
+    "Active": "Yes"
+  },
+  {
+    "Service": "Shopify store",
+    "Item ID": "",
+    "Match item name": "",
+    "Kind": "Task",
+    "No": "24",
+    "Area": "Testing",
+    "Text": "Real order placed, paid and refunded",
+    "Owner": "Project lead",
+    "Due step": "Launch",
+    "Blocks launch": "Yes",
+    "Client text": "",
+    "Active": "Yes"
+  },
+  {
+    "Service": "Shopify store",
+    "Item ID": "",
+    "Match item name": "",
+    "Kind": "Task",
+    "No": "25",
+    "Area": "Launch",
+    "Text": "Domain connected",
+    "Owner": "Project lead",
+    "Due step": "Launch",
+    "Blocks launch": "Yes",
+    "Client text": "",
+    "Active": "Yes"
+  },
+  {
+    "Service": "Shopify store",
+    "Item ID": "",
+    "Match item name": "",
+    "Kind": "Task",
+    "No": "26",
+    "Area": "Launch",
+    "Text": "Final payment received",
+    "Owner": "Project lead",
+    "Due step": "Launch",
+    "Blocks launch": "Yes",
+    "Client text": "",
+    "Active": "Yes"
+  },
+  {
+    "Service": "Shopify store",
+    "Item ID": "",
+    "Match item name": "",
+    "Kind": "Client input",
+    "No": "27",
+    "Area": "Launch",
+    "Text": "Store ownership and Shopify plan moved to the client",
+    "Owner": "Client",
+    "Due step": "Handover",
+    "Blocks launch": "Yes",
+    "Client text": "Accept the store transfer and set up your Shopify plan",
+    "Active": "Yes"
+  },
+  {
+    "Service": "Shopify store",
+    "Item ID": "",
+    "Match item name": "",
+    "Kind": "Task",
+    "No": "28",
+    "Area": "Launch",
+    "Text": "Handover guide sent and support end date agreed",
+    "Owner": "Claude",
+    "Due step": "Handover",
+    "Blocks launch": "No",
+    "Client text": "",
+    "Active": "Yes"
+  },
+  {
+    "Service": "Shopify store",
+    "Item ID": "",
+    "Match item name": "Mega menu",
+    "Area": "Add-ons",
+    "Blocks launch": "Yes",
+    "Active": "Yes",
+    "Kind": "Client input",
+    "No": "A1a",
+    "Text": "Mega menu: client details",
+    "Owner": "Client",
+    "Due step": "Content",
+    "Client text": "For Mega menu: category list and images"
+  },
+  {
+    "Service": "Shopify store",
+    "Item ID": "",
+    "Match item name": "Mega menu",
+    "Area": "Add-ons",
+    "Blocks launch": "Yes",
+    "Active": "Yes",
+    "Kind": "Check",
+    "No": "A1b",
+    "Text": "Mega menu: Every category and image opens the right collection on mobile and desktop",
+    "Owner": "Project lead",
+    "Due step": "Launch",
+    "Client text": ""
+  },
+  {
+    "Service": "Shopify store",
+    "Item ID": "",
+    "Match item name": "Filters & search",
+    "Area": "Add-ons",
+    "Blocks launch": "Yes",
+    "Active": "Yes",
+    "Kind": "Client input",
+    "No": "A2a",
+    "Text": "Filters & search: client details",
+    "Owner": "Client",
+    "Due step": "Content",
+    "Client text": "For Filters & search: filter values for each product"
+  },
+  {
+    "Service": "Shopify store",
+    "Item ID": "",
+    "Match item name": "Filters & search",
+    "Area": "Add-ons",
+    "Blocks launch": "Yes",
+    "Active": "Yes",
+    "Kind": "Check",
+    "No": "A2b",
+    "Text": "Filters & search: Each filter returns the right products and search finds a product by name",
+    "Owner": "Project lead",
+    "Due step": "Launch",
+    "Client text": ""
+  },
+  {
+    "Service": "Shopify store",
+    "Item ID": "",
+    "Match item name": "Product reviews (Judge.me)",
+    "Area": "Add-ons",
+    "Blocks launch": "Yes",
+    "Active": "Yes",
+    "Kind": "Client input",
+    "No": "A3a",
+    "Text": "Product reviews (Judge.me): client details",
+    "Owner": "Client",
+    "Due step": "Content",
+    "Client text": "For Product reviews (Judge.me): real past reviews, app fee"
+  },
+  {
+    "Service": "Shopify store",
+    "Item ID": "",
+    "Match item name": "Product reviews (Judge.me)",
+    "Area": "Add-ons",
+    "Blocks launch": "Yes",
+    "Active": "Yes",
+    "Kind": "Check",
+    "No": "A3b",
+    "Text": "Product reviews (Judge.me): A test review can be submitted and shows on the product",
+    "Owner": "Project lead",
+    "Due step": "Launch",
+    "Client text": ""
+  },
+  {
+    "Service": "Shopify store",
+    "Item ID": "",
+    "Match item name": "Related products",
+    "Area": "Add-ons",
+    "Blocks launch": "Yes",
+    "Active": "Yes",
+    "Kind": "Check",
+    "No": "A4b",
+    "Text": "Related products: Related products appear and open correctly",
+    "Owner": "Project lead",
+    "Due step": "Launch",
+    "Client text": ""
+  },
+  {
+    "Service": "Shopify store",
+    "Item ID": "",
+    "Match item name": "Recently viewed products",
+    "Area": "Add-ons",
+    "Blocks launch": "Yes",
+    "Active": "Yes",
+    "Kind": "Check",
+    "No": "A5b",
+    "Text": "Recently viewed products: The last products opened appear",
+    "Owner": "Project lead",
+    "Due step": "Launch",
+    "Client text": ""
+  },
+  {
+    "Service": "Shopify store",
+    "Item ID": "",
+    "Match item name": "Quick view / quick add",
+    "Area": "Add-ons",
+    "Blocks launch": "Yes",
+    "Active": "Yes",
+    "Kind": "Check",
+    "No": "A6b",
+    "Text": "Quick view / quick add: A product can be added to the cart from a collection",
+    "Owner": "Project lead",
+    "Due step": "Launch",
+    "Client text": ""
+  },
+  {
+    "Service": "Shopify store",
+    "Item ID": "",
+    "Match item name": "Sticky add-to-cart bar",
+    "Area": "Add-ons",
+    "Blocks launch": "Yes",
+    "Active": "Yes",
+    "Kind": "Check",
+    "No": "A7b",
+    "Text": "Sticky add-to-cart bar: The bar stays visible and adds the chosen option",
+    "Owner": "Project lead",
+    "Due step": "Launch",
+    "Client text": ""
+  },
+  {
+    "Service": "Shopify store",
+    "Item ID": "",
+    "Match item name": "Product badges",
+    "Area": "Add-ons",
+    "Blocks launch": "Yes",
+    "Active": "Yes",
+    "Kind": "Client input",
+    "No": "A8a",
+    "Text": "Product badges: client details",
+    "Owner": "Client",
+    "Due step": "Content",
+    "Client text": "For Product badges: rules for each badge"
+  },
+  {
+    "Service": "Shopify store",
+    "Item ID": "",
+    "Match item name": "Product badges",
+    "Area": "Add-ons",
+    "Blocks launch": "Yes",
+    "Active": "Yes",
+    "Kind": "Check",
+    "No": "A8b",
+    "Text": "Product badges: Badges show only on the products that qualify",
+    "Owner": "Project lead",
+    "Due step": "Launch",
+    "Client text": ""
+  },
+  {
+    "Service": "Shopify store",
+    "Item ID": "",
+    "Match item name": "Size chart / product info tabs",
+    "Area": "Add-ons",
+    "Blocks launch": "Yes",
+    "Active": "Yes",
+    "Kind": "Client input",
+    "No": "A9a",
+    "Text": "Size chart / product info tabs: client details",
+    "Owner": "Client",
+    "Due step": "Content",
+    "Client text": "For Size chart / product info tabs: charts, care or ingredient details"
+  },
+  {
+    "Service": "Shopify store",
+    "Item ID": "",
+    "Match item name": "Size chart / product info tabs",
+    "Area": "Add-ons",
+    "Blocks launch": "Yes",
+    "Active": "Yes",
+    "Kind": "Check",
+    "No": "A9b",
+    "Text": "Size chart / product info tabs: The right chart or details show for each product type",
+    "Owner": "Project lead",
+    "Due step": "Launch",
+    "Client text": ""
+  },
+  {
+    "Service": "Shopify store",
+    "Item ID": "",
+    "Match item name": "Countdown timers",
+    "Area": "Add-ons",
+    "Blocks launch": "Yes",
+    "Active": "Yes",
+    "Kind": "Client input",
+    "No": "A10a",
+    "Text": "Countdown timers: client details",
+    "Owner": "Client",
+    "Due step": "Content",
+    "Client text": "For Countdown timers: offer end date"
+  },
+  {
+    "Service": "Shopify store",
+    "Item ID": "",
+    "Match item name": "Countdown timers",
+    "Area": "Add-ons",
+    "Blocks launch": "Yes",
+    "Active": "Yes",
+    "Kind": "Check",
+    "No": "A10b",
+    "Text": "Countdown timers: The timer shows a real end date and disappears after it",
+    "Owner": "Project lead",
+    "Due step": "Launch",
+    "Client text": ""
+  },
+  {
+    "Service": "Shopify store",
+    "Item ID": "",
+    "Match item name": "Product personalisation",
+    "Area": "Add-ons",
+    "Blocks launch": "Yes",
+    "Active": "Yes",
+    "Kind": "Client input",
+    "No": "A11a",
+    "Text": "Product personalisation: client details",
+    "Owner": "Client",
+    "Due step": "Content",
+    "Client text": "For Product personalisation: rules, character limit, fonts"
+  },
+  {
+    "Service": "Shopify store",
+    "Item ID": "",
+    "Match item name": "Product personalisation",
+    "Area": "Add-ons",
+    "Blocks launch": "Yes",
+    "Active": "Yes",
+    "Kind": "Check",
+    "No": "A11b",
+    "Text": "Product personalisation: The customer's text shows in the cart and in the order",
+    "Owner": "Project lead",
+    "Due step": "Launch",
+    "Client text": ""
+  },
+  {
+    "Service": "Shopify store",
+    "Item ID": "",
+    "Match item name": "Pincode / delivery date checker",
+    "Area": "Add-ons",
+    "Blocks launch": "Yes",
+    "Active": "Yes",
+    "Kind": "Client input",
+    "No": "A12a",
+    "Text": "Pincode / delivery date checker: client details",
+    "Owner": "Client",
+    "Due step": "Content",
+    "Client text": "For Pincode / delivery date checker: delivery days by area"
+  },
+  {
+    "Service": "Shopify store",
+    "Item ID": "",
+    "Match item name": "Pincode / delivery date checker",
+    "Area": "Add-ons",
+    "Blocks launch": "Yes",
+    "Active": "Yes",
+    "Kind": "Check",
+    "No": "A12b",
+    "Text": "Pincode / delivery date checker: Test pincodes show the right delivery estimate",
+    "Owner": "Project lead",
+    "Due step": "Launch",
+    "Client text": ""
+  },
+  {
+    "Service": "Shopify store",
+    "Item ID": "",
+    "Match item name": "Wishlist",
+    "Area": "Add-ons",
+    "Blocks launch": "Yes",
+    "Active": "Yes",
+    "Kind": "Check",
+    "No": "A13b",
+    "Text": "Wishlist: Products can be saved and removed",
+    "Owner": "Project lead",
+    "Due step": "Launch",
+    "Client text": ""
+  },
+  {
+    "Service": "Shopify store",
+    "Item ID": "",
+    "Match item name": "Cart drawer with upsells",
+    "Area": "Add-ons",
+    "Blocks launch": "Yes",
+    "Active": "Yes",
+    "Kind": "Client input",
+    "No": "A14a",
+    "Text": "Cart drawer with upsells: client details",
+    "Owner": "Client",
+    "Due step": "Content",
+    "Client text": "For Cart drawer with upsells: products to suggest"
+  },
+  {
+    "Service": "Shopify store",
+    "Item ID": "",
+    "Match item name": "Cart drawer with upsells",
+    "Area": "Add-ons",
+    "Blocks launch": "Yes",
+    "Active": "Yes",
+    "Kind": "Check",
+    "No": "A14b",
+    "Text": "Cart drawer with upsells: The drawer opens, suggested products can be added and checkout works",
+    "Owner": "Project lead",
+    "Due step": "Launch",
+    "Client text": ""
+  },
+  {
+    "Service": "Shopify store",
+    "Item ID": "",
+    "Match item name": "Free-shipping progress bar",
+    "Area": "Add-ons",
+    "Blocks launch": "Yes",
+    "Active": "Yes",
+    "Kind": "Client input",
+    "No": "A15a",
+    "Text": "Free-shipping progress bar: client details",
+    "Owner": "Client",
+    "Due step": "Content",
+    "Client text": "For Free-shipping progress bar: free delivery limit"
+  },
+  {
+    "Service": "Shopify store",
+    "Item ID": "",
+    "Match item name": "Free-shipping progress bar",
+    "Area": "Add-ons",
+    "Blocks launch": "Yes",
+    "Active": "Yes",
+    "Kind": "Check",
+    "No": "A15b",
+    "Text": "Free-shipping progress bar: The amount matches the real shipping rule",
+    "Owner": "Project lead",
+    "Due step": "Launch",
+    "Client text": ""
+  },
+  {
+    "Service": "Shopify store",
+    "Item ID": "",
+    "Match item name": "Product bundles",
+    "Area": "Add-ons",
+    "Blocks launch": "Yes",
+    "Active": "Yes",
+    "Kind": "Client input",
+    "No": "A16a",
+    "Text": "Product bundles: client details",
+    "Owner": "Client",
+    "Due step": "Content",
+    "Client text": "For Product bundles: bundle contents and prices"
+  },
+  {
+    "Service": "Shopify store",
+    "Item ID": "",
+    "Match item name": "Product bundles",
+    "Area": "Add-ons",
+    "Blocks launch": "Yes",
+    "Active": "Yes",
+    "Kind": "Check",
+    "No": "A16b",
+    "Text": "Product bundles: Bundle price and stock are right in a test order",
+    "Owner": "Project lead",
+    "Due step": "Launch",
+    "Client text": ""
+  },
+  {
+    "Service": "Shopify store",
+    "Item ID": "",
+    "Match item name": "Trust badges",
+    "Area": "Add-ons",
+    "Blocks launch": "Yes",
+    "Active": "Yes",
+    "Kind": "Client input",
+    "No": "A17a",
+    "Text": "Trust badges: client details",
+    "Owner": "Client",
+    "Due step": "Content",
+    "Client text": "For Trust badges: confirmed claims"
+  },
+  {
+    "Service": "Shopify store",
+    "Item ID": "",
+    "Match item name": "Trust badges",
+    "Area": "Add-ons",
+    "Blocks launch": "Yes",
+    "Active": "Yes",
+    "Kind": "Check",
+    "No": "A17b",
+    "Text": "Trust badges: Badges make only claims the client has confirmed",
+    "Owner": "Project lead",
+    "Due step": "Launch",
+    "Client text": ""
+  },
+  {
+    "Service": "Shopify store",
+    "Item ID": "",
+    "Match item name": "Newsletter popup",
+    "Area": "Add-ons",
+    "Blocks launch": "Yes",
+    "Active": "Yes",
+    "Kind": "Client input",
+    "No": "A18a",
+    "Text": "Newsletter popup: client details",
+    "Owner": "Client",
+    "Due step": "Content",
+    "Client text": "For Newsletter popup: offer and code"
+  },
+  {
+    "Service": "Shopify store",
+    "Item ID": "",
+    "Match item name": "Newsletter popup",
+    "Area": "Add-ons",
+    "Blocks launch": "Yes",
+    "Active": "Yes",
+    "Kind": "Check",
+    "No": "A18b",
+    "Text": "Newsletter popup: A test sign-up is saved and the code works",
+    "Owner": "Project lead",
+    "Due step": "Launch",
+    "Client text": ""
+  },
+  {
+    "Service": "Shopify store",
+    "Item ID": "",
+    "Match item name": "Subscriptions",
+    "Area": "Add-ons",
+    "Blocks launch": "Yes",
+    "Active": "Yes",
+    "Kind": "Client input",
+    "No": "A19a",
+    "Text": "Subscriptions: client details",
+    "Owner": "Client",
+    "Due step": "Content",
+    "Client text": "For Subscriptions: plans, discount, app fee"
+  },
+  {
+    "Service": "Shopify store",
+    "Item ID": "",
+    "Match item name": "Subscriptions",
+    "Area": "Add-ons",
+    "Blocks launch": "Yes",
+    "Active": "Yes",
+    "Kind": "Check",
+    "No": "A19b",
+    "Text": "Subscriptions: A test subscription can be placed and cancelled",
+    "Owner": "Project lead",
+    "Due step": "Launch",
+    "Client text": ""
+  },
+  {
+    "Service": "Shopify store",
+    "Item ID": "",
+    "Match item name": "1-click checkout (GoKwik / Shopflo)",
+    "Area": "Add-ons",
+    "Blocks launch": "Yes",
+    "Active": "Yes",
+    "Kind": "Client input",
+    "No": "A20a",
+    "Text": "1-click checkout (GoKwik / Shopflo): client details",
+    "Owner": "Client",
+    "Due step": "Content",
+    "Client text": "For 1-click checkout (GoKwik / Shopflo): provider account and approval"
+  },
+  {
+    "Service": "Shopify store",
+    "Item ID": "",
+    "Match item name": "1-click checkout (GoKwik / Shopflo)",
+    "Area": "Add-ons",
+    "Blocks launch": "Yes",
+    "Active": "Yes",
+    "Kind": "Check",
+    "No": "A20b",
+    "Text": "1-click checkout (GoKwik / Shopflo): A real order completes through the provider",
+    "Owner": "Project lead",
+    "Due step": "Launch",
+    "Client text": ""
+  },
+  {
+    "Service": "Shopify store",
+    "Item ID": "",
+    "Match item name": "Shiprocket shipping",
+    "Area": "Add-ons",
+    "Blocks launch": "Yes",
+    "Active": "Yes",
+    "Kind": "Client input",
+    "No": "A21a",
+    "Text": "Shiprocket shipping: client details",
+    "Owner": "Client",
+    "Due step": "Content",
+    "Client text": "For Shiprocket shipping: Shiprocket account and pickup address"
+  },
+  {
+    "Service": "Shopify store",
+    "Item ID": "",
+    "Match item name": "Shiprocket shipping",
+    "Area": "Add-ons",
+    "Blocks launch": "Yes",
+    "Active": "Yes",
+    "Kind": "Check",
+    "No": "A21b",
+    "Text": "Shiprocket shipping: A test order reaches Shiprocket and a label can be made",
+    "Owner": "Project lead",
+    "Due step": "Launch",
+    "Client text": ""
+  },
+  {
+    "Service": "Shopify store",
+    "Item ID": "",
+    "Match item name": "Order tracking page",
+    "Area": "Add-ons",
+    "Blocks launch": "Yes",
+    "Active": "Yes",
+    "Kind": "Client input",
+    "No": "A22a",
+    "Text": "Order tracking page: client details",
+    "Owner": "Client",
+    "Due step": "Content",
+    "Client text": "For Order tracking page: courier account"
+  },
+  {
+    "Service": "Shopify store",
+    "Item ID": "",
+    "Match item name": "Order tracking page",
+    "Area": "Add-ons",
+    "Blocks launch": "Yes",
+    "Active": "Yes",
+    "Kind": "Check",
+    "No": "A22b",
+    "Text": "Order tracking page: A real order number shows its status",
+    "Owner": "Project lead",
+    "Due step": "Launch",
+    "Client text": ""
+  },
+  {
+    "Service": "Shopify store",
+    "Item ID": "",
+    "Match item name": "Multi-currency",
+    "Area": "Add-ons",
+    "Blocks launch": "Yes",
+    "Active": "Yes",
+    "Kind": "Client input",
+    "No": "A23a",
+    "Text": "Multi-currency: client details",
+    "Owner": "Client",
+    "Due step": "Content",
+    "Client text": "For Multi-currency: countries and pricing rules"
+  },
+  {
+    "Service": "Shopify store",
+    "Item ID": "",
+    "Match item name": "Multi-currency",
+    "Area": "Add-ons",
+    "Blocks launch": "Yes",
+    "Active": "Yes",
+    "Kind": "Check",
+    "No": "A23b",
+    "Text": "Multi-currency: Prices show correctly for each agreed country",
+    "Owner": "Project lead",
+    "Due step": "Launch",
+    "Client text": ""
+  },
+  {
+    "Service": "Shopify store",
+    "Item ID": "",
+    "Match item name": "Multi-language",
+    "Area": "Add-ons",
+    "Blocks launch": "Yes",
+    "Active": "Yes",
+    "Kind": "Client input",
+    "No": "A24a",
+    "Text": "Multi-language: client details",
+    "Owner": "Client",
+    "Due step": "Content",
+    "Client text": "For Multi-language: approved translations"
+  },
+  {
+    "Service": "Shopify store",
+    "Item ID": "",
+    "Match item name": "Multi-language",
+    "Area": "Add-ons",
+    "Blocks launch": "Yes",
+    "Active": "Yes",
+    "Kind": "Check",
+    "No": "A24b",
+    "Text": "Multi-language: Main pages show in each agreed language",
+    "Owner": "Project lead",
+    "Due step": "Launch",
+    "Client text": ""
+  },
+  {
+    "Service": "Shopify store",
+    "Item ID": "",
+    "Match item name": "WhatsApp chat button",
+    "Area": "Add-ons",
+    "Blocks launch": "Yes",
+    "Active": "Yes",
+    "Kind": "Client input",
+    "No": "A25a",
+    "Text": "WhatsApp chat button: client details",
+    "Owner": "Client",
+    "Due step": "Content",
+    "Client text": "For WhatsApp chat button: WhatsApp number"
+  },
+  {
+    "Service": "Shopify store",
+    "Item ID": "",
+    "Match item name": "WhatsApp chat button",
+    "Area": "Add-ons",
+    "Blocks launch": "Yes",
+    "Active": "Yes",
+    "Kind": "Check",
+    "No": "A25b",
+    "Text": "WhatsApp chat button: The button opens a chat with the client's number",
+    "Owner": "Project lead",
+    "Due step": "Launch",
+    "Client text": ""
+  },
+  {
+    "Service": "Shopify store",
+    "Item ID": "",
+    "Match item name": "WhatsApp Business App",
+    "Area": "Add-ons",
+    "Blocks launch": "Yes",
+    "Active": "Yes",
+    "Kind": "Client input",
+    "No": "A26a",
+    "Text": "WhatsApp Business App: client details",
+    "Owner": "Client",
+    "Due step": "Content",
+    "Client text": "For WhatsApp Business App: business number, hours"
+  },
+  {
+    "Service": "Shopify store",
+    "Item ID": "",
+    "Match item name": "WhatsApp Business App",
+    "Area": "Add-ons",
+    "Blocks launch": "Yes",
+    "Active": "Yes",
+    "Kind": "Check",
+    "No": "A26b",
+    "Text": "WhatsApp Business App: The profile, hours and quick replies are set",
+    "Owner": "Project lead",
+    "Due step": "Launch",
+    "Client text": ""
+  },
+  {
+    "Service": "Shopify store",
+    "Item ID": "",
+    "Match item name": "Abandoned cart recovery (email)",
+    "Area": "Add-ons",
+    "Blocks launch": "Yes",
+    "Active": "Yes",
+    "Kind": "Client input",
+    "No": "A27a",
+    "Text": "Abandoned cart recovery (email): client details",
+    "Owner": "Client",
+    "Due step": "Content",
+    "Client text": "For Abandoned cart recovery (email): approved email text"
+  },
+  {
+    "Service": "Shopify store",
+    "Item ID": "",
+    "Match item name": "Abandoned cart recovery (email)",
+    "Area": "Add-ons",
+    "Blocks launch": "Yes",
+    "Active": "Yes",
+    "Kind": "Check",
+    "No": "A27b",
+    "Text": "Abandoned cart recovery (email): A test cart left unpaid receives the email",
+    "Owner": "Project lead",
+    "Due step": "Launch",
+    "Client text": ""
+  },
+  {
+    "Service": "Shopify store",
+    "Item ID": "",
+    "Match item name": "Tracking: Meta Pixel + CAPI, GA4, Google Ads",
+    "Area": "Add-ons",
+    "Blocks launch": "Yes",
+    "Active": "Yes",
+    "Kind": "Client input",
+    "No": "A28a",
+    "Text": "Tracking: Meta Pixel + CAPI, GA4, Google Ads: client details",
+    "Owner": "Client",
+    "Due step": "Content",
+    "Client text": "For Tracking: Meta Pixel + CAPI, GA4, Google Ads: access to Meta Business, Analytics and Google Ads"
+  },
+  {
+    "Service": "Shopify store",
+    "Item ID": "",
+    "Match item name": "Tracking: Meta Pixel + CAPI, GA4, Google Ads",
+    "Area": "Add-ons",
+    "Blocks launch": "Yes",
+    "Active": "Yes",
+    "Kind": "Check",
+    "No": "A28b",
+    "Text": "Tracking: Meta Pixel + CAPI, GA4, Google Ads: One test purchase appears once in each account",
+    "Owner": "Project lead",
+    "Due step": "Launch",
+    "Client text": ""
+  },
+  {
+    "Service": "Shopify store",
+    "Item ID": "",
+    "Match item name": "Sales channel",
+    "Area": "Add-ons",
+    "Blocks launch": "Yes",
+    "Active": "Yes",
+    "Kind": "Client input",
+    "No": "A29a",
+    "Text": "Sales channel: client details",
+    "Owner": "Client",
+    "Due step": "Content",
+    "Client text": "For Sales channel: channel account access"
+  },
+  {
+    "Service": "Shopify store",
+    "Item ID": "",
+    "Match item name": "Sales channel",
+    "Area": "Add-ons",
+    "Blocks launch": "Yes",
+    "Active": "Yes",
+    "Kind": "Check",
+    "No": "A29b",
+    "Text": "Sales channel: Products are approved in each channel bought",
+    "Owner": "Project lead",
+    "Due step": "Launch",
+    "Client text": ""
+  },
+  {
+    "Service": "Shopify store",
+    "Item ID": "",
+    "Match item name": "Make automations",
+    "Area": "Add-ons",
+    "Blocks launch": "Yes",
+    "Active": "Yes",
+    "Kind": "Client input",
+    "No": "A30a",
+    "Text": "Make automations: client details",
+    "Owner": "Client",
+    "Due step": "Content",
+    "Client text": "For Make automations: list of automations, app accounts"
+  },
+  {
+    "Service": "Shopify store",
+    "Item ID": "",
+    "Match item name": "Make automations",
+    "Area": "Add-ons",
+    "Blocks launch": "Yes",
+    "Active": "Yes",
+    "Kind": "Check",
+    "No": "A30b",
+    "Text": "Make automations: Each agreed automation runs from start to end with test data",
+    "Owner": "Project lead",
+    "Due step": "Launch",
+    "Client text": ""
+  }
+];
 }
 
 function crmLookupMember_(email) {
@@ -251,6 +1408,34 @@ function crmAssertScope_(member, scope, kind, row) {
   }
 }
 
+function crmNormStr_(v) {
+  return String(v == null ? '' : v).trim().replace(/\s+/g, ' ').toLowerCase();
+}
+
+function crmOpenLaunchSteps_(no) {
+  const rootNo = root_(no);
+  const steps = crmSafeTable_('Service steps');
+  return crmSafeTable_('Checklist')
+    .filter(function (c) {
+      if (!same_(c['Quote No'], rootNo)) return false;
+      if (!yes_(c['Blocks launch'])) return false;
+      if (c.Status === 'Done' || c.Status === 'N/A') return false;
+      const def = steps.find(function (s) { return String(s.No) === String(c.No) && crmNormStr_(s.Text) === crmNormStr_(c.Item); });
+      if (def && (same_(def['Due step'], 'Handover') || same_(def['Due step'], 'Support'))) return false;
+      return true;
+    })
+    .map(function (c) { return String(c.Item || ('#' + c.No)); });
+}
+
+function crmTickStep_(no, stepNo) {
+  const rootNo = root_(no);
+  crmSafeTable_('Checklist').filter(function (c) {
+    return same_(c['Quote No'], rootNo) && String(c.No) === String(stepNo) && c.Status !== 'Done';
+  }).forEach(function (c) {
+    update_('Checklist', c._row, { Status: 'Done', 'Done on': crmDateOnly_(new Date()), 'Done by': CRM_ACTOR_ || 'System' });
+  });
+}
+
 function crmSeedChecklistForQuote_(no) {
   crmInit_();
   const q = quote_(no);
@@ -258,23 +1443,33 @@ function crmSeedChecklistForQuote_(no) {
   const items = items_(no);
   const steps = crmSafeTable_('Service steps').filter(function (s) { return !same_(s.Active, 'No'); });
   const existing = crmSafeTable_('Checklist').filter(function (c) { return same_(c['Quote No'], rootNo); });
-  const existingNos = {};
-  existing.forEach(function (c) { existingNos[String(c.No)] = true; });
+  const existingItems = {};
+  existing.forEach(function (c) {
+    existingItems[crmNormStr_(c.Item)] = true;
+  });
+  const seenKeys = {};
   const toAdd = [];
   steps.forEach(function (s) {
+    const stepId = crmNormStr_(s['Item ID']);
+    const matchName = crmNormStr_(s['Match item name']);
     const matchesItem = items.some(function (it) {
-      if (s['Item ID'] && it['Item ID']) return same_(s['Item ID'], it['Item ID']);
-      return same_(s.Service, it.Service);
+      if (!same_(s.Service, it.Service)) return false;
+      if (stepId) return crmNormStr_(it['Item ID']) === stepId;
+      if (matchName) return crmNormStr_(it.Item) === matchName;
+      return true;
     });
     if (!matchesItem) return;
-    if (existingNos[String(s.No)]) return;
-    existingNos[String(s.No)] = true;
+    const stepKey = crmNormStr_(s.Service) + '::' + String(s.No);
+    const itemText = String(s.Text || s['Client text'] || '');
+    if (seenKeys[stepKey] || existingItems[crmNormStr_(itemText)]) return;
+    seenKeys[stepKey] = true;
+    existingItems[crmNormStr_(itemText)] = true;
     toAdd.push({
       'Quote No': rootNo,
       Business: q.Business || '',
       No: s.No,
       Area: s.Area || 'Content',
-      Item: s.Text || s['Client text'] || '',
+      Item: itemText,
       Owner: s.Owner || 'Client',
       'Blocks launch': s['Blocks launch'] || 'Yes',
       Status: 'Pending',
@@ -758,8 +1953,14 @@ function crmHandleTeam_(action, b, member, scope) {
       leadId: rawOpts.leadId !== undefined ? rawOpts.leadId : data.leadId
     });
     if (action === 'crm.quote.revise' && data.quoteNo) opts.revise = data.quoteNo;
-    if (opts.revise) crmTestGuardQuote_(opts.revise);
-    if (opts.parent) crmTestGuardQuote_(opts.parent);
+    if (opts.revise) {
+      crmTestGuardQuote_(opts.revise);
+      crmAssertScope_(member, scope, 'quote', quote_(opts.revise));
+    }
+    if (opts.parent) {
+      crmTestGuardQuote_(opts.parent);
+      crmAssertScope_(member, scope, 'quote', quote_(opts.parent));
+    }
 
     const disc = Number(opts.discount || 0);
     if (!same_(member.role, 'Owner')) {
@@ -904,6 +2105,19 @@ function crmHandleTeam_(action, b, member, scope) {
 
     const negParts = resolved.filter(function (x) { return x.amt < 0; });
     const posParts = resolved.filter(function (x) { return x.amt > 0; });
+    if (negParts.length > 0 && !same_(member.role, 'Owner')) {
+      throw { code: 'FORBIDDEN', message: 'Only the Owner can issue refunds' };
+    }
+    const creditRows = crmSafeTable_('Credit notes');
+    negParts.forEach(function (x) {
+      const refundedSoFar = creditRows
+        .filter(function (c) { return same_(c['Payment ID'], x.part.paymentId); })
+        .reduce(function (a, c) { return a + Number(c.Amount || 0); }, 0);
+      const maxRefund = Number(x.row.Received || 0) - refundedSoFar;
+      if (Math.abs(x.amt) > maxRefund) {
+        throw { code: 'BAD_INPUT', message: 'Refund exceeds net amount received (' + rs_(maxRefund) + ')' };
+      }
+    });
     const results = [];
     let lastInvNo = '';
 
@@ -1146,10 +2360,24 @@ function crmHandleTeam_(action, b, member, scope) {
 
   if (action === 'crm.change.decide') {
     crmTestGuardQuote_(data.quoteNo);
+    const p = project_(data.quoteNo);
+    if (p) crmAssertScope_(member, scope, 'project', p);
     const rows = table_('Changes').rows.filter(function (r) { return same_(r['Quote No'], data.quoteNo); });
     const target = rows[Number(data.index || 0)] || rows[rows.length - 1];
     if (!target) throw { code: 'NOT_FOUND', message: 'Change not found' };
     update_('Changes', target._row, { Status: data.status || 'Approved', Notes: data.notes || target.Notes || '' });
+    return { ok: true };
+  }
+
+  if (action === 'crm.request.reply') {
+    crmTestGuardQuote_(data.quoteNo);
+    const p = project_(data.quoteNo);
+    if (p) crmAssertScope_(member, scope, 'project', p);
+    const reqs = crmSafeTable_('Client requests').filter(function (r) { return same_(r['Quote No'], data.quoteNo); });
+    const target = reqs[Number(data.index || 0)] || reqs.find(function (r) { return same_(r.Status, 'Open'); });
+    if (!target) throw { code: 'NOT_FOUND', message: 'Client request not found' };
+    update_('Client requests', target._row, { Reply: String(data.reply || ''), Status: 'Done' });
+    crmLogEvent_('request.replied', data.quoteNo, target['Client ID'] || '', 'Replied to client request', {});
     return { ok: true };
   }
 
@@ -1181,6 +2409,9 @@ function crmHandleTeam_(action, b, member, scope) {
 
   if (action === 'crm.missing.draft' || action === 'crm.missing.send') {
     crmTestGuardQuote_(data.quoteNo);
+    const p = project_(data.quoteNo);
+    if (!p) throw { code: 'NOT_FOUND', message: 'Project not found' };
+    crmAssertScope_(member, scope, 'project', p);
     const missing = crmSafeTable_('Checklist').filter(function (c) { return same_(c['Quote No'], data.quoteNo) && same_(c.Owner, 'Client') && c.Status === 'Pending'; });
     const draft = 'Pending items for ' + data.quoteNo + ': ' + (missing.map(function (m) { return m.Item; }).join(', ') || 'None');
     if (action === 'crm.missing.send') {
@@ -1221,23 +2452,73 @@ function crmHandleTeam_(action, b, member, scope) {
     crmAssertScope_(member, scope, 'client', cRow);
     if (data.contact) {
       const ct = data.contact;
-      append_('Contacts', {
-        'Client ID': data.clientId,
-        Email: ct.email || '',
-        Name: ct.name || '',
-        Phone: ct.phone || '',
-        Role: ct.role || 'Colleague',
-        'Main approver': ct.mainApprover ? 'Yes' : 'No',
-        Status: ct.status || 'Active',
-        'Added on': crmDateOnly_(new Date()),
-        'Added by': member.email
-      });
-      crmLogEvent_('client.contactAdded', '', data.clientId, 'Contact added: ' + (ct.name || ct.email), {});
+      const email = String(ct.email || '').trim().toLowerCase();
+      const makeApprover = Boolean(ct.mainApprover);
+      const allContacts = crmSafeTable_('Contacts');
+      const existingContact = allContacts.find(function (x) { return same_(x['Client ID'], data.clientId) && same_(x.Email, email); });
+      if (makeApprover) {
+        allContacts.filter(function (x) { return same_(x['Client ID'], data.clientId) && !same_(x.Email, email) && yes_(x['Main approver']); }).forEach(function (x) {
+          update_('Contacts', x._row, { 'Main approver': 'No' });
+        });
+        update_('Clients', cRow._row, { Approver: ct.name || cRow.Approver, Email: email || cRow.Email });
+      }
+      if (existingContact) {
+        update_('Contacts', existingContact._row, {
+          Name: ct.name || existingContact.Name,
+          Phone: ct.phone !== undefined ? ct.phone : existingContact.Phone,
+          Role: ct.role || existingContact.Role,
+          'Main approver': makeApprover ? 'Yes' : 'No',
+          Status: ct.status || existingContact.Status
+        });
+      } else {
+        append_('Contacts', {
+          'Client ID': data.clientId,
+          Email: email,
+          Name: ct.name || '',
+          Phone: ct.phone || '',
+          Role: ct.role || 'Colleague',
+          'Main approver': makeApprover ? 'Yes' : 'No',
+          Status: ct.status || 'Active',
+          'Added on': crmDateOnly_(new Date()),
+          'Added by': member.email
+        });
+      }
+      // Sync Client access: only Main approver gets Approver; everyone else gets Viewer
+      const allAccess = crmSafeTable_('Client access');
+      if (makeApprover) {
+        allAccess.filter(function (a) { return same_(a['Client ID'], data.clientId) && !same_(a.Email, email) && same_(a.Level, 'Approver'); }).forEach(function (a) {
+          update_('Client access', a._row, { Level: 'Viewer' });
+        });
+      }
+      const existingAccess = allAccess.find(function (a) { return same_(a['Client ID'], data.clientId) && same_(a.Email, email); });
+      if (existingAccess) {
+        update_('Client access', existingAccess._row, {
+          Name: ct.name || existingAccess.Name,
+          Level: makeApprover ? 'Approver' : (existingAccess.Level === 'Approver' ? 'Viewer' : existingAccess.Level),
+          Status: ct.status === 'Off' ? 'Off' : 'Active'
+        });
+      } else if (email) {
+        append_('Client access', {
+          'Client ID': data.clientId,
+          Email: email,
+          Name: ct.name || '',
+          Level: makeApprover ? 'Approver' : 'Viewer',
+          Status: ct.status === 'Off' ? 'Off' : 'Active',
+          'Session version': 1,
+          'Added by': member.email,
+          'Added on': crmDateOnly_(new Date()),
+          'Last active': ''
+        });
+      }
+      crmLogEvent_('client.contactSaved', '', data.clientId, 'Contact saved: ' + (ct.name || email), { mainApprover: makeApprover });
     }
     return { ok: true };
   }
 
   if (action === 'crm.clientAccess.add' || action === 'crm.clientAccess.off') {
+    const cRow = table_('Clients').rows.find(function (c) { return same_(c['Client ID'], data.clientId); });
+    if (!cRow) throw { code: 'NOT_FOUND', message: 'Client not found' };
+    crmAssertScope_(member, scope, 'client', cRow);
     if (action === 'crm.clientAccess.add') {
       append_('Client access', {
         'Client ID': data.clientId,
@@ -1351,13 +2632,37 @@ function crmHandleTeam_(action, b, member, scope) {
   }
 
   if (action === 'crm.settings.save') {
-    const allowedKeys = ['mode', 'normalPlan', 'defaultGst', 'freeDiscount', 'largestDiscount', 'silentDaysAlert', 'backupEmail', 'team', 'services', 'systems', 'paymentPlans'];
+    const allowedKeys = ['normalPlan', 'defaultGst', 'freeDiscount', 'largestDiscount', 'silentDaysAlert', 'backupEmail', 'team', 'services', 'systems', 'paymentPlans'];
     Object.keys(data).forEach(function (k) {
       if (allowedKeys.indexOf(k) < 0) {
-        throw { code: 'BAD_INPUT', message: 'Unknown setting field: ' + k };
+        throw { code: 'BAD_INPUT', message: 'Setting field cannot be changed here: ' + k };
       }
     });
-    if (data.mode !== undefined) setRule_('Mode', data.mode);
+    // Validate paymentPlans before modifying any rows
+    if (data.paymentPlans !== undefined) {
+      if (!Array.isArray(data.paymentPlans) || data.paymentPlans.length === 0) {
+        throw { code: 'BAD_INPUT', message: 'At least one payment plan is required' };
+      }
+      data.paymentPlans.forEach(function (pl) {
+        const parts = Array.isArray(pl.payments) ? pl.payments : [];
+        if (!pl.name || parts.length === 0) throw { code: 'BAD_INPUT', message: 'Each payment plan needs a name and parts' };
+        let shareSum = 0;
+        let fixedSum = 0;
+        parts.forEach(function (pt) {
+          const sh = Number(pt.share || 0);
+          const am = Number(pt.amount || 0);
+          if (sh < 0 || am < 0 || (sh === 0 && am === 0)) throw { code: 'BAD_INPUT', message: 'Invalid part in plan ' + pl.name };
+          shareSum += sh;
+          fixedSum += am;
+        });
+        if (shareSum > 0 && Math.abs(shareSum - 100) > 0.01) {
+          throw { code: 'BAD_INPUT', message: 'Shares in ' + pl.name + ' must add up to 100%' };
+        }
+        if (shareSum === 0 && fixedSum <= 0) {
+          throw { code: 'BAD_INPUT', message: 'Fixed amounts in ' + pl.name + ' must be greater than 0' };
+        }
+      });
+    }
     if (data.normalPlan !== undefined) setRule_('Normal payment plan', data.normalPlan);
     if (data.defaultGst !== undefined) setRule_('Default GST %', data.defaultGst);
     if (data.freeDiscount !== undefined) setRule_('Discount needs a reason above %', data.freeDiscount);
@@ -1579,16 +2884,21 @@ function crmHandleClient_(action, b, actor) {
 
   if (action === 'client.home') {
     const allChecklist = crmSafeTable_('Checklist');
+    const stepDefs = crmSafeTable_('Service steps');
     const allDesigns = crmSafeTable_('Design versions');
     const allChanges = crmSafeTable_('Changes');
     const allMessages = crmSafeTable_('Messages');
     const projects = table_('Projects').rows.filter(function (p) { return myProjects.indexOf(root_(p['Quote No'])) >= 0; }).map(function (p) {
       const qNo = p['Quote No'];
+      const clientChecklist = allChecklist.filter(function (c) { return same_(c['Quote No'], qNo); }).map(function (c) {
+        const def = stepDefs.find(function (s) { return String(s.No) === String(c.No) && crmNormStr_(s.Text) === crmNormStr_(c.Item); });
+        return Object.assign({}, c, { Item: (def && def['Client text']) ? def['Client text'] : c.Item });
+      });
       return Object.assign({}, p, {
         'Backup owner': p['Backup owner'] || rules_()['Backup email'] || 'Owner',
         'Current launch date': crmDateOnly_(p['Current launch date']),
         'Support ends': crmDateOnly_(p['Support ends']),
-        checklist: allChecklist.filter(function (c) { return same_(c['Quote No'], qNo); }),
+        checklist: clientChecklist,
         designs: allDesigns.filter(function (d) { return same_(d['Quote No'], qNo); }),
         changes: allChanges.filter(function (c) { return same_(c['Quote No'], qNo); }),
         messages: allMessages.filter(function (m) { return same_(m['Quote No'], qNo); })
@@ -1667,17 +2977,35 @@ function crmHandleClient_(action, b, actor) {
   }
 
   if (action === 'client.colleague.add') {
-    append_('Contacts', {
-      'Client ID': sessionClientId,
-      Email: data.email || '',
-      Name: data.name || '',
-      Phone: data.phone || '',
-      Role: data.role || 'Colleague',
-      'Main approver': 'No',
-      Status: 'Active',
-      'Added on': crmDateOnly_(new Date()),
-      'Added by': actor.email || 'client'
-    });
+    const email = String(data.email || '').trim().toLowerCase();
+    const existingCt = crmSafeTable_('Contacts').find(function (c) { return same_(c['Client ID'], sessionClientId) && same_(c.Email, email); });
+    if (!existingCt) {
+      append_('Contacts', {
+        'Client ID': sessionClientId,
+        Email: email,
+        Name: data.name || '',
+        Phone: data.phone || '',
+        Role: data.role || 'Colleague',
+        'Main approver': 'No',
+        Status: 'Active',
+        'Added on': crmDateOnly_(new Date()),
+        'Added by': actor.email || 'client'
+      });
+    }
+    const existingAcc = crmSafeTable_('Client access').find(function (a) { return same_(a['Client ID'], sessionClientId) && same_(a.Email, email); });
+    if (!existingAcc && email) {
+      append_('Client access', {
+        'Client ID': sessionClientId,
+        Email: email,
+        Name: data.name || '',
+        Level: 'Viewer',
+        Status: 'Active',
+        'Session version': 1,
+        'Added by': actor.email || 'client',
+        'Added on': crmDateOnly_(new Date()),
+        'Last active': ''
+      });
+    }
     return { ok: true };
   }
 

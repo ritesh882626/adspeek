@@ -365,6 +365,7 @@ export interface CrmData {
   addChangeRequest(ctx: CrmActionContext, quoteNo: string, input: { whatWasAsked: string; type: CrmChange['type']; extraPrice: number }): Promise<void>;
   sendDesignVersion(ctx: CrmActionContext, quoteNo: string, link: string): Promise<void>;
   addProjectMessage(ctx: CrmActionContext, quoteNo: string, msg: { from: string; type: string; text: string }): Promise<void>;
+  replyClientRequest(ctx: CrmActionContext, quoteNo: string, index: number, reply: string): Promise<void>;
   listExpenses(ctx: CrmActionContext): Promise<CrmExpense[]>;
   addExpense(ctx: CrmActionContext, exp: Omit<CrmExpense, 'id'>): Promise<{ id: string }>;
   getSettings(ctx: CrmActionContext): Promise<CrmSettingsData>;

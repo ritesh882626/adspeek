@@ -6,6 +6,7 @@ import { CrmShell } from '@/components/crm/CrmShell';
 import { CrmBadge, StateBlock } from '@/components/crm/DataTable';
 import { formatHumanDate } from '@/lib/crm/format';
 import { ProjectActionsClient } from '@/components/crm/ProjectActionsClient';
+import { ProjectRequestReplyClient } from '@/components/crm/ProjectRequestReplyClient';
 
 export const dynamic = 'force-dynamic';
 
@@ -170,12 +171,22 @@ export default async function CrmProjectDetailPage({
               <div className="bg-amber-50/60 border border-amber-200 rounded-2xl p-5">
                 <h2 className="text-sm font-semibold m-0 mb-2 text-amber-950">Client requests</h2>
                 {(project.requests || []).map((req, idx) => (
-                  <div key={idx} className="flex items-center justify-between gap-3 py-2 border-b border-amber-200/60 last:border-0 text-sm">
-                    <div>
-                      <div className="font-medium text-amber-950">{req.text}</div>
-                      <div className="text-xs text-amber-900">{req.type} · {formatHumanDate(req.time)}</div>
+                  <div key={idx} className="py-2 border-b border-amber-200/60 last:border-0 text-sm">
+                    <div className="flex items-center justify-between gap-3">
+                      <div>
+                        <div className="font-medium text-amber-950">{req.text}</div>
+                        <div className="text-xs text-amber-900">{req.type} · {formatHumanDate(req.time)}</div>
+                      </div>
+                      <CrmBadge tone={req.status === 'Open' ? 'warn' : 'ok'}>{req.status}</CrmBadge>
                     </div>
-                    <CrmBadge tone={req.status === 'Open' ? 'warn' : 'ok'}>{req.status}</CrmBadge>
+                    {(auth.me.role === 'Owner' || auth.me.role === 'Project lead') && (
+                      <ProjectRequestReplyClient
+                        quoteNo={project.quoteNo}
+                        index={idx}
+                        initialStatus={req.status}
+                        initialReply={req.reply}
+                      />
+                    )}
                   </div>
                 ))}
               </div>

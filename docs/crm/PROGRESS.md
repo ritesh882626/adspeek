@@ -13,7 +13,8 @@ Branch: `feat/crm` (from `main` `0830383`, with `fix/quote-labels` merged at `7d
 - **08:** Separate `/client` portal, OTP login, allowlisted payloads, security tests.
 - **09:** `/crm/settings`, `/crm/monthly`, `/crm/expenses`, `/crm/reports`, `ADD-A-SERVICE.md`, `ADD-A-SYSTEM.md`, full lifecycle test.
 - **10:** `importPreview`/`importRun`/`importUndo` in `Crm.gs`, `SECURITY-REVIEW.md`, `GO-LIVE.md`, 6 guides in `docs/crm/guides/`, `FINAL-CHECK.md` (Parts A–F), Playwright 1440/390/365 verification.
-- **Fix Round 1:** `DataTable` Server/Client split, `lib/crm/data/mappers.ts` + strict Zod validation, `apps-script/Crm.gs` full handler coverage + role scope + Copy/Test email guards + `adspeek_fail` refund + 1-invoice multi-part transfer + full `crmSetup`/`importRun`/`importUndo`, `PATCHES.md`-driven `harness.ts`, `SETUP-SCRIPT.md` 11-patch fix, `/q/[token]` allowlist, 60s `Client access` re-check, `lib/crm/connected.test.ts` (`28/28`), and `npm run crm:pages` (`85/85` routes + `docs/crm/screens/`).
+- **Fix Round 2:** Rebuilt CRM & Client screens against `screens-v2/`, fixed `DataTable`/money/access/pause/dormant/extra-round rules, `ACTIONS.md`, `SCREENS-CHECK.md`, `connected-2.test.ts` (`22/22`).
+- **Fix Round 3:** Exact 83-row `service-steps.json` checklist + `Match item name` + launch-blocking gate + auto-tick (steps 20 & 26), single `Main approver` + `Viewer` colleague access, complete write-scope checks, Owner-only capped refunds, `mode` removed from Settings + payment plan validation, quote refund rule & `ClientHome` waiting box, Overview silent panel + `crm.request.reply` close flow, `connected-3.test.ts` (`16/16`).
 
 ## Not Done (Requires Ritesh)
 - Applying `apps-script/Crm.gs` + `PATCHES.md` in Google Apps Script, configuring Google OAuth & Vercel Preview env vars, and running `GO-LIVE.md`.

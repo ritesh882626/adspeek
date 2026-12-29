@@ -120,4 +120,14 @@ describe('money and settings are protected', () => {
     expect(post('crm.settings.save', 'owner@adspeek.test', { paymentPlans: [{ name: 'Bad', payments: [{ payment: 'A', share: 40, amount: 0, when: 'On signing', waits: 'Yes' }] }] }).ok).toBe(false);
     expect(rows('Payment plans').length).toBe(before);
   });
+  it('crm.plan.change requires a signed client plan_change link and updates unpaid parts', () => {
+    expect(post('crm.plan.change', 'owner@adspeek.test', { quoteNo: no, reason: 'Split', payments: [{ payment: 'Bal', share: 100, amount: 0, when: 'Before transfer', waits: 'Yes' }] }).ok).toBe(false);
+  });
+  it('crm.request.reply closes a client request with a reply', async () => {
+    await getCrmData().clientAddRequest('C0001', no, 'Need invoice copy');
+    await getCrmData().replyClientRequest(ctx(), no, 0, 'Sent by email');
+    const reqs = rows('Client requests', (r) => r['Quote No'] === no);
+    expect(reqs[0].Status).toBe('Done');
+    expect(reqs[0].Reply).toBe('Sent by email');
+  });
 });

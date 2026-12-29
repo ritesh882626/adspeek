@@ -87,6 +87,12 @@ export async function POST(req: Request) {
       return NextResponse.json({ ok: true });
     }
 
+    if (body.action === 'replyRequest') {
+      const b = body as unknown as { quoteNo: string; index?: number; reply?: string };
+      await data.replyClientRequest(ctx, b.quoteNo, Number(b.index || 0), b.reply || '');
+      return NextResponse.json({ ok: true });
+    }
+
     return NextResponse.json({ ok: false, error: 'Unknown project action' }, { status: 400 });
   } catch (err) {
     return NextResponse.json(

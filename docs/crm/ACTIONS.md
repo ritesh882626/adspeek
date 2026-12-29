@@ -18,7 +18,7 @@ Every handler in `apps-script/Crm.gs`, what it reads/writes, who may call it, an
 | `crm.quote.revise` | `Quotes`, `Quote Items`, `Payments`, `Events` | Owner, Sales (Own) | `lib/crm/connected-2.test.ts` (`after a revision, opening the quote shows the newest version`) |
 | `crm.quote.approveDiscount` | `Quotes`, `Events` | Owner | `apps-script/tests/crm-engine.test.ts` |
 | `crm.quote.link` | `Links`, `Events` | Owner, Sales (Own) | `lib/crm/connected.test.ts`, `lib/crm/connected-2.test.ts` |
-| `crm.plan.change` | `Payments`, `Payment plan changes`, `Events` | Owner, Accounts (with client `plan_change` link) | `apps-script/tests/crm-engine.test.ts`, `lib/crm/quote-migration.test.ts` |
+| `crm.plan.change` | `Payments`, `Payment plan changes`, `Events` | Owner, Accounts (with client `plan_change` link) | `lib/crm/connected-3.test.ts` (`crm.plan.change requires a signed client plan_change link`) |
 | `crm.clients.list` | Read-only | Owner, Project lead (Assigned), Sales (Own), Accounts, Developer (Assigned) | `lib/crm/connected.test.ts` |
 | `crm.client.get` | Read-only | Same as `crm.clients.list` | `lib/crm/connected.test.ts` |
 | `crm.client.save` | `Contacts`, `Events` | Owner, Project lead (Assigned) | `lib/crm/connected.test.ts` (`contact`), `lib/crm/connected-2.test.ts` |
@@ -36,6 +36,7 @@ Every handler in `apps-script/Crm.gs`, what it reads/writes, who may call it, an
 | `crm.checklist.set` | `Checklist`, `Events` | Owner, Project lead (Assigned), Developer (Build items, Assigned) | `apps-script/tests/crm-engine.test.ts` |
 | `crm.change.add` | `Changes`, `Events` | Owner, Project lead (Assigned) | `lib/crm/connected.test.ts` (`change request`) |
 | `crm.change.decide` | `Changes` | Owner, Project lead (Assigned) | `apps-script/tests/crm-engine.test.ts` |
+| `crm.request.reply` | `Client requests`, `Events` | Owner, Project lead (Assigned) | `lib/crm/connected-3.test.ts` (`crm.request.reply closes a client request with a reply`) |
 | `crm.design.send` | `Design versions`, `Projects`, `Pauses`, `Events` | Owner, Project lead (Assigned) | `lib/crm/connected.test.ts`, `lib/crm/connected-2.test.ts` |
 | `crm.missing.draft` / `crm.missing.send` | `Events` + email | Owner, Project lead (Assigned) | `apps-script/tests/stress-test.test.ts` |
 | `crm.expenses.list` / `crm.expenses.add` | `Expenses` | Owner, Accounts | `lib/crm/connected.test.ts` (`expense`) |

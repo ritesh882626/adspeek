@@ -4,7 +4,7 @@ Follow these steps in order. Do not change `Mode` away from `Copy` until Ritesh 
 
 1. **Check every "Find this" text first**
    - Open your deployed AdsPeek Workspace Apps Script project.
-   - Before editing anything, search for every **"Find this"** snippet in `apps-script/PATCHES.md` (Patches 1–11).
+   - Before editing anything, search for every **"Find this"** snippet in `apps-script/PATCHES.md` (Patches 1–16).
    - If any snippet differs from your live script, stop and compare before replacing.
 
 2. **Save a rollback copy**
@@ -20,7 +20,7 @@ Follow these steps in order. Do not change `Mode` away from `Copy` until Ritesh 
 
 5. **Add `Crm.gs` and apply `PATCHES.md`**
    - Create a new script file named `Crm.gs` in the Apps Script project and paste the contents of `apps-script/Crm.gs`.
-   - Apply Patches 1–11 from `apps-script/PATCHES.md` to the main script file.
+   - Apply Patches 1–16 from `apps-script/PATCHES.md` to the main script file.
 
 6. **Preview and run setup**
    - Select `crmSetupPreview` in the Apps Script toolbar and click **Run**. Read the Execution Log to verify which tabs, columns, seed rows, and triggers will be added (nothing is written).

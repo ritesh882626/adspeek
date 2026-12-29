@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import type { SafeClientPortalPayload } from '@/lib/crm/client-portal';
+import { formatHumanDate } from '@/lib/crm/format';
 import { CrmBadge, QuietToast } from '@/components/crm/ui';
 
 export function ClientHomeClient({
@@ -90,10 +91,16 @@ export function ClientHomeClient({
           <div>
             <h1 className="text-xl font-semibold m-0">{data.business}</h1>
             <div className="text-xs text-crm-muted mt-1">
-              Target launch: <span className="font-mono">{project.launchDate}</span>
+              Target launch: {project.launchDate && project.launchDate !== 'TBD' ? formatHumanDate(project.launchDate) : 'TBD'}
             </div>
           </div>
           <CrmBadge tone="accent">{project.stage}</CrmBadge>
+        </div>
+      )}
+
+      {project && project.paused && (
+        <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-sm text-amber-950">
+          <strong>We are waiting for…</strong> {project.doingNow}
         </div>
       )}
 
@@ -120,7 +127,7 @@ export function ClientHomeClient({
               <div key={t.no} className="flex items-center justify-between gap-3 py-2 border-b border-crm-border/50 last:border-0 text-sm">
                 <div>
                   <div className="font-medium">{t.item}</div>
-                  <div className="text-xs text-crm-muted">Asked {t.askedOn} · {t.status}</div>
+                  <div className="text-xs text-crm-muted">Asked {formatHumanDate(t.askedOn)} · {t.status}</div>
                 </div>
                 {t.status !== 'Sent by client' && (
                   <button
