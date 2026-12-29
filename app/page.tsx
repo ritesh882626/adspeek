@@ -54,6 +54,18 @@ export default function HomePage() {
 
   return (
     <SiteShellV4 headerVariant="onHero">
+      <link
+        rel="preload"
+        as="image"
+        href="/v4/hero/hero-desktop-poster.jpg"
+        media="(min-width: 701px)"
+      />
+      <link
+        rel="preload"
+        as="image"
+        href="/v4/hero/hero-mobile-poster.jpg"
+        media="(max-width: 700px)"
+      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(orgSchema) }}

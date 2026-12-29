@@ -41,6 +41,15 @@ const config: Config = {
           'line-light': '#D4D4CC',
           muted: '#4A4D57',
         },
+        crm: {
+          ink: '#18181B',
+          accent: '#EA580C',
+          accentDark: '#9A3412',
+          border: '#E4E4E0',
+          panel: '#FAFAF9',
+          page: '#F4F4F2',
+          muted: '#66665F',
+        },
         // adspeek v3 kit tokens (kept for /quote & legacy pages until migrated)
         brand: {
           blue: '#2B59FF',

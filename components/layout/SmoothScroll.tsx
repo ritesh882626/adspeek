@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import Lenis from 'lenis';
 import { gsap, ScrollTrigger } from '@/lib/gsap';
+import { isCrmOrPortalPath } from '@/lib/crm/paths';
 
 export function SmoothScroll() {
   const pathname = usePathname();
@@ -11,6 +12,7 @@ export function SmoothScroll() {
   useEffect(() => {
     if (typeof window === 'undefined') return;
     if (
+      isCrmOrPortalPath(pathname) ||
       pathname?.startsWith('/quote') ||
       pathname?.startsWith('/start') ||
       pathname?.startsWith('/contact')

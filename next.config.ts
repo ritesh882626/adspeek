@@ -37,11 +37,26 @@ const nextConfig: NextConfig = {
         value: 'no-store',
       },
     ];
+    const crmHeaders = [
+      {
+        key: 'Cache-Control',
+        value: 'no-store',
+      },
+      {
+        key: 'Referrer-Policy',
+        value: 'no-referrer',
+      },
+    ];
     return [
       { source: '/quote', headers: noStore },
       { source: '/quote/', headers: noStore },
       { source: '/quote/team', headers: noStore },
       { source: '/quote/team/', headers: noStore },
+      { source: '/crm', headers: crmHeaders },
+      { source: '/crm/:path*', headers: crmHeaders },
+      { source: '/client', headers: crmHeaders },
+      { source: '/client/:path*', headers: crmHeaders },
+      { source: '/q/:path*', headers: crmHeaders },
     ];
   },
 };

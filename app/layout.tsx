@@ -69,26 +69,21 @@ export default function RootLayout({
       className={`${anton.variable} ${interTight.variable} ${inter.variable} ${yellowtail.variable}`}
     >
       <head>
-        <link
-          rel="preload"
-          as="image"
-          href="/v4/hero/hero-desktop-poster.jpg"
-          media="(min-width: 701px)"
-        />
-        <link
-          rel="preload"
-          as="image"
-          href="/v4/hero/hero-mobile-poster.jpg"
-          media="(max-width: 700px)"
-        />
-        {/* Google Tag (gtag.js) */}
-        <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WS7KK8PM" />
+        {/* Google Tag (gtag.js) — skipped on /crm, /client and /q */}
         <script
           dangerouslySetInnerHTML={{
             __html: `
-              window.dataLayer = window.dataLayer || [];
-              function gtag(){dataLayer.push(arguments);}
-              gtag('js', new Date());
+              (function(){
+                var p = location.pathname;
+                if (p === '/crm' || p.indexOf('/crm/') === 0 || p === '/client' || p.indexOf('/client/') === 0 || p === '/q' || p.indexOf('/q/') === 0) return;
+                window.dataLayer = window.dataLayer || [];
+                function gtag(){dataLayer.push(arguments);}
+                gtag('js', new Date());
+                var s = document.createElement('script');
+                s.async = true;
+                s.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-WS7KK8PM';
+                document.head.appendChild(s);
+              })();
             `,
           }}
         />

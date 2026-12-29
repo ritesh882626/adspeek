@@ -1,0 +1,449 @@
+import { z } from 'zod';
+import { getCrmScriptConfig } from '@/lib/crm/env';
+import {
+  CrmActionContext,
+  CrmData,
+  CrmMe,
+  CrmPulse,
+  crmMeSchema,
+  crmPulseSchema,
+} from './types';
+
+const scriptEnvelopeSchema = z.object({
+  ok: z.boolean(),
+  rev: z.number().optional(),
+  at: z.string().optional(),
+  mode: z.enum(['Copy', 'Test', 'Live', 'Mock']).optional(),
+  copiedAt: z.string().nullable().optional(),
+  code: z.string().optional(),
+  error: z.string().optional(),
+  data: z.unknown().optional(),
+});
+
+let pulseCache: { value: CrmPulse; expiresAt: number } | null = null;
+const scopedCache = new Map<string, { value: unknown; rev: number }>();
+
+async function callScript(
+  action: string,
+  opts: {
+    actor?: { kind: string; email?: string; clientId?: string };
+    data?: Record<string, unknown>;
+    requestId?: string;
+    isWrite?: boolean;
+  }
+): Promise<z.infer<typeof scriptEnvelopeSchema>> {
+  const { url, token } = getCrmScriptConfig();
+  if (!url || !token) {
+    throw new Error('CRM_SCRIPT_URL or CRM_SCRIPT_TOKEN is not configured');
+  }
+
+  const body = JSON.stringify({
+    token,
+    v: 1,
+    action,
+    requestId: opts.requestId,
+    actor: opts.actor || { kind: 'team' },
+    data: opts.data || {},
+  });
+
+  const maxAttempts = opts.isWrite ? (opts.requestId ? 2 : 1) : 2;
+  let lastError: unknown = null;
+
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 25_000);
+    try {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body,
+        redirect: 'follow',
+        signal: controller.signal,
+        cache: 'no-store',
+      });
+      const json = await res.json();
+      const parsed = scriptEnvelopeSchema.parse(json);
+      if (!parsed.ok) {
+        throw new Error(parsed.error || parsed.code || 'Workspace script error');
+      }
+      return parsed;
+    } catch (err) {
+      lastError = err;
+      const isAbort = err instanceof Error && err.name === 'AbortError';
+      if (!isAbort || attempt + 1 >= maxAttempts) break;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  throw lastError instanceof Error ? lastError : new Error('Workspace request failed');
+}
+
+async function cachedRead<T>(
+  cacheKey: string,
+  rev: number,
+  loader: () => Promise<T>
+): Promise<T> {
+  const hit = scopedCache.get(cacheKey);
+  if (hit && hit.rev === rev) return hit.value as T;
+  const val = await loader();
+  scopedCache.set(cacheKey, { value: val, rev });
+  return val;
+}
+
+export const sheetsCrmData: CrmData = {
+  async getPulse(): Promise<CrmPulse> {
+    if (pulseCache && Date.now() < pulseCache.expiresAt) {
+      return pulseCache.value;
+    }
+    const res = await callScript('crm.pulse', { isWrite: false });
+    const pulse = crmPulseSchema.parse({
+      rev: res.rev ?? 1,
+      at: res.at ?? new Date().toISOString(),
+      mode: res.mode ?? 'Copy',
+      copiedAt: res.copiedAt ?? null,
+    });
+    pulseCache = { value: pulse, expiresAt: Date.now() + 10_000 };
+    return pulse;
+  },
+
+  async getMe(email: string): Promise<CrmMe | null> {
+    try {
+      const res = await callScript('crm.me', {
+        actor: { kind: 'team', email },
+        isWrite: false,
+      });
+      const d = (res.data || {}) as Record<string, unknown>;
+      return crmMeSchema.parse({
+        email: d.email || email,
+        name: d.name || email,
+        role: d.role || 'Sales',
+        status: d.status || 'Active',
+        sessionVersion: Number(d.sessionVersion || 1),
+        systems: Array.isArray(d.systems) ? d.systems : [],
+      });
+    } catch {
+      return null;
+    }
+  },
+
+  async getOverview(ctx: CrmActionContext) {
+    const res = await callScript('crm.overview', { actor: ctx.actor, isWrite: false });
+    const d = (res.data || {}) as { todos?: []; metrics?: [] };
+    return { todos: d.todos || [], metrics: d.metrics || [] };
+  },
+
+  async listLeads(ctx: CrmActionContext) {
+    const pulse = await this.getPulse();
+    return cachedRead(`leads:${ctx.actor.role}:${ctx.actor.email}`, pulse.rev, async () => {
+      const res = await callScript('crm.leads.list', { actor: ctx.actor, isWrite: false });
+      const d = (res.data || {}) as { leads?: unknown[] };
+      return (d.leads || []) as never;
+    });
+  },
+
+  async getLead(ctx, leadId) {
+    const list = await this.listLeads(ctx);
+    return list.find((l) => l.leadId === leadId) || null;
+  },
+
+  async saveLead(ctx, input) {
+    const res = await callScript('crm.lead.save', {
+      actor: ctx.actor,
+      data: input as Record<string, unknown>,
+      requestId: ctx.requestId,
+      isWrite: true,
+    });
+    pulseCache = null;
+    return res.data as { leadId: string };
+  },
+
+  async logLeadNote(ctx, leadId, text, type = 'Note') {
+    await callScript('crm.lead.log', {
+      actor: ctx.actor,
+      data: { leadId, text, type },
+      requestId: ctx.requestId,
+      isWrite: true,
+    });
+    pulseCache = null;
+  },
+
+  async listQuotes(ctx) {
+    const pulse = await this.getPulse();
+    return cachedRead(`quotes:${ctx.actor.role}:${ctx.actor.email}`, pulse.rev, async () => {
+      const res = await callScript('crm.quotes.list', { actor: ctx.actor, isWrite: false });
+      const d = (res.data || {}) as { quotes?: unknown[] };
+      return (d.quotes || []) as never;
+    });
+  },
+
+  async getQuote(ctx, quoteNo) {
+    const list = await this.listQuotes(ctx);
+    return list.find((q) => q.quoteNo === quoteNo) || null;
+  },
+
+  async createQuote(ctx, input) {
+    const res = await callScript('crm.quote.create', {
+      actor: ctx.actor,
+      data: input as unknown as Record<string, unknown>,
+      requestId: ctx.requestId,
+      isWrite: true,
+    });
+    pulseCache = null;
+    return res.data as { quoteNo: string; total: number };
+  },
+
+  async createQuoteLink(ctx, quoteNo) {
+    const res = await callScript('crm.quote.link', {
+      actor: ctx.actor,
+      data: { quoteNo },
+      requestId: ctx.requestId,
+      isWrite: true,
+    });
+    return res.data as { token: string };
+  },
+
+  async listClients(ctx) {
+    const pulse = await this.getPulse();
+    return cachedRead(`clients:${ctx.actor.role}:${ctx.actor.email}`, pulse.rev, async () => {
+      const res = await callScript('crm.clients.list', { actor: ctx.actor, isWrite: false });
+      const d = (res.data || {}) as { clients?: unknown[] };
+      return (d.clients || []) as never;
+    });
+  },
+
+  async getClient(ctx, clientId) {
+    const list = await this.listClients(ctx);
+    return list.find((c) => c.clientId === clientId) || null;
+  },
+
+  async addClientContact(ctx, clientId, contact) {
+    await callScript('crm.client.save', {
+      actor: ctx.actor,
+      data: { clientId, contact },
+      requestId: ctx.requestId,
+      isWrite: true,
+    });
+    pulseCache = null;
+  },
+
+  async listPayments(ctx) {
+    const pulse = await this.getPulse();
+    return cachedRead(`payments:${ctx.actor.role}:${ctx.actor.email}`, pulse.rev, async () => {
+      const res = await callScript('crm.payments.list', { actor: ctx.actor, isWrite: false });
+      const d = (res.data || {}) as { payments?: unknown[] };
+      return (d.payments || []) as never;
+    });
+  },
+
+  async recordPayment(ctx, input) {
+    const res = await callScript('crm.payment.record', {
+      actor: ctx.actor,
+      data: input as unknown as Record<string, unknown>,
+      requestId: ctx.requestId,
+      isWrite: true,
+    });
+    pulseCache = null;
+    return res.data as { receiptNo: string };
+  },
+
+  async listProjects(ctx) {
+    const pulse = await this.getPulse();
+    return cachedRead(`projects:${ctx.actor.role}:${ctx.actor.email}`, pulse.rev, async () => {
+      const res = await callScript('crm.projects.list', { actor: ctx.actor, isWrite: false });
+      const d = (res.data || {}) as { projects?: unknown[] };
+      return (d.projects || []) as never;
+    });
+  },
+
+  async getProject(ctx, quoteNo) {
+    const list = await this.listProjects(ctx);
+    return list.find((p) => p.quoteNo === quoteNo) || null;
+  },
+
+  async stepProject(ctx, quoteNo, step) {
+    const res = await callScript('crm.project.step', {
+      actor: ctx.actor,
+      data: { quoteNo, step },
+      requestId: ctx.requestId,
+      isWrite: true,
+    });
+    pulseCache = null;
+    return res.data as { message: string };
+  },
+
+  async overrideProject(ctx, quoteNo, toStage, reason) {
+    await callScript('crm.project.override', {
+      actor: ctx.actor,
+      data: { quoteNo, toStage, reason },
+      requestId: ctx.requestId,
+      isWrite: true,
+    });
+    pulseCache = null;
+  },
+
+  async cancelProject(ctx, quoteNo, reason, refundRule, refundAmount) {
+    await callScript('crm.project.cancel', {
+      actor: ctx.actor,
+      data: { quoteNo, reason, refundRule, refundAmount },
+      requestId: ctx.requestId,
+      isWrite: true,
+    });
+    pulseCache = null;
+  },
+
+  async setChecklistItem(ctx, quoteNo, no, status) {
+    await callScript('crm.checklist.set', {
+      actor: ctx.actor,
+      data: { quoteNo, no, status },
+      requestId: ctx.requestId,
+      isWrite: true,
+    });
+    pulseCache = null;
+  },
+
+  async addChangeRequest(ctx, quoteNo, input) {
+    await callScript('crm.change.add', {
+      actor: ctx.actor,
+      data: { quoteNo, ...input },
+      requestId: ctx.requestId,
+      isWrite: true,
+    });
+    pulseCache = null;
+  },
+
+  async sendDesignVersion(ctx, quoteNo, link) {
+    await callScript('crm.design.send', {
+      actor: ctx.actor,
+      data: { quoteNo, link },
+      requestId: ctx.requestId,
+      isWrite: true,
+    });
+    pulseCache = null;
+  },
+
+  async addProjectMessage(ctx, quoteNo, msg) {
+    await callScript('crm.project.step', {
+      actor: ctx.actor,
+      data: { quoteNo, msg },
+      requestId: ctx.requestId,
+      isWrite: true,
+    });
+    pulseCache = null;
+  },
+
+  async listExpenses(ctx) {
+    const res = await callScript('crm.expenses.list', { actor: ctx.actor, isWrite: false });
+    return ((res.data as { expenses?: unknown[] })?.expenses || []) as never;
+  },
+
+  async addExpense(ctx, exp) {
+    const res = await callScript('crm.expenses.add', {
+      actor: ctx.actor,
+      data: exp as unknown as Record<string, unknown>,
+      requestId: ctx.requestId,
+      isWrite: true,
+    });
+    pulseCache = null;
+    return res.data as { id: string };
+  },
+
+  async getSettings(ctx) {
+    const res = await callScript('crm.settings.get', { actor: ctx.actor, isWrite: false });
+    return res.data as never;
+  },
+
+  async saveSettings(ctx, patch) {
+    await callScript('crm.settings.save', {
+      actor: ctx.actor,
+      data: patch as unknown as Record<string, unknown>,
+      requestId: ctx.requestId,
+      isWrite: true,
+    });
+    pulseCache = null;
+  },
+
+  async requestClientCode(email, ip) {
+    const res = await callScript('client.code.request', {
+      actor: { kind: 'client', email },
+      data: { email, ip },
+      isWrite: true,
+    });
+    return res.data as { message: string };
+  },
+
+  async verifyClientCode(email, code) {
+    try {
+      const res = await callScript('client.code.verify', {
+        actor: { kind: 'client', email },
+        data: { email, code },
+        isWrite: true,
+      });
+      return res.data as { clientId: string; name: string; email: string };
+    } catch {
+      return null;
+    }
+  },
+
+  async getClientPortalHome(clientId) {
+    const res = await callScript('client.home', {
+      actor: { kind: 'client', clientId },
+      isWrite: false,
+    });
+    return res.data as never;
+  },
+
+  async clientMarkTodoSent(clientId, quoteNo, no) {
+    await callScript('client.todo.sent', {
+      actor: { kind: 'client', clientId },
+      data: { quoteNo, no },
+      isWrite: true,
+    });
+  },
+
+  async clientDecideDesign(clientId, email, quoteNo, decision, comment) {
+    await callScript('client.design.decide', {
+      actor: { kind: 'client', email, clientId },
+      data: { quoteNo, decision, comment },
+      isWrite: true,
+    });
+  },
+
+  async clientReportPaid(clientId, paymentId, reference) {
+    await callScript('client.request.add', {
+      actor: { kind: 'client', clientId },
+      data: { type: 'Payment claim', paymentId, reference },
+      isWrite: true,
+    });
+  },
+
+  async clientAddRequest(clientId, quoteNo, text) {
+    await callScript('client.request.add', {
+      actor: { kind: 'client', clientId },
+      data: { quoteNo, text },
+      isWrite: true,
+    });
+  },
+
+  async getQuoteByLink(token) {
+    const res = await callScript('link.quote.get', {
+      actor: { kind: 'link' },
+      data: { token },
+      isWrite: false,
+    });
+    return res.data as never;
+  },
+
+  async acceptQuoteByLink(token, input) {
+    const res = await callScript('link.quote.accept', {
+      actor: { kind: 'link' },
+      data: { token, ...input },
+      isWrite: true,
+    });
+    return res.data as { quoteNo: string; version: number };
+  },
+
+  async listDevEmails() {
+    return [];
+  },
+};
