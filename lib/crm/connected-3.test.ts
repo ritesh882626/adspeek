@@ -131,3 +131,63 @@ describe('money and settings are protected', () => {
     expect(reqs[0].Reply).toBe('Sent by email');
   });
 });
+
+describe('clearTests and non-reused Client IDs', () => {
+  it('clearTests removes test rows from all 12 new CRM tabs, keeps real rows, never reuses Client IDs, and blocks old tester sign-in', async () => {
+    // 1. Real client opened in Live mode
+    const realQ = buy([{ service: 'Shopify store', item: 'Starter package', billing: 'One-time', amount: 19499, listAmount: 19499, itemId: 'sh-plan-starter' }], 'real@brand.test');
+    const realCid = rows('Clients', (c) => c.Email === 'real@brand.test')[0]['Client ID'] as string;
+
+    // 2. Test client opened in Test mode, generating rows across all 12 CRM tabs
+    s.run(`setRule_('Mode', 'Test')`);
+    s.post({ action: 'lead', name: 'Test Lead', email: 'tl@x.test', phone: '9811199999', services: ['Shopify store'], source: 'Meta ads' });
+    const tq = String(s.post({ action: 'createQuote', client: { ...client, email: 'tester@x.test', business: 'TestBiz' }, items, opts: { createdBy: 'Owner' } }).quoteNo);
+    expect(tq).toMatch(/^TEST/);
+    s.run(`markSigned_('${tq}')`);
+    const tPay = rows('Payments', (p) => p['Payment ID'] === `${tq}-1`)[0];
+    s.run(`receive_('${tq}-1', ${Number(tPay.Amount)}, new Date(), 'UPI', 'UT1')`);
+    const testCid = rows('Clients', (c) => c.Email === 'tester@x.test')[0]['Client ID'] as string;
+
+    await getCrmData().createQuoteLink(ctx(), tq);
+    await getCrmData().addChangeRequest(ctx(), tq, { whatWasAsked: 'Test change', type: 'Bug', extraPrice: 0 });
+    await getCrmData().addProjectMessage(ctx(), tq, { from: 'Tester', type: 'Information', text: 'hi' });
+    await getCrmData().clientAddRequest(testCid, tq, 'Test req');
+    s.run(`act_('${tq}', 'Content complete')`);
+    await getCrmData().sendDesignVersion(ctx(), tq, 'https://example.com/test-d');
+    await getCrmData().recordPayment(ctx(), { parts: [{ paymentId: `${tq}-1`, amount: -100 }], date: '2026-12-05', method: 'UPI', reference: 'REF-T1', reason: 'Test refund' } as never);
+
+    const a = await import('./auth');
+    const oldTesterToken = await a.createClientSessionToken({ clientId: testCid, email: 'tester@x.test', name: 'Tester' });
+    expect((await a.requireClientActor(oldTesterToken)).ok).toBe(true);
+
+    // 3. Run clearTests()
+    s.run('clearTests()');
+
+    // All 12 new CRM tabs have 0 test rows remaining
+    expect(rows('Checklist', (r) => r['Quote No'] === tq).length).toBe(0);
+    expect(rows('Changes', (r) => r['Quote No'] === tq).length).toBe(0);
+    expect(rows('Client access', (r) => r['Client ID'] === testCid).length).toBe(0);
+    expect(rows('Contacts', (r) => r['Client ID'] === testCid).length).toBe(0);
+    expect(rows('Links', (r) => r['Quote No'] === tq).length).toBe(0);
+    expect(rows('Design versions', (r) => r['Quote No'] === tq).length).toBe(0);
+    expect(rows('Client requests', (r) => r['Quote No'] === tq || r['Client ID'] === testCid).length).toBe(0);
+    expect(rows('Pauses', (r) => r['Quote No'] === tq).length).toBe(0);
+    expect(rows('Messages', (r) => r['Quote No'] === tq).length).toBe(0);
+    expect(rows('Credit notes', (r) => r['Quote No'] === tq).length).toBe(0);
+    expect(rows('Payment plan changes', (r) => r['Quote No'] === tq).length).toBe(0);
+    expect(rows('Events', (r) => r['Quote No'] === tq || r['Client ID'] === testCid).length).toBe(0);
+
+    // Real rows untouched
+    expect(rows('Clients', (c) => c['Client ID'] === realCid).length).toBe(1);
+    expect(rows('Checklist', (r) => r['Quote No'] === realQ).length).toBe(28);
+    expect(rows('Client access', (r) => r['Client ID'] === realCid).length).toBe(1);
+
+    // 4. Add a new real client after clearing: Client ID must NOT reuse testCid, and old tester cannot sign in
+    s.run(`setRule_('Mode', 'Live')`);
+    buy([{ service: 'Shopify store', item: 'Starter package', billing: 'One-time', amount: 19499, listAmount: 19499, itemId: 'sh-plan-starter' }], 'after@brand.test');
+    const afterCid = rows('Clients', (c) => c.Email === 'after@brand.test')[0]['Client ID'] as string;
+    expect(afterCid).not.toBe(testCid);
+    expect(Number(afterCid.replace(/\D/g, ''))).toBeGreaterThan(Number(testCid.replace(/\D/g, '')));
+    expect((await a.requireClientActor(oldTesterToken)).ok).toBe(false);
+  });
+});
