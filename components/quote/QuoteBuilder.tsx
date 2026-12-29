@@ -2844,7 +2844,7 @@ export const QuoteBuilder: React.FC<QuoteBuilderProps> = ({
                           <div className="text-sm font-semibold text-[#1A1A1A] mb-2">
                             One-time projects · {fmt(totals.once)}
                           </div>
-                          <div className="grid grid-cols-3 gap-2">
+                          <div className="grid grid-cols-1 sm:grid-cols-[repeat(auto-fit,minmax(140px,1fr))] gap-2">
                             {totals.milestones.map((m, idx) => (
                               <div key={idx} className="bg-[#F6F6F7] rounded-xl p-3">
                                 <div className="text-xs text-[#5C5F62] truncate">{m.label}</div>

@@ -45,12 +45,28 @@ export function formatGstLabel(rate: number, state?: string): string {
 }
 
 export function getMilestones(catalogue: CatalogueData = FALLBACK_CATALOGUE) {
+  const plans = catalogue.settings?.paymentPlans;
+  const normalName = catalogue.settings?.normalPlan;
+  if (plans && plans.length > 0) {
+    const chosen =
+      (normalName && plans.find((p) => p.name.toLowerCase() === normalName.toLowerCase())) ||
+      plans[0];
+    if (chosen && chosen.payments.length > 0) {
+      return chosen.payments.map((r) => ({
+        label: r.payment,
+        percent: r.share,
+        amount: r.amount,
+        when: r.when,
+        waits: r.waits,
+      }));
+    }
+  }
   const m = catalogue.settings?.milestones ?? [10, 30, 60];
   return [
-    { label: 'To book', percent: m[0] },
-    { label: 'At scope / design sign-off', percent: m[1] },
-    { label: 'Before launch', percent: m[2] },
-  ] as const;
+    { label: 'To book', percent: m[0], amount: 0, when: 'On signing', waits: 'Yes' as const },
+    { label: 'At scope / design sign-off', percent: m[1], amount: 0, when: 'Design approved', waits: 'Yes' as const },
+    { label: 'Before launch', percent: m[2], amount: 0, when: 'Before transfer', waits: 'Yes' as const },
+  ];
 }
 
 export function formatDueToStartHint(firstPercent?: number | null): string {

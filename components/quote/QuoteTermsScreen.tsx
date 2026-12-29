@@ -118,8 +118,44 @@ export const QuoteTermsScreen: React.FC<Props> = ({
                 : 'bg-white border-[#D4D4D4] text-[#1A1A1A]'
             }`}
           >
-            Customise
+            Custom
           </button>
+        </div>
+
+        <div className="flex flex-wrap gap-1.5">
+          {[
+            {
+              label: '1 payment',
+              rows: [{ payment: 'Full advance', share: 100, amount: 0, when: 'On signing', waits: 'Yes' as const }],
+            },
+            {
+              label: '2 parts',
+              rows: [
+                { payment: 'To start', share: 50, amount: 0, when: 'On signing', waits: 'Yes' as const },
+                { payment: 'Before transfer', share: 50, amount: 0, when: 'Before transfer', waits: 'Yes' as const },
+              ],
+            },
+            {
+              label: '3 parts',
+              rows: [
+                { payment: 'To start', share: 25, amount: 0, when: 'On signing', waits: 'Yes' as const },
+                { payment: 'Design approved', share: 50, amount: 0, when: 'Design approved', waits: 'Yes' as const },
+                { payment: 'Before transfer', share: 25, amount: 0, when: 'Before transfer', waits: 'Yes' as const },
+              ],
+            },
+          ].map((quick) => (
+            <button
+              key={quick.label}
+              type="button"
+              onClick={() => {
+                onSelectPlan('Custom', true);
+                onChangeCustomPayments(quick.rows);
+              }}
+              className="px-3 py-1 rounded-lg border border-[#E3E3E3] bg-[#F6F6F7] hover:bg-white text-xs font-medium text-[#1A1A1A] cursor-pointer"
+            >
+              Quick: {quick.label}
+            </button>
+          ))}
         </div>
 
         {!customMode && activePreset && (

@@ -111,24 +111,20 @@ export function computePaymentSchedule(
   }
 
   const remaining = Math.max(0, safeTotal - fixedSum);
-  const computedAmounts = rows.map((r) => {
-    if (r.amount > 0) return Math.round(r.amount);
-    return Math.round((remaining * Number(r.share || 0)) / 100);
-  });
-
-  // Reconcile rounding difference onto last share row if shareSum === 100
-  if (hasShareRows && Math.abs(shareSum - 100) < 0.01) {
-    const sumNow = computedAmounts.reduce((a, b) => a + b, 0);
-    const diff = safeTotal - sumNow;
-    if (diff !== 0) {
-      for (let i = rows.length - 1; i >= 0; i--) {
-        if (rows[i].amount <= 0 && rows[i].share > 0) {
-          computedAmounts[i] = Math.max(0, computedAmounts[i] + diff);
-          break;
-        }
-      }
+  let running = 0;
+  const computedAmounts = rows.map((r, idx) => {
+    let amt =
+      r.amount > 0
+        ? Math.round(r.amount)
+        : shareSum > 0
+        ? Math.round((remaining * Number(r.share || 0)) / shareSum)
+        : 0;
+    if (idx === rows.length - 1 && (!hasShareRows || Math.round(shareSum * 100) === 10000)) {
+      amt = Math.max(0, safeTotal - running);
     }
-  }
+    running += amt;
+    return amt;
+  });
 
   const totalAllocated = computedAmounts.reduce((a, b) => a + b, 0);
   const difference = safeTotal - totalAllocated;

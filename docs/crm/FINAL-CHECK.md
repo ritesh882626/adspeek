@@ -13,6 +13,7 @@ This file grows as Prompts 02–10 are built. Read **Part A** first to preview e
 ## C. Connect to Google Sheets & Google Sign-In
 - **Apps Script:** See [SETUP-SCRIPT.md](file:///Users/ritesh/Downloads/adspeek-build-system/docs/crm/SETUP-SCRIPT.md) for pasting `apps-script/Crm.gs` and applying `apps-script/PATCHES.md`.
 - **Google Sign-In & Vercel Preview variables:** See [SETUP-LOGIN.md](file:///Users/ritesh/Downloads/adspeek-build-system/docs/crm/SETUP-LOGIN.md). Names only: `CRM_ENABLED`, `CRM_DATA_SOURCE`, `CRM_SCRIPT_URL`, `CRM_SCRIPT_TOKEN`, `CRM_SESSION_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `CRM_OWNER_EMAIL`. Mode stays on `Copy`, then `Test`.
+- **Document templates:** See [SETUP-DOCUMENTS.md](file:///Users/ritesh/Downloads/adspeek-build-system/docs/crm/SETUP-DOCUMENTS.md) to replace fixed 10/30/60 rows with `{{pay1_*}}`–`{{pay6_*}}`.
 
 ## D. Check with real sheets
 *(Completed after Prompt 10)*

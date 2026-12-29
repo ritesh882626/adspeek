@@ -13,8 +13,23 @@ export const catalogueItemSchema = z.object({
   sort: z.number().default(0),
 });
 
+export const cataloguePaymentRowSchema = z.object({
+  payment: z.string(),
+  share: z.number().default(0),
+  amount: z.number().default(0),
+  when: z.string(),
+  waits: z.enum(['Yes', 'No']).default('Yes'),
+});
+
+export const cataloguePaymentPlanSchema = z.object({
+  name: z.string(),
+  payments: z.array(cataloguePaymentRowSchema),
+});
+
 export const catalogueSettingsSchema = z.object({
   milestones: z.tuple([z.number(), z.number(), z.number()]).default([10, 30, 60]),
+  paymentPlans: z.array(cataloguePaymentPlanSchema).optional(),
+  normalPlan: z.string().optional(),
   fx: z
     .object({
       INR: z.number().default(1),

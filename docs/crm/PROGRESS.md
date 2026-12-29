@@ -3,12 +3,12 @@
 Branch: `feat/crm` (from `main` `0830383`, with `fix/quote-labels` merged at `7dfd9b1`)
 
 ## Done
-- **Prompt 01–03:** Plan, Apps Script engine + stress tests, CRM frame + Google OAuth + tracker isolation.
-- **Prompt 04 (Read-only CRM):**
-  - Built 6 read-only views + detail pages: `/crm` (Overview + Owner-only `"View as"` role switch), `/crm/leads` + `[id]`, `/crm/quotes` + `[no]`, `/crm/clients` + `[id]`, `/crm/payments`, `/crm/projects` + `[no]` (with `Checklist`, `Changes`, `Payments` tabs).
-  - Search, status filters, tabs, and pagination synced in URL (`FilterBar.tsx`).
-  - Server-computed totals excluding `Replaced` quotes, and role-based money hiding (`Project lead`, `Developer`).
-  - Added `scripts/crm-compare.mjs` (`npm run crm:compare`) printing counts and rupee totals only (zero PII).
+- **Prompt 01–04:** Plan, Apps Script engine + stress tests, CRM frame + Google OAuth + tracker isolation, six read-only screens + `npm run crm:compare`.
+- **Prompt 05 (Flexible N-part payment plans):**
+  - Updated `lib/quote/catalogue-types.ts` (`paymentPlans`, `normalPlan` optional alongside `milestones`), `lib/quote/workspace.ts` (`computePaymentSchedule` matching `buildPayments_` rounding), and `lib/quote/pricing.ts` (`getMilestones` N-part support).
+  - Updated `components/quote/QuoteTermsScreen.tsx` (quick `1 payment`, `2 parts`, `3 parts`, `Custom` buttons) and `QuoteBuilder.tsx` (`auto-fit` payment milestones grid).
+  - Added `docs/crm/SETUP-DOCUMENTS.md` listing the exact `{{pay1_*}}`–`{{pay6_*}}` placeholders for Proposal & Quotation v3 templates.
+  - Added `lib/quote/payment-plans.test.ts` testing all 7 scenarios from `DATA-AND-API.md` section 7 + Apps Script `buildPayments_` parity.
 
 ## Next Exact Step
-- **Prompt 05 (`prompts/05-payment-plans.md`):** N-part payment plans in `catalogue-types.ts`, `pricing.ts`, `QuoteTermsScreen.tsx`, `QuoteBuilder.tsx`, `QuoteSummaryDesktop.tsx`, `QuoteAdjustScreen.tsx`, plus 7-case payment plan tests and `STRESS-TEST.md` check.
+- **Prompt 06 (`prompts/06-sales-actions.md`):** Leads write actions, `/crm/quotes/new` 4-step builder (with failing tests for migration faults 1–3 first), discount approval, private link `/q/[token]`, and agreement acceptance.
