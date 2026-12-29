@@ -203,6 +203,36 @@ export function SettingsClient({
               </div>
             ))}
           </div>
+
+          <div className="bg-white border border-crm-border rounded-2xl p-5 overflow-x-auto">
+            <h2 className="text-sm font-semibold m-0 mb-3">Access table by role</h2>
+            <table className="w-full border-collapse text-xs">
+              <thead>
+                <tr className="border-b border-crm-border text-crm-muted">
+                  <th className="text-left py-2 pr-3">Role</th>
+                  {['Overview', 'Leads', 'Quotes', 'Clients', 'Projects', 'Payments', 'Expenses', 'Settings'].map((a) => (
+                    <th key={a} className="text-left py-2 px-2">{a}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {[
+                  ['Owner', 'All', 'All', 'All', 'All', 'All', 'All', 'All', 'All'],
+                  ['Project lead', 'Assigned', '—', 'See (no ₹)', 'Assigned', 'Assigned', 'See (no ₹)', '—', '—'],
+                  ['Sales', 'Own', 'Own', 'Own', 'See (own)', 'See (own)', 'See (own)', '—', '—'],
+                  ['Accounts', 'All', '—', 'See', 'See', 'See', 'All', 'All', '—'],
+                  ['Developer', '—', '—', '—', 'Assigned', 'Build only', '—', '—', '—'],
+                ].map((row) => (
+                  <tr key={row[0]} className="border-b border-crm-border/40 last:border-0">
+                    <td className="py-2 pr-3 font-medium">{row[0]}</td>
+                    {row.slice(1).map((cell, idx) => (
+                      <td key={idx} className="py-2 px-2 text-crm-muted">{cell}</td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
 

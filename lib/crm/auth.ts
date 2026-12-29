@@ -242,7 +242,7 @@ export async function requireClientActor(cookieTokenOverride?: string) {
   const cached = clientAccessCache.get(cacheKey);
   if (!cached || Date.now() >= cached.expiresAt) {
     try {
-      const home = await getCrmData().getClientPortalHome(client.clientId);
+      const home = await getCrmData().getClientPortalHome(client.clientId, client.email);
       const allowed = Boolean(home && home.client.status !== 'Off');
       clientAccessCache.set(cacheKey, { allowed, expiresAt: Date.now() + 60_000 });
       if (!allowed) {

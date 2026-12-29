@@ -5,6 +5,7 @@ import { getCrmData } from '@/lib/crm/data';
 import { CrmShell } from '@/components/crm/CrmShell';
 import { FilterBar } from '@/components/crm/FilterBar';
 import { CrmBadge, DataTable, StateBlock } from '@/components/crm/DataTable';
+import { formatHumanDate } from '@/lib/crm/format';
 import { PaymentsActionClient } from '@/components/crm/PaymentsActionClient';
 
 export const dynamic = 'force-dynamic';
@@ -34,9 +35,13 @@ export default async function CrmPaymentsPage({
   const [pulse, payments] = await Promise.all([data.getPulse(), data.listPayments({ actor: auth.actor })]);
 
   const hideAmounts = auth.me.role === 'Project lead';
-  const totalAgreed = payments.filter((p) => p.status !== 'Cancelled').reduce((a, p) => a + p.amount, 0);
   const totalReceived = payments.reduce((a, p) => a + p.received, 0);
-  const totalOutstanding = payments.filter((p) => p.status !== 'Cancelled').reduce((a, p) => a + p.balance, 0);
+  const totalDueNow = payments
+    .filter((p) => p.status === 'Due now' || p.status === 'Overdue' || p.status === 'Part received' || p.status === 'Client says paid')
+    .reduce((a, p) => a + p.balance, 0);
+  const totalStillToCome = payments
+    .filter((p) => p.status === 'Still to come')
+    .reduce((a, p) => a + p.balance, 0);
 
   const statuses = Array.from(new Set(payments.map((p) => p.status)));
   const filtered = payments.filter((p) => {
@@ -56,12 +61,24 @@ export default async function CrmPaymentsPage({
       <div className="flex flex-col gap-5">
         <div>
           <h1 className="text-xl font-semibold text-crm-ink m-0">Payments</h1>
-          {!hideAmounts && (
-            <p className="text-xs text-crm-muted mt-0.5 m-0 font-mono">
-              Agreed: ₹{totalAgreed.toLocaleString('en-IN')} · Received: ₹{totalReceived.toLocaleString('en-IN')} · Outstanding: ₹{totalOutstanding.toLocaleString('en-IN')}
-            </p>
-          )}
         </div>
+
+        {!hideAmounts && (
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="bg-white border border-crm-border rounded-2xl p-4">
+              <div className="text-xs text-crm-muted">Received</div>
+              <div className="text-xl font-semibold font-mono text-emerald-700 mt-1">₹{totalReceived.toLocaleString('en-IN')}</div>
+            </div>
+            <div className="bg-white border border-crm-border rounded-2xl p-4">
+              <div className="text-xs text-crm-muted">Due &amp; Overdue</div>
+              <div className="text-xl font-semibold font-mono text-crm-ink mt-1">₹{totalDueNow.toLocaleString('en-IN')}</div>
+            </div>
+            <div className="bg-white border border-crm-border rounded-2xl p-4">
+              <div className="text-xs text-crm-muted">Still to come</div>
+              <div className="text-xl font-semibold font-mono text-crm-muted mt-1">₹{totalStillToCome.toLocaleString('en-IN')}</div>
+            </div>
+          </div>
+        )}
 
         {(auth.me.role === 'Owner' || auth.me.role === 'Accounts') && (
           <PaymentsActionClient payments={payments} />
@@ -88,6 +105,7 @@ export default async function CrmPaymentsPage({
             },
             { key: 'biz', label: 'Business', render: (p) => p.business },
             { key: 'when', label: 'Due step', render: (p) => p.dueWhen },
+            { key: 'dueDate', label: 'Due date', render: (p) => formatHumanDate(p.dueDate) },
             {
               key: 'status',
               label: 'Status',

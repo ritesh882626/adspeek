@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import type { CrmQuote } from '@/lib/crm/data/types';
+import { formatHumanDate } from '@/lib/crm/format';
 import { CrmBadge } from './ui';
 
 export function QuoteAcceptClient({
@@ -10,7 +11,7 @@ export function QuoteAcceptClient({
   quote,
 }: {
   token: string;
-  status: 'active' | 'outdated' | 'expired' | 'invalid';
+  status: 'active' | 'accepted' | 'outdated' | 'expired' | 'invalid';
   quote: CrmQuote;
 }) {
   const [name, setName] = useState(quote.clientName || '');
@@ -138,9 +139,9 @@ export function QuoteAcceptClient({
       </div>
 
       {/* Agreement + acceptance */}
-      {done || quote.status === 'Won' ? (
+      {done || status === 'accepted' || quote.status === 'Won' ? (
         <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-6 text-sm text-emerald-900">
-          <strong>Accepted</strong> — Quote {done?.quoteNo || quote.quoteNo} (v{done?.version || quote.version}) signed
+          <strong>Accepted{quote.signedOn ? ` on ${formatHumanDate(quote.signedOn)}` : ''}</strong> — Quote {done?.quoteNo || quote.quoteNo} (v{done?.version || quote.version}) signed
           {quote.signedBy ? ` by ${quote.signedBy}` : ''}.
         </div>
       ) : status === 'active' ? (

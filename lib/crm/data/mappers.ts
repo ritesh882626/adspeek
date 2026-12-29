@@ -184,21 +184,24 @@ export function mapClient(r: RawRow): CrmClient {
   };
 }
 
-const PAYMENT_STATUSES = [
-  'Paid',
-  'Due now',
-  'Overdue',
-  'Still to come',
-  'Part received',
-  'Cancelled',
-  'Client says paid',
-] as const;
+const PAYMENT_STATUS_MAP: Record<string, CrmPayment['status']> = {
+  Paid: 'Paid',
+  Received: 'Paid',
+  'Due now': 'Due now',
+  Overdue: 'Overdue',
+  'Still to come': 'Still to come',
+  'Not agreed': 'Still to come',
+  'Part received': 'Part received',
+  Cancelled: 'Cancelled',
+  'Client says paid': 'Client says paid',
+};
 
 export function mapPayment(r: RawRow): CrmPayment {
-  const rawSt = str(r.Status ?? r.status, 'Still to come');
-  const status = (PAYMENT_STATUSES as readonly string[]).includes(rawSt)
-    ? (rawSt as CrmPayment['status'])
-    : 'Still to come';
+  const rawSt = str(r.Status ?? r.status, 'Still to come').trim();
+  const status = PAYMENT_STATUS_MAP[rawSt];
+  if (!status) {
+    throw new Error(`Unknown payment status from workspace: "${rawSt}"`);
+  }
   const amount = num(r.Amount ?? r.amount, 0);
   const received = num(r.Received ?? r.received, 0);
   const balance =
@@ -285,6 +288,7 @@ const PROJECT_STAGES = [
   'Launch',
   'Handover',
   'Support',
+  'Dormant',
   'Closed',
 ] as const;
 
@@ -337,6 +341,16 @@ export function mapProject(r: RawRow): CrmProject {
         type: str(o.Type ?? o.type, 'Information'),
         text: str(o.Text ?? o.text),
         by: str(o.By ?? o.by),
+      };
+    }),
+    requests: (Array.isArray(r.requests) ? r.requests : []).map((req) => {
+      const o = (req || {}) as RawRow;
+      return {
+        time: str(o.Time ?? o.time),
+        type: str(o.Type ?? o.type, 'Request'),
+        text: str(o.Text ?? o.text),
+        status: str(o.Status ?? o.status, 'Open'),
+        reply: str(o.Reply ?? o.reply),
       };
     }),
   };

@@ -233,7 +233,7 @@ export interface CrmProject {
   quoteNo: string;
   business: string;
   client: string;
-  stage: 'Content' | 'Design' | 'Build' | 'Approve' | 'Launch' | 'Handover' | 'Support' | 'Closed';
+  stage: 'Content' | 'Design' | 'Build' | 'Approve' | 'Launch' | 'Handover' | 'Support' | 'Dormant' | 'Closed';
   waitingOn: string;
   timeLeft: string;
   onTrack: string;
@@ -255,6 +255,7 @@ export interface CrmProject {
   changes: CrmChange[];
   designs: CrmDesignVersion[];
   messages: Array<{ time: string; from: string; type: string; text: string; by: string }>;
+  requests?: Array<{ time: string; type: string; text: string; status: string; reply: string }>;
 }
 
 export interface CrmExpense {
@@ -371,7 +372,7 @@ export interface CrmData {
   // Client portal & private links
   requestClientCode(email: string, ip: string): Promise<{ message: string }>;
   verifyClientCode(email: string, code: string): Promise<{ clientId: string; name: string; email: string } | null>;
-  getClientPortalHome(clientId: string): Promise<{
+  getClientPortalHome(clientId: string, email?: string): Promise<{
     client: CrmClient;
     projects: CrmProject[];
     payments: CrmPayment[];
@@ -381,7 +382,8 @@ export interface CrmData {
   clientDecideDesign(clientId: string, email: string, quoteNo: string, decision: 'approve' | 'changes', comment?: string): Promise<void>;
   clientReportPaid(clientId: string, paymentId: string, reference: string): Promise<void>;
   clientAddRequest(clientId: string, quoteNo: string, text: string): Promise<void>;
-  getQuoteByLink(token: string): Promise<{ quote: CrmQuote; status: 'active' | 'outdated' | 'expired' | 'invalid'; newerQuoteNo?: string }>;
+  clientAddColleague(clientId: string, email: string, colleague: { name: string; email: string; phone?: string; role?: string }): Promise<void>;
+  getQuoteByLink(token: string): Promise<{ quote: CrmQuote; status: 'active' | 'accepted' | 'outdated' | 'expired' | 'invalid'; newerQuoteNo?: string }>;
   acceptQuoteByLink(token: string, input: { name: string; email: string; agreed: boolean }): Promise<{ quoteNo: string; version: number }>;
   // Local dev outbox (mock mode only)
   listDevEmails(): Promise<CrmDevMail[]>;

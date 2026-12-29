@@ -202,7 +202,11 @@ export const sheetsCrmData: CrmData = {
 
   async getQuote(ctx, quoteNo): Promise<CrmQuote | null> {
     const list = await this.listQuotes(ctx);
-    return list.find((q) => q.quoteNo === quoteNo) || null;
+    const matches = list.filter((q) => q.quoteNo === quoteNo);
+    if (matches.length === 0) return null;
+    const active = matches.filter((q) => q.status !== 'Replaced');
+    const pool = active.length > 0 ? active : matches;
+    return pool.sort((a, b) => b.version - a.version)[0] || null;
   },
 
   async createQuote(ctx, input) {
@@ -406,9 +410,9 @@ export const sheetsCrmData: CrmData = {
     }
   },
 
-  async getClientPortalHome(clientId) {
+  async getClientPortalHome(clientId, email) {
     const res = await callScript('client.home', {
-      actor: { kind: 'client', clientId },
+      actor: { kind: 'client', clientId, ...(email ? { email } : {}) },
       isWrite: false,
     });
     const d = (res.data || {}) as Record<string, unknown>;
@@ -453,6 +457,14 @@ export const sheetsCrmData: CrmData = {
     });
   },
 
+  async clientAddColleague(clientId, email, colleague) {
+    await callScript('client.colleague.add', {
+      actor: { kind: 'client', clientId, email },
+      data: colleague,
+      isWrite: true,
+    });
+  },
+
   async getQuoteByLink(token) {
     try {
       const res = await callScript('link.quote.get', {
@@ -464,7 +476,7 @@ export const sheetsCrmData: CrmData = {
       const q = mapQuote((d.quote || {}) as Record<string, unknown>);
       q.items = rowsFrom(d, 'items').map(mapQuoteItem);
       q.payments = rowsFrom(d, 'payments').map(mapQuotePaymentPart);
-      return { quote: q, status: 'active' };
+      return { quote: q, status: d.status === 'accepted' ? 'accepted' : 'active' };
     } catch {
       return {
         quote: mapQuote({}),

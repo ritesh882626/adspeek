@@ -3,7 +3,8 @@ import { redirect } from 'next/navigation';
 import { requireActor } from '@/lib/crm/auth';
 import { getCrmData } from '@/lib/crm/data';
 import { CrmShell } from '@/components/crm/CrmShell';
-import { CrmBadge, StateBlock } from '@/components/crm/ui';
+import { CrmBadge, StateBlock } from '@/components/crm/DataTable';
+import { formatHumanDate } from '@/lib/crm/format';
 import { LeadActionsClient } from '@/components/crm/LeadActionsClient';
 
 export const dynamic = 'force-dynamic';
@@ -46,14 +47,26 @@ export default async function CrmLeadDetailPage({
             <h1 className="text-xl font-semibold text-crm-ink mt-1 m-0">
               {lead.business || lead.name}
             </h1>
-            <div className="text-xs font-mono text-crm-muted mt-0.5">{lead.leadId}</div>
+            <div className="text-xs text-crm-muted mt-0.5">
+              {lead.leadId} · Added {formatHumanDate(lead.date)} · Follow-up {formatHumanDate(lead.nextFollowUp)}
+            </div>
           </div>
           <CrmBadge tone={lead.status === 'Won' ? 'ok' : 'accent'}>{lead.status}</CrmBadge>
         </div>
 
         {lead.possibleDuplicateOf && (
-          <div className="rounded-xl bg-amber-50 border border-amber-200 px-4 py-3 text-xs text-amber-900">
-            Possible match with lead <span className="font-mono font-semibold">{lead.possibleDuplicateOf}</span>. Review before merging.
+          <div className="rounded-xl bg-amber-50 border border-amber-200 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-900">
+            <span>
+              Possible match with lead <span className="font-mono font-semibold">{lead.possibleDuplicateOf}</span>.
+            </span>
+            <div className="flex items-center gap-2">
+              <Link href={`/crm/leads/${lead.possibleDuplicateOf}`} className="px-2.5 py-1 rounded-lg bg-amber-900 text-white font-medium">
+                Join
+              </Link>
+              <span className="px-2.5 py-1 rounded-lg border border-amber-300 bg-white text-amber-950 font-medium">
+                Keep separate
+              </span>
+            </div>
           </div>
         )}
 

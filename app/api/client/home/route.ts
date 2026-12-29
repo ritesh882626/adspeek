@@ -60,13 +60,9 @@ export async function POST(req: Request) {
       return NextResponse.json({ ok: true });
     }
     if (body.action === 'addColleague') {
-      await data.addClientContact({ actor: { kind: 'client', email: auth.client.email, name: auth.client.name, clientId: cid, sessionVersion: auth.client.sessionVersion } }, cid, {
+      await data.clientAddColleague(cid, auth.client.email, {
         name: body.colleagueName || '',
         email: body.colleagueEmail || '',
-        phone: '',
-        role: 'Colleague',
-        mainApprover: false,
-        status: 'Active',
       });
       return NextResponse.json({ ok: true });
     }

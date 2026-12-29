@@ -5,6 +5,7 @@ import { getCrmData } from '@/lib/crm/data';
 import { CrmShell } from '@/components/crm/CrmShell';
 import { CrmBadge, StateBlock } from '@/components/crm/DataTable';
 import { formatHumanDate } from '@/lib/crm/format';
+import { ClientContactsClient } from '@/components/crm/ClientContactsClient';
 
 export const dynamic = 'force-dynamic';
 
@@ -73,21 +74,12 @@ export default async function CrmClientDetailPage({
           <CrmBadge tone="ok">{client.status}</CrmBadge>
         </div>
 
-        {/* Contacts */}
-        <div className="bg-white border border-crm-border rounded-2xl p-5">
-          <h2 className="text-sm font-semibold m-0 mb-3">Contacts</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {client.contacts.map((ct) => (
-              <div key={ct.email} className="border border-crm-border rounded-xl p-3 text-sm">
-                <div className="flex items-center justify-between">
-                  <span className="font-medium">{ct.name}</span>
-                  {ct.mainApprover && <CrmBadge tone="accent">Main approver</CrmBadge>}
-                </div>
-                <div className="text-xs text-crm-muted mt-1">{ct.email} · {ct.phone}</div>
-              </div>
-            ))}
-          </div>
-        </div>
+        {/* Contacts & Approver */}
+        <ClientContactsClient
+          clientId={client.clientId}
+          contacts={client.contacts}
+          canEdit={auth.me.role === 'Owner' || auth.me.role === 'Project lead'}
+        />
 
         {/* Items bought grouped by service */}
         <div className="bg-white border border-crm-border rounded-2xl p-5">
@@ -116,8 +108,8 @@ export default async function CrmClientDetailPage({
                   <Link href={`/crm/projects/${p.quoteNo}`} className="font-mono underline">{p.quoteNo}</Link>
                   <span className="ml-2 text-crm-muted">Stage: {p.stage}</span>
                 </div>
-                <div className="text-xs text-crm-muted font-mono">
-                  Checklist: {doneCount}/{p.checklist.length} done · Launch {p.currentLaunchDate || 'TBD'}
+                <div className="text-xs text-crm-muted">
+                  Checklist: {doneCount}/{p.checklist.length} done · Launch {p.currentLaunchDate ? formatHumanDate(p.currentLaunchDate) : 'TBD'}
                 </div>
               </div>
             );
@@ -135,11 +127,37 @@ export default async function CrmClientDetailPage({
           <div className="bg-white border border-crm-border rounded-2xl p-5">
             <h2 className="text-sm font-semibold m-0 mb-3">Payments</h2>
             {clientPayments.map((p) => (
-              <div key={p.paymentId} className="flex items-center justify-between text-sm py-1.5 border-b border-crm-border/50 last:border-0">
-                <span>{p.payment} ({p.dueWhen})</span>
-                <span className="font-mono">
-                  ₹{p.received.toLocaleString('en-IN')} / ₹{p.amount.toLocaleString('en-IN')} · {p.status}
+              <div key={p.paymentId} className="flex flex-wrap items-center justify-between gap-2 text-sm py-2 border-b border-crm-border/50 last:border-0">
+                <div>
+                  <span className="font-medium">{p.payment}</span>
+                  <span className="text-xs text-crm-muted ml-2">
+                    {p.dueWhen} {p.dueDate ? `· Due ${formatHumanDate(p.dueDate)}` : ''}
+                  </span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="font-mono text-xs">
+                    ₹{p.received.toLocaleString('en-IN')} / ₹{p.amount.toLocaleString('en-IN')}
+                  </span>
+                  <CrmBadge tone={p.status === 'Paid' ? 'ok' : p.status === 'Overdue' ? 'danger' : 'warn'}>
+                    {p.status}
+                  </CrmBadge>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* Quote history */}
+        {clientQuotes.length > 0 && (
+          <div className="bg-white border border-crm-border rounded-2xl p-5">
+            <h2 className="text-sm font-semibold m-0 mb-3">History</h2>
+            {clientQuotes.map((q) => (
+              <div key={`${q.quoteNo}-v${q.version}`} className="flex items-center justify-between text-sm py-1.5 border-b border-crm-border/40 last:border-0">
+                <span>
+                  <Link href={`/crm/quotes/${q.quoteNo}`} className="font-mono underline">{q.quoteNo}</Link>
+                  <span className="text-xs text-crm-muted ml-2">v{q.version} · {formatHumanDate(q.date)}</span>
                 </span>
+                <CrmBadge>{q.status}</CrmBadge>
               </div>
             ))}
           </div>

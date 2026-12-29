@@ -5,15 +5,28 @@ import { useRouter } from 'next/navigation';
 import type { CrmChecklistItem, CrmPayment, CrmProject, CrmRole } from '@/lib/crm/data/types';
 import { ConfirmDialog, CrmBadge, QuietToast } from './ui';
 
-const NEXT_STEP_BY_STAGE: Record<string, string[]> = {
-  Content: ['Content complete'],
-  Design: ['Send design', 'Design approved', 'Start build'],
-  Build: ['Send preview'],
-  Approve: ['Preview approved'],
-  Launch: ['Store transferred'],
-  Handover: ['Send handover'],
-  Support: [],
-  Closed: [],
+const getNextAllowedSteps = (project: CrmProject): string[] => {
+  switch (project.stage) {
+    case 'Content':
+      return ['Content complete'];
+    case 'Design': {
+      const latest = project.designs[project.designs.length - 1];
+      if (!latest || latest.status === 'Changes requested') return ['Send design'];
+      if (latest.status === 'Waiting') return ['Design approved'];
+      if (latest.status === 'Approved') return ['Start build'];
+      return ['Start build'];
+    }
+    case 'Build':
+      return ['Send preview'];
+    case 'Approve':
+      return ['Preview approved'];
+    case 'Launch':
+      return ['Store transferred'];
+    case 'Handover':
+      return ['Send handover'];
+    default:
+      return [];
+  }
 };
 
 export function ProjectActionsClient({
@@ -37,6 +50,7 @@ export function ProjectActionsClient({
   const [overrideReason, setOverrideReason] = useState('');
   const [cancelOpen, setCancelOpen] = useState(false);
   const [cancelReason, setCancelReason] = useState('');
+  const [cancelRule, setCancelRule] = useState<'client_cancel' | 'adspeek_fail'>('client_cancel');
   const [missingDraft, setMissingDraft] = useState<string | null>(null);
 
   const openBlocking = project.checklist.filter((c) => c.blocksLaunch && c.status !== 'Done' && c.status !== 'N/A');
@@ -72,7 +86,8 @@ export function ProjectActionsClient({
     );
   };
 
-  const allowedSteps = NEXT_STEP_BY_STAGE[project.stage] || [];
+  const allowedSteps = getNextAllowedSteps(project);
+  const totalReceived = payments.reduce((a, p) => a + p.received, 0);
 
   return (
     <div className="flex flex-col gap-4">
@@ -231,18 +246,51 @@ export function ProjectActionsClient({
         </div>
       )}
 
-      <ConfirmDialog
-        open={cancelOpen}
-        title="Cancel project"
-        message="Enter a reason below before cancelling. All future reminders stop and unpaid parts close."
-        confirmLabel="Cancel project"
-        busy={busy}
-        onConfirm={() => {
-          postProject({ action: 'cancel', reason: cancelReason || 'Client cancelled', refundRule: 'client_cancel' }, 'Project cancelled');
-          setCancelOpen(false);
-        }}
-        onCancel={() => setCancelOpen(false)}
-      />
+      {cancelOpen && (
+        <div className="bg-red-50/70 border border-red-200 rounded-2xl p-4 flex flex-col gap-3">
+          <div className="text-sm font-semibold text-red-900">Cancel project &amp; refund</div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <label className="flex flex-col gap-1 font-medium text-red-950">
+              Reason (required)
+              <input
+                value={cancelReason}
+                onChange={(e) => setCancelReason(e.target.value)}
+                placeholder="e.g. Client paused store launch"
+                className="min-h-[40px] rounded-xl border border-red-200 bg-white px-3 text-sm"
+              />
+            </label>
+            <label className="flex flex-col gap-1 font-medium text-red-950">
+              Refund rule
+              <select
+                value={cancelRule}
+                onChange={(e) => setCancelRule(e.target.value as 'client_cancel' | 'adspeek_fail')}
+                className="min-h-[40px] rounded-xl border border-red-200 bg-white px-3 text-sm"
+              >
+                <option value="client_cancel">Client cancelled — ₹0 credit note</option>
+                <option value="adspeek_fail">
+                  We could not deliver — 100% credit note (₹{totalReceived.toLocaleString('en-IN')})
+                </option>
+              </select>
+            </label>
+          </div>
+          <div className="flex items-center gap-2 justify-end">
+            <button type="button" onClick={() => setCancelOpen(false)} className="min-h-[38px] px-3 rounded-xl border border-crm-border bg-white text-xs cursor-pointer">
+              Keep project
+            </button>
+            <button
+              type="button"
+              disabled={busy || !cancelReason.trim()}
+              onClick={() => {
+                postProject({ action: 'cancel', reason: cancelReason.trim(), refundRule: cancelRule }, 'Project cancelled');
+                setCancelOpen(false);
+              }}
+              className="min-h-[38px] px-4 rounded-xl bg-red-700 text-white text-xs font-medium cursor-pointer disabled:opacity-50"
+            >
+              Confirm cancel
+            </button>
+          </div>
+        </div>
+      )}
 
       <QuietToast message={toast} />
     </div>

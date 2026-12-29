@@ -668,6 +668,20 @@ export const mockCrmData: CrmData = {
     store().rev += 1;
   },
 
+  async clientAddColleague(clientId: string, _email: string, colleague: { name: string; email: string; phone?: string; role?: string }) {
+    const c = store().clients.find((x) => x.clientId === clientId);
+    if (!c) throw new Error('Client not found');
+    c.contacts.push({
+      name: colleague.name,
+      email: colleague.email,
+      phone: colleague.phone || '',
+      role: colleague.role || 'Colleague',
+      mainApprover: false,
+      status: 'Active',
+    });
+    store().rev += 1;
+  },
+
   async listPayments(ctx: CrmActionContext): Promise<CrmPayment[]> {
     const list = store().payments;
     if (ctx.actor.role === 'Project lead') {

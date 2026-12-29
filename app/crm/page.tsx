@@ -12,7 +12,7 @@ const ROLES: CrmRole[] = ['Owner', 'Project lead', 'Sales', 'Accounts', 'Develop
 export default async function CrmOverviewPage({
   searchParams,
 }: {
-  searchParams: Promise<{ viewAs?: string }>;
+  searchParams: Promise<{ viewAs?: string; filter?: string }>;
 }) {
   const auth = await requireTeamSession();
   if (!auth.ok) redirect('/crm/login');
@@ -27,12 +27,24 @@ export default async function CrmOverviewPage({
     isOwner && sp.viewAs && ROLES.includes(sp.viewAs as CrmRole)
       ? (sp.viewAs as CrmRole)
       : auth.me.role;
+  const activeFilter = (sp.filter || 'All').trim();
 
   const data = getCrmData();
   const [pulse, overview] = await Promise.all([
     data.getPulse(),
     data.getOverview({ actor: { ...auth.actor, role: viewRole } }),
   ]);
+
+  const FILTERS = ['All', 'Silent', 'Money', 'Stuck', 'Sales'] as const;
+  const filteredTodos = overview.todos.filter((t) => {
+    const hay = `${t.title} ${t.subtitle}`.toLowerCase();
+    if (activeFilter === 'Silent') return /silent|pause/i.test(hay);
+    if (activeFilter === 'Money') return /payment|paid|due|overdue/i.test(hay);
+    if (activeFilter === 'Stuck') return t.urgency === 'high' || /wait|request|stuck/i.test(hay);
+    if (activeFilter === 'Sales') return /follow up|lead|quote/i.test(hay);
+    return true;
+  });
+  const silentTodos = overview.todos.filter((t) => /silent|pause/i.test(`${t.title} ${t.subtitle}`));
 
   return (
     <CrmShell me={auth.me} initialPulse={pulse}>
@@ -77,18 +89,40 @@ export default async function CrmOverviewPage({
           </div>
         )}
 
-        {/* To-do list */}
+        {/* To-do list with filters */}
         <section className="flex flex-col gap-3">
-          <h2 className="text-sm font-semibold text-crm-ink m-0">Needs attention</h2>
-          {overview.todos.length === 0 ? (
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-sm font-semibold text-crm-ink m-0">Needs attention</h2>
+            <div className="flex items-center gap-1.5 flex-wrap">
+              {FILTERS.map((f) => {
+                const params = new URLSearchParams();
+                if (viewRole !== 'Owner') params.set('viewAs', viewRole);
+                if (f !== 'All') params.set('filter', f);
+                const qs = params.toString();
+                return (
+                  <Link
+                    key={f}
+                    href={qs ? `/crm?${qs}` : '/crm'}
+                    className={`min-h-[34px] px-2.5 rounded-lg border text-xs font-medium inline-flex items-center ${
+                      activeFilter === f
+                        ? 'bg-crm-ink text-white border-crm-ink'
+                        : 'bg-white text-crm-ink border-crm-border hover:bg-crm-panel'
+                    }`}
+                  >
+                    {f}
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+          {filteredTodos.length === 0 ? (
             <StateBlock kind="empty" title="All caught up" message="Nothing needs your action right now." />
           ) : (
             <div className="flex flex-col gap-2">
-              {overview.todos.map((t) => (
-                <Link
+              {filteredTodos.map((t) => (
+                <div
                   key={t.id}
-                  href={t.href}
-                  className="bg-white border border-crm-border hover:border-crm-ink rounded-2xl p-4 flex items-center justify-between gap-4 transition-colors"
+                  className="bg-white border border-crm-border rounded-2xl p-4 flex items-center justify-between gap-4"
                 >
                   <div className="min-w-0">
                     <div className="text-sm font-medium text-crm-ink">{t.title}</div>
@@ -96,13 +130,35 @@ export default async function CrmOverviewPage({
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
                     {t.urgency === 'high' && <CrmBadge tone="accent">Action</CrmBadge>}
-                    <span className="text-xs text-crm-muted">Open</span>
+                    <Link
+                      href={t.href}
+                      className="min-h-[34px] px-3 rounded-lg bg-crm-panel border border-crm-border text-xs font-medium text-crm-ink hover:bg-white inline-flex items-center"
+                    >
+                      Open
+                    </Link>
                   </div>
-                </Link>
+                </div>
               ))}
             </div>
           )}
         </section>
+
+        {/* Silent clients panel */}
+        {silentTodos.length > 0 && (
+          <section className="bg-amber-50/70 border border-amber-200 rounded-2xl p-4 flex flex-col gap-2">
+            <h2 className="text-sm font-semibold text-amber-950 m-0">Silent &amp; paused clients</h2>
+            {silentTodos.map((t) => (
+              <div key={`s-${t.id}`} className="flex items-center justify-between gap-3 text-xs text-amber-900">
+                <span>
+                  <strong>{t.title}</strong> · {t.subtitle}
+                </span>
+                <Link href={t.href} className="underline font-medium shrink-0">
+                  Check project
+                </Link>
+              </div>
+            ))}
+          </section>
+        )}
       </div>
     </CrmShell>
   );

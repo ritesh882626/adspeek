@@ -132,11 +132,11 @@ function saveLead_(b) {
 ```
 **Replace with this:**
 ```js
-    case 'Send design': need(); if (!yes_(p['Content complete'])) throw new Error('Complete content first'); sendMail_('design_ready', no, {}); stage_(no, 'Design', 'Client approves the design', 'Client'); pause_(no, 'Client'); return 'Design sent, clock paused';
+    case 'Send design': need(); if (!yes_(p['Content complete'])) throw new Error('Complete content first'); if (Number(p['Revisions used'] || 0) > Number(p['Revision limit'] || 2) && (typeof crmHasExtraDesignQuote_ !== 'function' || !crmHasExtraDesignQuote_(no))) throw new Error('Included design rounds used. Quote an extra round first'); sendMail_('design_ready', no, {}); stage_(no, 'Design', 'Client approves the design', 'Client'); pause_(no, 'Client', 'Client approves design'); return 'Design sent, clock paused';
     case 'Change requested': { need(); const n = Number(p['Revisions used'] || 0) + 1; update_('Projects', p._row, { 'Revisions used': n }); resume_(no); stage_(no, 'Design', 'Make the changes'); return n > Number(p['Revision limit'] || 2) ? 'Round ' + n + ' is extra: quote it first' : 'Round ' + n + ' of ' + p['Revision limit']; }
-    case 'Design approved': need(); if (p.Stage !== 'Design') throw new Error('Design must be sent first'); resume_(no); stage_(no, 'Design', 'Start the build after payment', 'Client'); sendMail_('design_approved', no, {}); stepDone_(no, 'Design approved'); if (waiting_(no).length) pause_(no, 'Client'); return 'Design approved';
+    case 'Design approved': need(); if (p.Stage !== 'Design') throw new Error('Design must be sent first'); resume_(no); stage_(no, 'Design', 'Start the build after payment', 'Client'); sendMail_('design_approved', no, {}); stepDone_(no, 'Design approved'); if (waiting_(no).length) pause_(no, 'Client', 'Waiting for build payment'); return 'Design approved';
     case 'Start build': { need(); if (!yes_(p['Content complete'])) throw new Error('Complete content first'); if (p.Stage !== 'Design' || !String(p['Next step'] || '').match(/build|payment/i)) throw new Error('Design must be approved first'); const w = waiting_(no); if (w.length) throw new Error(w[0].Payment + ' of ' + rs_(w[0].Balance) + ' is not paid. Set "Work waits" to No in Payments to continue anyway'); stage_(no, 'Build', 'Build and test'); return 'Build started'; }
-    case 'Send preview': need(); if (p.Stage !== 'Build') throw new Error('Start build first'); sendMail_('preview_ready', no, {}); stage_(no, 'Approve', 'Client checks the preview', 'Client'); pause_(no, 'Client'); return 'Preview sent, clock paused';
+    case 'Send preview': need(); if (p.Stage !== 'Build') throw new Error('Start build first'); sendMail_('preview_ready', no, {}); stage_(no, 'Approve', 'Client checks the preview', 'Client'); pause_(no, 'Client', 'Client checks preview'); return 'Preview sent, clock paused';
     case 'Preview approved': need(); if (p.Stage !== 'Approve') throw new Error('Send preview first'); resume_(no); stage_(no, 'Launch', 'Collect the last payment, then transfer'); stepDone_(no, 'Preview approved'); stepDone_(no, 'Before transfer'); return 'Preview approved';
     case 'Store transferred': need(); if (p.Stage !== 'Launch') throw new Error('Preview must be approved first'); paidGate_(no); stage_(no, 'Handover', 'Client accepts the store within 7 days', 'Client'); return sendMail_('store_transfer', no, {});
     case 'Send handover': { need(); if (p.Stage !== 'Handover') throw new Error('Transfer store first'); paidGate_(no); const f = signOff_(no), end = plus_(today_(), num_('Free fixes (days)', 15)); sendMail_('handover', no, {}, f); finalInvoice_(no); stage_(no, 'Support', 'Free fixes until ' + fmt_(end), 'Nobody'); update_('Projects', p._row, { 'Handover sent on': new Date(), 'Completed on': today_(), 'Support ends': end, 'Check-in date': plus_(today_(), 30) }); return 'Handover sent'; }
@@ -227,4 +227,75 @@ function backup_() { if (typeof crmInit_ === 'function') crmInit_(); const f = s
 ```js
   agreed.filter(p => payStatus_(p) === 'Overdue').forEach(p => todo.push(['Payment overdue', p.Business, p.Payment + ' ' + rs_(bal(p)), p['Quote No']]));
   pr.filter(p => p.Stage === 'Content' && !yes_(p['Content complete']) && p['Stage since'] && workBetween_(p['Stage since'], t) >= 10).forEach(p => todo.push(['Silent client', p.Business, 'Call client for content', p['Quote No']]));
+```
+
+---
+
+## 12. `payStatus_` — keep `Cancelled` status forever
+
+**Find this:**
+```js
+function payStatus_(p) {
+  const bal = Number(p.Amount || 0) - Number(p.Received || 0);
+```
+**Replace with this:**
+```js
+function payStatus_(p) {
+  if (p.Status === 'Cancelled') return 'Cancelled';
+  const bal = Number(p.Amount || 0) - Number(p.Received || 0);
+```
+
+---
+
+## 13. `tryOpen_` & `markSigned_` — seed Checklist, Contacts, Client access, and Backup owner
+
+**Find this:**
+```js
+  if (q['Parent No']) { quoteRow_(no, { Status: 'Won', 'Won on': today_() }); const p = project_(no), x = Number(q['Extra days'] || 0); if (p && x) { update_('Projects', p._row, { 'Days added: extra work': Number(p['Days added: extra work'] || 0) + x, 'Reason for change': no }); clock_(no); } }
+  else sendMail_('agreement_signed', no, {}, q['Agreement PDF'] ? file_(q['Agreement PDF']) : null);
+  stepDone_(no, 'On signing'); tryOpen_(no); syncClient_(no); return 'Signed by ' + (by || q['Client name']);
+```
+**Replace with this:**
+```js
+  if (q['Parent No']) { quoteRow_(no, { Status: 'Won', 'Won on': today_() }); const p = project_(no), x = Number(q['Extra days'] || 0); if (p && x) { update_('Projects', p._row, { 'Days added: extra work': Number(p['Days added: extra work'] || 0) + x, 'Reason for change': no }); clock_(no); } if (typeof crmSeedChecklistForQuote_ === 'function') crmSeedChecklistForQuote_(no); }
+  else sendMail_('agreement_signed', no, {}, q['Agreement PDF'] ? file_(q['Agreement PDF']) : null);
+  stepDone_(no, 'On signing'); tryOpen_(no); syncClient_(no); return 'Signed by ' + (by || q['Client name']);
+```
+
+**Find this:**
+```js
+  append_('Projects', Object.assign({ 'Quote No': no, Business: q.Business, Client: q['Client name'], Email: q.Email, Stage: 'Content', 'Stage since': today_(), 'Waiting on': 'Client', Pause: 'No', 'Working days': days, 'Start rule': rules_()['Clock starts'] || 'Content complete', 'Content received': 0, 'Content complete': 'No', 'Revisions used': 0, 'Revision limit': num_('Design rounds included', 2), 'Next step': 'Client sends the content', Services: srv.join(', '), Owner: rules_()['Team members'] || '', 'Days added: client': 0, 'Days added: us': 0, 'Days added: extra work': 0, 'Paused days': 0, Testimonial: 'Not asked', 'Case study OK': 'Not asked' }, ph));
+```
+**Replace with this:**
+```js
+  append_('Projects', Object.assign({ 'Quote No': no, Business: q.Business, Client: q['Client name'], Email: q.Email, Stage: 'Content', 'Stage since': today_(), 'Waiting on': 'Client', Pause: 'No', 'Working days': days, 'Start rule': rules_()['Clock starts'] || 'Content complete', 'Content received': 0, 'Content complete': 'No', 'Revisions used': 0, 'Revision limit': num_('Design rounds included', 2), 'Next step': 'Client sends the content', Services: srv.join(', '), Owner: rules_()['Team members'] || '', 'Backup owner': rules_()['Backup email'] || 'Owner', 'Days added: client': 0, 'Days added: us': 0, 'Days added: extra work': 0, 'Paused days': 0, Testimonial: 'Not asked', 'Case study OK': 'Not asked' }, ph));
+  if (typeof crmOnProjectOpen_ === 'function') crmOnProjectOpen_(no);
+```
+
+---
+
+## 14. `pause_` & `resume_` — log `Pauses` tab with Who, Why, From, To
+
+**Find this:**
+```js
+function pause_(no, who) { const p = project_(no); if (yes_(p.Pause) && p['Paused since']) return; update_('Projects', p._row, { Pause: 'Yes', 'Paused since': today_(), 'Waiting on': who || p['Waiting on'] || 'Client' }); clock_(no); }
+function resume_(no) { const p = project_(no); if (!p['Paused since']) { update_('Projects', p._row, { Pause: 'No' }); clock_(no); return; } update_('Projects', p._row, { Pause: 'No', 'Paused since': '', 'Paused days': Number(p['Paused days'] || 0) + Math.max(0, workBetween_(p['Paused since'], today_())), 'Waiting on': 'Us' }); clock_(no); }
+```
+**Replace with this:**
+```js
+function pause_(no, who, why) { const p = project_(no); if (yes_(p.Pause) && p['Paused since']) return; const w = who || p['Waiting on'] || 'Client', r = why || p['Next step'] || 'Waiting on client'; update_('Projects', p._row, { Pause: 'Yes', 'Paused since': today_(), 'Waiting on': w }); if (typeof crmLogPause_ === 'function') crmLogPause_(no, w, r); clock_(no); }
+function resume_(no) { const p = project_(no); if (!p['Paused since']) { update_('Projects', p._row, { Pause: 'No' }); clock_(no); return; } const d = Math.max(0, workBetween_(p['Paused since'], today_())); update_('Projects', p._row, { Pause: 'No', 'Paused since': '', 'Paused days': Number(p['Paused days'] || 0) + d, 'Waiting on': 'Us' }); if (typeof crmClosePause_ === 'function') crmClosePause_(no, d); clock_(no); }
+```
+
+---
+
+## 15. `daily` — mark silent projects `Dormant` after 30 working days
+
+**Find this:**
+```js
+    table_('Projects').rows.filter(p => mayTouch_(p['Quote No'])).forEach(p => { const age = p['Stage since'] ? Math.round((t - day_(p['Stage since'])) / 864e5) : 0; if (p.Stage === 'Content' && !yes_(p['Content complete']) && [2, 4, 7].indexOf(age) >= 0) sendMail_('content_reminder', p['Quote No'], {}); if (p['Support ends'] && Math.round((day_(p['Support ends']) - t) / 864e5) === 3) sendMail_('support_ending', p['Quote No'], {}); if (p['Completed on'] && Math.round((t - day_(p['Completed on'])) / 864e5) === 7) sendMail_('review_request', p['Quote No'], {}); if (p['Check-in date'] && day_(p['Check-in date']).getTime() === t.getTime()) sendMail_('check_in', p['Quote No'], {}); if (t.getDay() === 5 && ['Design', 'Build', 'Approve', 'Launch'].indexOf(p.Stage) >= 0) sendMail_('friday_update', p['Quote No'], {}); });
+```
+**Replace with this:**
+```js
+    table_('Projects').rows.filter(p => mayTouch_(p['Quote No'])).forEach(p => { const age = p['Stage since'] ? Math.round((t - day_(p['Stage since'])) / 864e5) : 0; if (p.Stage === 'Content' && !yes_(p['Content complete']) && workBetween_(p['Stage since'], t) >= 30) { stage_(p['Quote No'], 'Dormant', 'Client silent 30+ working days', 'Client', 'System'); return; } if (p.Stage === 'Content' && !yes_(p['Content complete']) && [2, 4, 7].indexOf(age) >= 0) sendMail_('content_reminder', p['Quote No'], {}); if (p['Support ends'] && Math.round((day_(p['Support ends']) - t) / 864e5) === 3) sendMail_('support_ending', p['Quote No'], {}); if (p['Completed on'] && Math.round((t - day_(p['Completed on'])) / 864e5) === 7) sendMail_('review_request', p['Quote No'], {}); if (p['Check-in date'] && day_(p['Check-in date']).getTime() === t.getTime()) sendMail_('check_in', p['Quote No'], {}); if (t.getDay() === 5 && ['Design', 'Build', 'Approve', 'Launch'].indexOf(p.Stage) >= 0) sendMail_('friday_update', p['Quote No'], {}); });
 ```

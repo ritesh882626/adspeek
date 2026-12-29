@@ -129,4 +129,9 @@ describe('access', () => {
     s.run(`update_('Client access', ${Number(r._row)}, { Status: 'Off' })`);
     expect((await a.requireClientActor(t)).ok).toBe(false);
   });
+  it('client add colleague uses client.colleague.add and writes to Contacts', async () => {
+    const before = rows('Contacts').length;
+    await getCrmData().clientAddColleague('C0001', 'v@nimbus.test', { name: 'Asha', email: 'asha@nimbus.test' });
+    expect(rows('Contacts').length).toBe(before + 1);
+  });
 });

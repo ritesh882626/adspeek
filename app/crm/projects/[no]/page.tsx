@@ -65,16 +65,36 @@ export default async function CrmProjectDetailPage({
           <CrmBadge tone="accent">{project.stage}</CrmBadge>
         </div>
 
+        {/* Stage bar */}
+        <div className="bg-white border border-crm-border rounded-2xl p-3 flex items-center gap-1.5 overflow-x-auto">
+          {(['Content', 'Design', 'Build', 'Approve', 'Launch', 'Handover', 'Support'] as const).map((st) => {
+            const active = project.stage === st;
+            return (
+              <span
+                key={st}
+                className={`px-3 py-1.5 rounded-xl text-xs font-medium shrink-0 ${
+                  active ? 'bg-crm-ink text-white' : 'bg-crm-panel text-crm-muted'
+                }`}
+              >
+                {st}
+              </span>
+            );
+          })}
+        </div>
+
         {/* Top status box */}
         <div className="bg-white border border-crm-border rounded-2xl p-5 grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
           <div>
-            <div className="text-xs text-crm-muted">Next step</div>
+            <div className="text-xs text-crm-muted">What is still needed</div>
             <div className="font-medium mt-0.5">{project.nextStep}</div>
           </div>
           <div>
             <div className="text-xs text-crm-muted">Clock &amp; Launch</div>
             <div className="mt-0.5">
-              {project.paused ? `Paused (${project.waitingOn})` : project.timeLeft} · Launch {project.currentLaunchDate ? formatHumanDate(project.currentLaunchDate) : 'TBD'}
+              {project.paused ? `Clock stopped (${project.waitingOn})` : project.timeLeft} · Launch {project.currentLaunchDate ? formatHumanDate(project.currentLaunchDate) : 'TBD'}
+            </div>
+            <div className="text-xs text-crm-muted mt-0.5">
+              {project.workingDays} working days · {project.pausedDays} paused days added
             </div>
           </div>
           <div>
@@ -145,30 +165,48 @@ export default async function CrmProjectDetailPage({
         )}
 
         {activeTab === 'changes' && (
-          <div className="bg-white border border-crm-border rounded-2xl p-5">
-            {project.changes.length === 0 ? (
-              <p className="text-sm text-crm-muted m-0">No change requests yet.</p>
-            ) : (
-              project.changes.map((ch) => (
-                <div key={ch.id} className="flex items-center justify-between gap-3 py-2 border-b border-crm-border/50 last:border-0 text-sm">
-                  <div>
-                    <div className="font-medium">{ch.whatWasAsked}</div>
-                    <div className="text-xs text-crm-muted">{formatHumanDate(ch.date)} · {ch.type}</div>
+          <div className="flex flex-col gap-4">
+            {(project.requests || []).length > 0 && (
+              <div className="bg-amber-50/60 border border-amber-200 rounded-2xl p-5">
+                <h2 className="text-sm font-semibold m-0 mb-2 text-amber-950">Client requests</h2>
+                {(project.requests || []).map((req, idx) => (
+                  <div key={idx} className="flex items-center justify-between gap-3 py-2 border-b border-amber-200/60 last:border-0 text-sm">
+                    <div>
+                      <div className="font-medium text-amber-950">{req.text}</div>
+                      <div className="text-xs text-amber-900">{req.type} · {formatHumanDate(req.time)}</div>
+                    </div>
+                    <CrmBadge tone={req.status === 'Open' ? 'warn' : 'ok'}>{req.status}</CrmBadge>
                   </div>
-                  <div className="flex items-center gap-2 shrink-0">
-                    {ch.type === 'Paid extra' && !ch.linkedQuote && (
-                      <Link
-                        href={`/crm/quotes/new?upgrade=${encodeURIComponent(project.quoteNo)}`}
-                        className="px-2.5 py-1 rounded-lg border border-crm-border text-xs font-medium text-crm-ink hover:bg-crm-panel"
-                      >
-                        Quote this change
-                      </Link>
-                    )}
-                    <CrmBadge>{ch.status}</CrmBadge>
-                  </div>
-                </div>
-              ))
+                ))}
+              </div>
             )}
+
+            <div className="bg-white border border-crm-border rounded-2xl p-5">
+              <h2 className="text-sm font-semibold m-0 mb-2">Change requests</h2>
+              {project.changes.length === 0 ? (
+                <p className="text-sm text-crm-muted m-0">No change requests yet.</p>
+              ) : (
+                project.changes.map((ch) => (
+                  <div key={ch.id} className="flex items-center justify-between gap-3 py-2 border-b border-crm-border/50 last:border-0 text-sm">
+                    <div>
+                      <div className="font-medium">{ch.whatWasAsked}</div>
+                      <div className="text-xs text-crm-muted">{formatHumanDate(ch.date)} · {ch.type}</div>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      {ch.type === 'Paid extra' && !ch.linkedQuote && (
+                        <Link
+                          href={`/crm/quotes/new?upgrade=${encodeURIComponent(project.quoteNo)}`}
+                          className="px-2.5 py-1 rounded-lg border border-crm-border text-xs font-medium text-crm-ink hover:bg-crm-panel"
+                        >
+                          Quote this change
+                        </Link>
+                      )}
+                      <CrmBadge>{ch.status}</CrmBadge>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
           </div>
         )}
 
