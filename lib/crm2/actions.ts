@@ -68,7 +68,7 @@ export const actions = {
   'quote.send': act(z.object({ id, version: z.number().int().nullish(), email: z.boolean().default(true), subject: must(200), body: must(8000).refine((s) => s.includes('[link]'), 'Keep [link] in the message') }), async ({ q, req }, i) => {
     const token = quoteToken(i.id);
     const site = await one(q, "select value#>>'{}' r from crm.settings where key='site_url'", []);
-    const link = `${site}/q2/${token}/`;
+    const link = `${site}/portal/quote/${token}/`;
     const date = await one(q, "select crm.nice_date(crm.today()+crm.setting_num('quote_valid_days')::int) r", []);
     const name = (await one(q, 'select split_part(coalesce(p.name,c.person),\' \',1) r from crm.quotes x left join crm.people p on p.id=x.person_id left join crm.clients c on c.id=x.client_id where x.id=$1::text::uuid', [i.id])) || 'there';
     const f = (s: string) => s.replaceAll('[link]', link).replaceAll('[name]', name).replaceAll('[date]', date);

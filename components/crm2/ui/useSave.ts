@@ -34,7 +34,7 @@ export function useSave<T = any>() {
       }
 
       if (res.code === 'SIGNED_IN_AGAIN') {
-        router.push('/crm2/login/');
+        router.push('/portal/login/');
       }
       setError(res);
       return res;

@@ -25,18 +25,18 @@ export async function GET(req: Request) {
   const oauthCookie = jar.get(OAUTH_COOKIE_NAME)?.value;
 
   if (!code || !state || !oauthCookie) {
-    return NextResponse.redirect(new URL('/crm2/login?error=expired-state', req.url));
+    return NextResponse.redirect(new URL('/portal/login?error=expired-state', req.url));
   }
 
   const oauthData = await verifyOAuthStateToken(oauthCookie);
   if (!oauthData || oauthData.state !== state) {
-    return NextResponse.redirect(new URL('/crm2/login?error=expired-state', req.url));
+    return NextResponse.redirect(new URL('/portal/login?error=expired-state', req.url));
   }
 
   const clientId = (process.env.GOOGLE_CLIENT_ID || '').trim();
   const clientSecret = (process.env.GOOGLE_CLIENT_SECRET || '').trim();
   if (!clientId || !clientSecret) {
-    return NextResponse.redirect(new URL('/crm2/login?error=missing-oauth-config', req.url));
+    return NextResponse.redirect(new URL('/portal/login?error=missing-oauth-config', req.url));
   }
 
   const origin = `${reqUrl.protocol}//${reqUrl.host}`;
@@ -56,26 +56,26 @@ export async function GET(req: Request) {
   });
 
   if (!tokenRes.ok) {
-    return NextResponse.redirect(new URL('/crm2/login?error=oauth-failed', req.url));
+    return NextResponse.redirect(new URL('/portal/login?error=oauth-failed', req.url));
   }
 
   const tokenJson = (await tokenRes.json()) as { id_token?: string };
   if (!tokenJson.id_token) {
-    return NextResponse.redirect(new URL('/crm2/login?error=oauth-failed', req.url));
+    return NextResponse.redirect(new URL('/portal/login?error=oauth-failed', req.url));
   }
 
   const identity = await verifyGoogleIdToken(tokenJson.id_token, oauthData.nonce);
   if (!identity) {
-    return NextResponse.redirect(new URL('/crm2/login?error=unverified-email', req.url));
+    return NextResponse.redirect(new URL('/portal/login?error=unverified-email', req.url));
   }
 
   const sessionJwt = await openTeamSession(identity.email).catch(() => undefined);
   if (!sessionJwt) {
-    const deny = NextResponse.redirect(new URL(`/crm2/login/?error=${sessionJwt === null ? 'no-access' : 'offline'}`, req.url));
+    const deny = NextResponse.redirect(new URL(`/portal/login/?error=${sessionJwt === null ? 'no-access' : 'offline'}`, req.url));
     deny.cookies.delete(OAUTH_COOKIE_NAME);
     return deny;
   }
-  const res = NextResponse.redirect(new URL(oauthData.next || '/crm2/', req.url));
+  const res = NextResponse.redirect(new URL(oauthData.next || '/portal/', req.url));
   res.cookies.delete(OAUTH_COOKIE_NAME);
   res.cookies.set(TEAM_COOKIE, sessionJwt, cookieOptions('team'));
   return res;

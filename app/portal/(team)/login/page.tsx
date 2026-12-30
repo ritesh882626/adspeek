@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic';
 export default async function Crm2LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ error?: string; next?: string }>;
 }) {
   // An old or ended login must stay here, or this page and the CRM would send each other back forever.
   const token = await teamToken();
@@ -19,5 +19,5 @@ export default async function Crm2LoginPage({
   const h = await headers();
   const host = h.get('host');
   const sp = await searchParams;
-  return <LoginClient showLocal={localToolsAllowed(host)} errorCode={sp.error} />;
+  return <LoginClient showLocal={localToolsAllowed(host)} errorCode={sp.error} next={sp.next} />;
 }

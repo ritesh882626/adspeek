@@ -60,9 +60,7 @@ const nextConfig: NextConfig = {
       { source: '/client', headers: crmHeaders },
       { source: '/client/:path*', headers: crmHeaders },
       { source: '/q/:path*', headers: crmHeaders },
-      { source: '/crm2/:path*', headers: crmHeaders },
-      { source: '/client2/:path*', headers: crmHeaders },
-      { source: '/q2/:path*', headers: crmHeaders },
+      { source: '/portal/:path*', headers: crmHeaders },
     ];
   },
 };

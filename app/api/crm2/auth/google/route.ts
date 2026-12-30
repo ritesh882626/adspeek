@@ -18,12 +18,12 @@ export async function GET(req: Request) {
 
   const clientId = (process.env.GOOGLE_CLIENT_ID || '').trim();
   if (!clientId) {
-    return NextResponse.redirect(new URL('/crm2/login?error=missing-oauth-config', req.url));
+    return NextResponse.redirect(new URL('/portal/login?error=missing-oauth-config', req.url));
   }
 
   const reqUrl = new URL(req.url);
-  const nextPath = reqUrl.searchParams.get('next') || '/crm2/';
-  const safeNext = /^\/crm2(\/|$)/.test(nextPath) ? nextPath : '/crm2/';
+  const nextPath = reqUrl.searchParams.get('next') || '/portal/';
+  const safeNext = /^\/portal(\/|$)/.test(nextPath) ? nextPath : '/portal/';
 
   const state = crypto.randomBytes(16).toString('hex');
   const nonce = crypto.randomBytes(16).toString('hex');

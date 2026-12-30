@@ -27,9 +27,11 @@ const ERROR_MESSAGES: Record<string, string> = {
 export default function LoginClient({
   showLocal,
   errorCode,
+  next,
 }: {
   showLocal: boolean;
   errorCode?: string;
+  next?: string;
 }) {
   const router = useRouter();
   const [busy, setBusy] = useState<string | null>(null);
@@ -68,7 +70,7 @@ export default function LoginClient({
         ) : null}
 
         <a
-          href="/api/crm2/auth/google/"
+          href={`/api/crm2/auth/google/${next ? `?next=${encodeURIComponent(next)}` : ''}`}
           className="btn bk"
           style={{ width: '100%', minHeight: 40, fontSize: 14 }}
         >

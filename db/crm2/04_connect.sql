@@ -58,7 +58,7 @@ You can see everything here:
 [link]
 
 AdsPeek',7);
-insert into crm.settings values ('sales_goal_month','150000'),('research_goal_day','15'),('company_email','"work@adspeek.in"'),('test_email','null'),('site_url','"https://www.adspeek.in"'),('client_path','"/client2/"'),('reminders_on','false'),('friday_on','false') on conflict do nothing;
+insert into crm.settings values ('sales_goal_month','150000'),('research_goal_day','15'),('company_email','"work@adspeek.in"'),('test_email','null'),('site_url','"https://www.adspeek.in"'),('client_path','"/portal/client/"'),('reminders_on','false'),('friday_on','false') on conflict do nothing;
 create function crm.setting_text(k text) returns text language sql stable security definer set search_path=crm,pg_temp as $$ select nullif(value#>>'{}','') from settings where key=k $$;
 create function crm.rupees(n numeric) returns text language sql immutable set search_path=pg_catalog as $$ select '₹'||case when length(trunc(n)::text)<=3 then trunc(n)::text else regexp_replace(left(trunc(n)::text,-3),'(\d)(?=(\d\d)+$)','\1,','g')||','||right(trunc(n)::text,3) end $$;
 create function crm.fill(t text, v jsonb) returns text language plpgsql immutable set search_path=pg_catalog as $$ declare k text; x text; begin for k,x in select * from jsonb_each_text(v) loop t:=replace(t,'['||k||']',coalesce(x,'')); end loop; return t; end $$;
@@ -171,7 +171,7 @@ create function crm.tell_team() returns trigger language plpgsql security define
   elsif tg_table_name='dues' then if new.client_says_paid_at is not null and old.client_says_paid_at is null then s:='Client says paid: '||new.name||'. Check the bank'; end if;
   elsif tg_table_name='client_asks' then select lead_id into who_ from projects where id=new.project_id; if tg_op='INSERT' then s:='New ask from a client: '||left(new.body,80); elsif new.status in ('Agreed','Refused') and new.status<>old.status then s:='Client '||lower(new.status)||' the price: '||left(new.body,60); end if; end if;
   if s is null then return null; end if; k:=tg_table_name||':'||new.id||':'||new.version;
-  for e in select distinct m.email from members m join member_roles r on r.member_id=m.id where m.status='Active' and (m.id=who_ or r.role='super_admin' or (tg_table_name='dues' and r.role='accounts')) loop perform crm.queue_email('Team',e,s,s||E'\n\nOpen the CRM: '||crm.setting_text('site_url')||'/crm2/',k||':'||e,null,null,4); end loop; return null; end $$;
+  for e in select distinct m.email from members m join member_roles r on r.member_id=m.id where m.status='Active' and (m.id=who_ or r.role='super_admin' or (tg_table_name='dues' and r.role='accounts')) loop perform crm.queue_email('Team',e,s,s||E'\n\nOpen the CRM: '||crm.setting_text('site_url')||'/portal/',k||':'||e,null,null,4); end loop; return null; end $$;
 create trigger tell_team after update on crm.quotes for each row execute function crm.tell_team();
 create trigger tell_team after update on crm.designs for each row execute function crm.tell_team();
 create trigger tell_team after update on crm.dues for each row execute function crm.tell_team();

@@ -21,12 +21,21 @@ function isCrmApiPath(pathname: string): boolean {
 export function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
-  // New CRM (/crm2, /client2, /q2). Off unless CRM2_ENABLED=true. The database checks every request again.
+  const crm2On = process.env.CRM2_ENABLED === 'true';
+  const go = (p: string) => NextResponse.redirect(new URL(p, req.url));
+  // Earlier addresses. The old CRM is closed: its pages open the portal. Old client pages (/client) and sent quotes (/q) still work.
+  if (crm2On && !/^\/crm2\/(logos|icons)\//.test(pathname)) {
+    const rest = /^\/(crm2|client2|q2)(\/.*)?$/.exec(pathname);
+    if (rest) return go({ crm2: '/portal', client2: '/portal/client', q2: '/portal/quote' }[rest[1]] + (rest[2] || '/') + req.nextUrl.search);
+    if (/^\/crm(\/|$)/.test(pathname)) return go('/portal/');
+  }
+
+  // The portal: team at /portal, clients at /portal/client, quotes at /portal/quote. Off unless CRM2_ENABLED=true. The database checks every request again.
   if (isCrm2Path(pathname) || /^\/api\/(crm2|client2|q2)(\/|$)/.test(pathname)) {
-    if (process.env.CRM2_ENABLED !== 'true') return new NextResponse('Not Found', { status: 404 });
-    const to = (p: string) => NextResponse.redirect(new URL(p, req.url));
-    if (/^\/crm2(\/|$)/.test(pathname) && !pathname.startsWith('/crm2/login') && !req.cookies.has('adspeek_crm2')) return to('/crm2/login/?next=' + encodeURIComponent(pathname));
-    if (/^\/client2(\/|$)/.test(pathname) && !pathname.startsWith('/client2/login') && !req.cookies.has('adspeek_client2')) return to('/client2/login/');
+    if (!crm2On) return new NextResponse('Not Found', { status: 404 });
+    const client = /^\/portal\/client(\/|$)/.test(pathname), quote = /^\/portal\/quote(\/|$)/.test(pathname);
+    if (client && !/^\/portal\/client\/login(\/|$)/.test(pathname) && !req.cookies.has('adspeek_client2')) return go('/portal/client/login/');
+    if (pathname.startsWith('/portal') && !client && !quote && !/^\/portal\/login(\/|$)/.test(pathname) && !req.cookies.has('adspeek_crm2')) return go('/portal/login/?next=' + encodeURIComponent(pathname));
     return NextResponse.next();
   }
 
@@ -71,6 +80,8 @@ export function middleware(req: NextRequest) {
 export const config = {
   matcher: [
     '/quote/team/:path*',
+    '/portal',
+    '/portal/:path*',
     '/crm2',
     '/crm2/:path*',
     '/client2',

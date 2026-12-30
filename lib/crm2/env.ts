@@ -1,7 +1,7 @@
-/** The new CRM is off unless CRM2_ENABLED=true. It never touches the old one at /crm. */
-export const BASE = '/crm2';
-export const CLIENT_BASE = '/client2';
-export const QUOTE_BASE = '/q2';
+/** The new CRM is off unless CRM2_ENABLED=true. It never touches the old one. Its pages live at /portal; the server addresses stay at /api/crm2. */
+export const BASE = '/portal';
+export const CLIENT_BASE = '/portal/client';
+export const QUOTE_BASE = '/portal/quote';
 
 export const isOn = () => process.env.CRM2_ENABLED === 'true';
 

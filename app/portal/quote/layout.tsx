@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { isOn } from '@/lib/crm2/env';
-import '../crm2/crm2.css';
+import '../portal.css';
 
 export const metadata: Metadata = {
   title: 'adspeek Quote',

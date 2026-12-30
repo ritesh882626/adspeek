@@ -94,7 +94,7 @@ describe('quote to client', () => {
     const q = await act('sales', 'quote.save', { title: 'Malik store', person_id: person, items, discount_pct: 10 }); expect(q.total).toBe(14400);
     expect(await code(act('sales', 'quote.send', { id: q.id, subject: 's', body: 'no link' }))).toBe('WRONG_INPUT'); expect(await code(act('sales', 'quote.send', { id: q.id, subject: 's', body: '[link]' }))).toBe('NO_EMAIL');
     const s = await act('sales', 'quote.send', { id: q.id, email: false, subject: 's', body: '[link]' }); expect((await get('sales', 'quotes.one', { id: q.id })).link).toBe(s.link);
-    const token = s.link.split('/q2/')[1].replace('/', ''); expect((await asNobody((x) => openQuote(x, token))).total).toBe(14400); expect(await asNobody((x) => openQuote(x, 'wrong'))).toBeNull();
+    const token = s.link.split('/portal/quote/')[1].replace('/', ''); expect((await asNobody((x) => openQuote(x, token))).total).toBe(14400); expect(await asNobody((x) => openQuote(x, 'wrong'))).toBeNull();
     expect(await code(asNobody((x) => quoteDo(x, 'accept', token, { name: 'Dev Malik', agreed: false })))).toBe('WRONG_INPUT'); const a = await asNobody((x) => quoteDo(x, 'accept', token, { name: 'Dev Malik', agreed: true })); expect(a.project_id).toBeTruthy(); expect((await asNobody((x) => quoteDo(x, 'accept', token, { name: 'Dev Malik', agreed: true }))).again).toBe(true);
   });
 });
