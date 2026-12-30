@@ -38,3 +38,6 @@ archive/
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# new CRM: sample database on this computer
+.crm2-local/

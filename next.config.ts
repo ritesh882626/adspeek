@@ -2,6 +2,9 @@ import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
   trailingSlash: true,
+  // The small local database is only for development. It is never sent to Vercel.
+  serverExternalPackages: ['@electric-sql/pglite'],
+  outputFileTracingExcludes: { '*': ['node_modules/@electric-sql/**', '.crm2-local/**'] },
   images: {
     formats: ['image/avif', 'image/webp'],
     remotePatterns: [{ protocol: 'https', hostname: '**' }],
@@ -57,6 +60,9 @@ const nextConfig: NextConfig = {
       { source: '/client', headers: crmHeaders },
       { source: '/client/:path*', headers: crmHeaders },
       { source: '/q/:path*', headers: crmHeaders },
+      { source: '/crm2/:path*', headers: crmHeaders },
+      { source: '/client2/:path*', headers: crmHeaders },
+      { source: '/q2/:path*', headers: crmHeaders },
     ];
   },
 };

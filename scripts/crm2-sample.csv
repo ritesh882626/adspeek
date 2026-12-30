@@ -1,0 +1,8 @@
+First Name,Last Name,Title,Company,Website,Email,Corporate Phone,Person Linkedin Url,City,Country
+Ada,Test,Founder,"Csvtest, One",https://csvtest1.example,ada.csvtest@one.example,+44 20 7946 0001,https://linkedin.com/in/ada-test,London,United Kingdom
+Ben,Test,Owner,Csvtest Two,csvtest2.example,ben.csvtest@two.example,,,Leeds,United Kingdom
+Cara,Test,"Head of ""Shop""",Csvtest Three,csvtest3.example,cara.csvtest@three.example,,,Boston,United States
+Dan,Test,Owner,Csvtest Three,csvtest3.example,dan.csvtest@three.example,,,Boston,United States
+Eve,Test,Owner,Csvtest Four,csvtest4.example,not-an-email,,,Boston,United States
+Ben,Test,Owner,Csvtest Two,csvtest2.example,ben.csvtest@two.example,,,Leeds,United Kingdom
+,,,,,,,,,

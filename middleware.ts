@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { isCrmOrPortalPath } from '@/lib/crm/paths';
+import { isCrm2Path } from '@/lib/crm2/env';
 
 const QUOTE_TEAM_COOKIE = 'adspeek_team_session';
 const CRM_COOKIE = 'adspeek_crm';
@@ -19,6 +20,15 @@ function isCrmApiPath(pathname: string): boolean {
 
 export function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
+
+  // New CRM (/crm2, /client2, /q2). Off unless CRM2_ENABLED=true. The database checks every request again.
+  if (isCrm2Path(pathname) || /^\/api\/(crm2|client2|q2)(\/|$)/.test(pathname)) {
+    if (process.env.CRM2_ENABLED !== 'true') return new NextResponse('Not Found', { status: 404 });
+    const to = (p: string) => NextResponse.redirect(new URL(p, req.url));
+    if (/^\/crm2(\/|$)/.test(pathname) && !pathname.startsWith('/crm2/login') && !req.cookies.has('adspeek_crm2')) return to('/crm2/login/?next=' + encodeURIComponent(pathname));
+    if (/^\/client2(\/|$)/.test(pathname) && !pathname.startsWith('/client2/login') && !req.cookies.has('adspeek_client2')) return to('/client2/login/');
+    return NextResponse.next();
+  }
 
   // CRM, Client portal, and private /q links are off by default unless CRM_ENABLED=true
   if (isCrmOrPortalPath(pathname) || isCrmApiPath(pathname)) {
@@ -61,6 +71,16 @@ export function middleware(req: NextRequest) {
 export const config = {
   matcher: [
     '/quote/team/:path*',
+    '/crm2',
+    '/crm2/:path*',
+    '/client2',
+    '/client2/:path*',
+    '/q2',
+    '/q2/:path*',
+    '/api/crm2/:path*',
+    '/api/client2/:path*',
+    '/api/q2/:path*',
+    '/api/q2',
     '/crm',
     '/crm/:path*',
     '/client',

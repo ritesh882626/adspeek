@@ -75,6 +75,7 @@ export default function RootLayout({
             __html: `
               (function(){
                 var p = location.pathname;
+                if (['/crm2', '/client2', '/q2'].some(function (b) { return p === b || p.indexOf(b + '/') === 0; })) return;
                 if (p === '/crm' || p.indexOf('/crm/') === 0 || p === '/client' || p.indexOf('/client/') === 0 || p === '/q' || p.indexOf('/q/') === 0) return;
                 window.dataLayer = window.dataLayer || [];
                 function gtag(){dataLayer.push(arguments);}
