@@ -32,7 +32,7 @@ export default async function CrmPaymentsPage({
   const page = Math.max(1, Number(sp.page || 1));
 
   const data = getCrmData();
-  const [pulse, payments] = await Promise.all([data.getPulse(), data.listPayments({ actor: auth.actor })]);
+  const [pulse, payments] = await Promise.all([data.getPulse({ actor: auth.actor }), data.listPayments({ actor: auth.actor })]);
 
   const hideAmounts = auth.me.role === 'Project lead';
   const totalReceived = payments.reduce((a, p) => a + p.received, 0);

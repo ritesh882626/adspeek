@@ -24,7 +24,7 @@ export default async function CrmQuoteDetailPage({
 
   const { no } = await params;
   const data = getCrmData();
-  const [pulse, quote] = await Promise.all([data.getPulse(), data.getQuote({ actor: auth.actor }, no)]);
+  const [pulse, quote] = await Promise.all([data.getPulse({ actor: auth.actor }), data.getQuote({ actor: auth.actor }, no)]);
 
   if (!quote) {
     return (

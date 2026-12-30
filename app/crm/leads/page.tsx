@@ -33,7 +33,7 @@ export default async function CrmLeadsPage({
   const page = Math.max(1, Number(sp.page || 1));
 
   const data = getCrmData();
-  const [pulse, allLeads] = await Promise.all([data.getPulse(), data.listLeads({ actor: auth.actor })]);
+  const [pulse, allLeads] = await Promise.all([data.getPulse({ actor: auth.actor }), data.listLeads({ actor: auth.actor })]);
 
   const statuses = Array.from(new Set(allLeads.map((l) => l.status).filter(Boolean)));
   const filtered = allLeads.filter((l) => {

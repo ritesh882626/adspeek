@@ -19,7 +19,7 @@ export default async function CrmSettingsPage() {
   }
 
   const data = getCrmData();
-  const [pulse, settings] = await Promise.all([data.getPulse(), data.getSettings({ actor: auth.actor })]);
+  const [pulse, settings] = await Promise.all([data.getPulse({ actor: auth.actor }), data.getSettings({ actor: auth.actor })]);
 
   // Never send values — only "Set" / "Not set"
   const secretStatus = [

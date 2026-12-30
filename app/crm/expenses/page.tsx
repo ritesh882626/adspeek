@@ -19,7 +19,7 @@ export default async function CrmExpensesPage() {
   }
 
   const data = getCrmData();
-  const [pulse, expenses] = await Promise.all([data.getPulse(), data.listExpenses({ actor: auth.actor })]);
+  const [pulse, expenses] = await Promise.all([data.getPulse({ actor: auth.actor }), data.listExpenses({ actor: auth.actor })]);
   const total = expenses.reduce((a, e) => a + e.amount, 0);
 
   return (

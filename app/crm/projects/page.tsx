@@ -30,7 +30,7 @@ export default async function CrmProjectsPage({
   const page = Math.max(1, Number(sp.page || 1));
 
   const data = getCrmData();
-  const [pulse, projects] = await Promise.all([data.getPulse(), data.listProjects({ actor: auth.actor })]);
+  const [pulse, projects] = await Promise.all([data.getPulse({ actor: auth.actor }), data.listProjects({ actor: auth.actor })]);
 
   const statuses = Array.from(new Set(projects.map((p) => p.stage)));
   const filtered = projects.filter((p) => {

@@ -82,7 +82,7 @@ function crmHash_(str) {
 
 function crmIsWrite_(action) {
   const reads = [
-    'crm.pulse', 'crm.me', 'crm.overview', 'crm.leads.list', 'crm.lead.get',
+    'crm.pulse', 'crm.bundle', 'crm.me', 'crm.overview', 'crm.leads.list', 'crm.lead.get',
     'crm.quotes.list', 'crm.quote.get', 'crm.clients.list', 'crm.client.get',
     'crm.payments.list', 'crm.projects.list', 'crm.project.get',
     'crm.expenses.list', 'crm.reports.get', 'crm.monthly.list',
@@ -1342,7 +1342,7 @@ function crmRoleRule_(role, area) {
 }
 
 function crmCan_(role, action) {
-  if (action === 'crm.pulse' || action === 'crm.me') return { allowed: true, scope: 'All' };
+  if (action === 'crm.pulse' || action === 'crm.me' || action === 'crm.bundle') return { allowed: true, scope: 'All' };
   if (same_(role, 'Owner')) return { allowed: true, scope: 'All' };
   const info = crmActionArea_(action);
   if (!info.area) return { allowed: false, scope: 'None' };
@@ -1742,8 +1742,37 @@ function crmPost_(b) {
   }
 }
 
+// ---------- everything for the CRM in one trip
+const CRM_BUNDLE_PARTS_ = ['crm.me', 'crm.overview', 'crm.leads.list', 'crm.quotes.list', 'crm.clients.list', 'crm.projects.list', 'crm.payments.list', 'crm.expenses.list'];
+
+/** While fn runs, each tab is read from Google once. Every caller gets its own copy of the rows. For reading only. */
+function crmReadOnce_(fn) {
+  const readTab = table_, seen = {};
+  table_ = function (tab) {
+    const t = seen[tab] || (seen[tab] = readTab(tab));
+    return { sh: t.sh, head: t.head.slice(), rows: t.rows.map(function (r) { return Object.assign({}, r); }) };
+  };
+  try { return fn(); } finally { table_ = readTab; }
+}
+
+/** Each part follows the same access rules as when it is asked for alone. One failing part does not stop the others. */
+function crmBundle_(member) {
+  const started = Date.now(), parts = {};
+  CRM_BUNDLE_PARTS_.forEach(function (action) {
+    const perm = crmCan_(member.role, action);
+    if (!perm.allowed) { parts[action] = { ok: false, error: 'Your role cannot do this' }; return; }
+    try {
+      parts[action] = { ok: true, data: crmHandleTeam_(action, { action: action, data: {} }, member, perm.scope) || {} };
+    } catch (e) {
+      parts[action] = { ok: false, error: String(e && e.message ? e.message : e) };
+    }
+  });
+  return { parts: parts, ms: Date.now() - started };
+}
+
 function crmHandleTeam_(action, b, member, scope) {
   const data = b.data || {};
+  if (action === 'crm.bundle') return crmReadOnce_(function () { return crmBundle_(member); });
   if (action === 'crm.pulse') return { rev: getRev_(), mode: mode_() };
 
   if (action === 'crm.me') {

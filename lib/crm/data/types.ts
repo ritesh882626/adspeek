@@ -62,6 +62,9 @@ export const crmPulseSchema = z.object({
   at: z.string(),
   mode: crmModeSchema,
   copiedAt: z.string().nullable(),
+  /** When the data on this page left Google, and how old it was when the page was drawn. */
+  savedAt: z.number().optional(),
+  ageMs: z.number().optional(),
 });
 export type CrmPulse = z.infer<typeof crmPulseSchema>;
 
@@ -315,7 +318,7 @@ export interface CrmActionContext {
 }
 
 export interface CrmData {
-  getPulse(): Promise<CrmPulse>;
+  getPulse(ctx?: CrmActionContext): Promise<CrmPulse>;
   /** Asks the sheets now. If something changed since `shownRev`, remembered answers are cleared. */
   checkForNews(shownRev: number): Promise<CrmPulse>;
   getMe(email: string): Promise<CrmMe | null>;

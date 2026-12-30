@@ -25,7 +25,7 @@ export default async function CrmNewQuotePage({
   const sp = await searchParams;
   const data = getCrmData();
   const [pulse, settings, leads, clients, initialRevise, initialUpgrade] = await Promise.all([
-    data.getPulse(),
+    data.getPulse({ actor: auth.actor }),
     data.getSettings({ actor: auth.actor }),
     data.listLeads({ actor: auth.actor }),
     data.listClients({ actor: auth.actor }),

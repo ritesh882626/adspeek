@@ -44,6 +44,9 @@ const scriptEnvelopeSchema = z.object({
 let pulseCache: { value: CrmPulse; expiresAt: number } | null = null;
 const scopedCache = new Map<string, { value: unknown; rev: number }>();
 
+/** The script answered, but refused. Different from Google not answering at all. */
+class ScriptSaidNo extends Error {}
+
 async function callScript(
   action: string,
   opts: {
@@ -85,7 +88,7 @@ async function callScript(
       const json = await res.json();
       const parsed = scriptEnvelopeSchema.parse(json);
       if (!parsed.ok) {
-        throw new Error(parsed.error || parsed.code || 'Workspace script error');
+        throw new ScriptSaidNo(parsed.error || parsed.code || 'Workspace script error');
       }
       if (opts.isWrite) forgetReads();
       return parsed;
@@ -101,13 +104,61 @@ async function callScript(
   throw lastError instanceof Error ? lastError : new Error('Workspace request failed');
 }
 
-const TEN_MINUTES = 10 * 60_000;
-const FIVE_MINUTES = 5 * 60_000;
+const MINUTE = 60_000;
+const TEN_MINUTES = 10 * MINUTE;
+const ONE_DAY = 24 * 60 * MINUTE;
 
-/** A read that may be answered from the shared store. Falls back to asking the script directly. */
-async function readScript(action: string, actor: { kind: string; email?: string; role?: string }, maxAgeMs = TEN_MINUTES) {
-  const ask = () => callScript(action, { actor, isWrite: false });
-  return (await rememberedRead([action, actor.role ?? '', (actor.email ?? '').toLowerCase()], maxAgeMs, ask)) ?? ask();
+type Envelope = z.infer<typeof scriptEnvelopeSchema>;
+type Actor = { kind: string; email?: string; role?: string };
+
+const bundleSchema = z.object({
+  parts: z.record(z.object({ ok: z.boolean(), data: z.unknown().optional(), error: z.string().optional() })),
+});
+
+/**
+ * How old an answer may be and still be shown first. The owner's own access cannot be taken away,
+ * so the owner sees the last data at once. For anyone else access is checked again after 5 minutes.
+ */
+function bundleMaxAge(email: string) {
+  const owner = (process.env.CRM_OWNER_EMAIL || '').trim().toLowerCase();
+  return owner && owner === email ? ONE_DAY : 5 * MINUTE;
+}
+
+let noBundleUntil = 0;
+
+/** Everything a person may see, in one trip. Undefined when the script is older and cannot do this yet. */
+async function readBundle(actor: Actor) {
+  const email = (actor.email ?? '').trim().toLowerCase();
+  if (!email || Date.now() < noBundleUntil) return undefined;
+  try {
+    return await rememberedRead(['crm.bundle', email], bundleMaxAge(email), async () => {
+      const res = await callScript('crm.bundle', { actor: { kind: 'team', email }, isWrite: false });
+      return { ...res, data: bundleSchema.parse(res.data) };
+    });
+  } catch (err) {
+    // The person has no access, or the script is older: ask the old way, which gives the exact answer.
+    if (!(err instanceof ScriptSaidNo) && !(err instanceof z.ZodError)) throw err;
+    if (!/access/i.test(err.message)) noBundleUntil = Date.now() + 5 * MINUTE;
+    return undefined;
+  }
+}
+
+/** One part of the bundle, or the same question asked alone. Undefined only without a shared store (unit tests). */
+async function readPart(action: string, actor: Actor, maxAgeMs = TEN_MINUTES): Promise<Pick<Envelope, 'data'> | undefined> {
+  const bundle = await readBundle(actor);
+  const part = bundle?.value.data.parts[action];
+  if (part) {
+    if (!part.ok) throw new ScriptSaidNo(part.error || 'Workspace script error');
+    return { data: part.data };
+  }
+  const alone = await rememberedRead([action, actor.role ?? '', (actor.email ?? '').toLowerCase()], maxAgeMs, () =>
+    callScript(action, { actor, isWrite: false })
+  );
+  return alone?.value;
+}
+
+async function readScript(action: string, actor: Actor, maxAgeMs = TEN_MINUTES): Promise<Pick<Envelope, 'data'>> {
+  return (await readPart(action, actor, maxAgeMs)) ?? callScript(action, { actor, isWrite: false });
 }
 
 async function cachedRead<T>(
@@ -128,7 +179,7 @@ const rowsFrom = (data: unknown, key: string): Record<string, unknown>[] => {
   return Array.isArray(list) ? (list as Record<string, unknown>[]) : [];
 };
 
-const toPulse = (res: z.infer<typeof scriptEnvelopeSchema>): CrmPulse =>
+const toPulse = (res: Pick<Envelope, 'rev' | 'at' | 'mode' | 'copiedAt'>): CrmPulse =>
   crmPulseSchema.parse({
     rev: res.rev ?? 1,
     at: res.at ?? new Date().toISOString(),
@@ -137,9 +188,13 @@ const toPulse = (res: z.infer<typeof scriptEnvelopeSchema>): CrmPulse =>
   });
 
 export const sheetsCrmData: CrmData = {
-  async getPulse(): Promise<CrmPulse> {
-    const remembered = await rememberedRead(['crm.pulse'], TEN_MINUTES, () => callScript('crm.pulse', { isWrite: false }));
-    if (remembered) return toPulse(remembered);
+  async getPulse(ctx?: CrmActionContext): Promise<CrmPulse> {
+    const remembered =
+      (ctx && (await readBundle(ctx.actor))) ||
+      (await rememberedRead(['crm.pulse'], TEN_MINUTES, () => callScript('crm.pulse', { isWrite: false })));
+    if (remembered) {
+      return { ...toPulse(remembered.value), savedAt: remembered.savedAt, ageMs: Date.now() - remembered.savedAt };
+    }
     if (pulseCache && Date.now() < pulseCache.expiresAt) {
       return pulseCache.value;
     }
@@ -159,7 +214,7 @@ export const sheetsCrmData: CrmData = {
 
   async getMe(email: string): Promise<CrmMe | null> {
     try {
-      const res = await readScript('crm.me', { kind: 'team', email }, FIVE_MINUTES);
+      const res = await readScript('crm.me', { kind: 'team', email }, 5 * MINUTE);
       const d = (res.data || {}) as Record<string, unknown>;
       return crmMeSchema.parse({
         email: d.email || email,
@@ -180,9 +235,7 @@ export const sheetsCrmData: CrmData = {
   },
 
   async listLeads(ctx: CrmActionContext): Promise<CrmLead[]> {
-    const remembered = await rememberedRead(['crm.leads.list', ctx.actor.role ?? '', ctx.actor.email.toLowerCase()], TEN_MINUTES, () =>
-      callScript('crm.leads.list', { actor: ctx.actor, isWrite: false })
-    );
+    const remembered = await readPart('crm.leads.list', ctx.actor);
     if (remembered) return rowsFrom(remembered.data, 'leads').map(mapLead);
     const pulse = await this.getPulse();
     return cachedRead(`leads:${ctx.actor.role}:${ctx.actor.email}`, pulse.rev, async () => {
@@ -218,9 +271,7 @@ export const sheetsCrmData: CrmData = {
   },
 
   async listQuotes(ctx): Promise<CrmQuote[]> {
-    const remembered = await rememberedRead(['crm.quotes.list', ctx.actor.role ?? '', ctx.actor.email.toLowerCase()], TEN_MINUTES, () =>
-      callScript('crm.quotes.list', { actor: ctx.actor, isWrite: false })
-    );
+    const remembered = await readPart('crm.quotes.list', ctx.actor);
     if (remembered) return rowsFrom(remembered.data, 'quotes').map(mapQuote);
     const pulse = await this.getPulse();
     return cachedRead(`quotes:${ctx.actor.role}:${ctx.actor.email}`, pulse.rev, async () => {
@@ -260,9 +311,7 @@ export const sheetsCrmData: CrmData = {
   },
 
   async listClients(ctx): Promise<CrmClient[]> {
-    const remembered = await rememberedRead(['crm.clients.list', ctx.actor.role ?? '', ctx.actor.email.toLowerCase()], TEN_MINUTES, () =>
-      callScript('crm.clients.list', { actor: ctx.actor, isWrite: false })
-    );
+    const remembered = await readPart('crm.clients.list', ctx.actor);
     if (remembered) return rowsFrom(remembered.data, 'clients').map(mapClient);
     const pulse = await this.getPulse();
     return cachedRead(`clients:${ctx.actor.role}:${ctx.actor.email}`, pulse.rev, async () => {
@@ -292,9 +341,7 @@ export const sheetsCrmData: CrmData = {
   },
 
   async listPayments(ctx): Promise<CrmPayment[]> {
-    const remembered = await rememberedRead(['crm.payments.list', ctx.actor.role ?? '', ctx.actor.email.toLowerCase()], TEN_MINUTES, () =>
-      callScript('crm.payments.list', { actor: ctx.actor, isWrite: false })
-    );
+    const remembered = await readPart('crm.payments.list', ctx.actor);
     if (remembered) return rowsFrom(remembered.data, 'payments').map(mapPayment);
     const pulse = await this.getPulse();
     return cachedRead(`payments:${ctx.actor.role}:${ctx.actor.email}`, pulse.rev, async () => {
@@ -316,9 +363,7 @@ export const sheetsCrmData: CrmData = {
   },
 
   async listProjects(ctx): Promise<CrmProject[]> {
-    const remembered = await rememberedRead(['crm.projects.list', ctx.actor.role ?? '', ctx.actor.email.toLowerCase()], TEN_MINUTES, () =>
-      callScript('crm.projects.list', { actor: ctx.actor, isWrite: false })
-    );
+    const remembered = await readPart('crm.projects.list', ctx.actor);
     if (remembered) return rowsFrom(remembered.data, 'projects').map(mapProject);
     const pulse = await this.getPulse();
     return cachedRead(`projects:${ctx.actor.role}:${ctx.actor.email}`, pulse.rev, async () => {

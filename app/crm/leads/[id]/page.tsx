@@ -26,7 +26,7 @@ export default async function CrmLeadDetailPage({
 
   const { id } = await params;
   const data = getCrmData();
-  const [pulse, lead] = await Promise.all([data.getPulse(), data.getLead({ actor: auth.actor }, id)]);
+  const [pulse, lead] = await Promise.all([data.getPulse({ actor: auth.actor }), data.getLead({ actor: auth.actor }, id)]);
 
   if (!lead) {
     return (

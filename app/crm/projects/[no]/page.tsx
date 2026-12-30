@@ -34,7 +34,7 @@ export default async function CrmProjectDetailPage({
 
   const data = getCrmData();
   const [pulse, project, payments] = await Promise.all([
-    data.getPulse(),
+    data.getPulse({ actor: auth.actor }),
     data.getProject({ actor: auth.actor }, no),
     data.listPayments({ actor: auth.actor }),
   ]);

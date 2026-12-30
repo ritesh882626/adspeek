@@ -16,7 +16,7 @@ export function LoadingShell() {
   const last = getLastShell();
   if (last) {
     return (
-      <CrmShell me={last.me} initialPulse={last.pulse}>
+      <CrmShell me={last.me} initialPulse={last.pulse} loading>
         <Placeholder />
       </CrmShell>
     );

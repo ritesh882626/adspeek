@@ -32,14 +32,14 @@ export default async function CrmOverviewPage({
 
   const data = getCrmData();
   const [pulse, overview] = await Promise.all([
-    data.getPulse(),
+    data.getPulse({ actor: auth.actor }),
     data.getOverview({ actor: { ...auth.actor, role: viewRole } }),
   ]);
 
   // Once this page is out, get the other lists ready so the next click is quick.
   if (isOwner) {
     const ctx = { actor: auth.actor };
-    after(() => Promise.allSettled([data.listLeads(ctx), data.listQuotes(ctx), data.listClients(ctx), data.listProjects(ctx), data.listPayments(ctx)]));
+    after(() => Promise.allSettled([data.listLeads(ctx), data.listQuotes(ctx), data.listClients(ctx), data.listProjects(ctx), data.listPayments(ctx), data.getSettings(ctx)]));
   }
 
   const FILTERS = ['All', 'Silent', 'Money', 'Stuck', 'Sales'] as const;

@@ -15,7 +15,7 @@ export default async function CrmMonthlyPage() {
   }
 
   const data = getCrmData();
-  const [pulse, quotes] = await Promise.all([data.getPulse(), data.listQuotes({ actor: auth.actor })]);
+  const [pulse, quotes] = await Promise.all([data.getPulse({ actor: auth.actor }), data.listQuotes({ actor: auth.actor })]);
   const monthlyRows = quotes
     .filter((q) => q.status === 'Won' && q.monthly > 0)
     .map((q) => ({

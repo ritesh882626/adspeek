@@ -1,90 +1,105 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import type { CrmMe, CrmPulse } from '@/lib/crm/data/types';
 import { CrmBadge } from './ui';
 
-// Shared between pages, so moving around does not ask Google on every click.
-let lastCheckedAt = 0;
-
 // The menu of the page just left, kept in this browser tab only, so it stays put while the next page loads.
+const MINUTE = 60_000;
 let lastShell: { me: CrmMe; pulse: CrmPulse } | null = null;
 export const getLastShell = () => lastShell;
 
 export function CrmShell({
   me,
   initialPulse,
+  loading = false,
   children,
 }: {
   me: CrmMe;
   initialPulse: CrmPulse;
+  /** The placeholder shown between two pages: keeps the menu, checks nothing. */
+  loading?: boolean;
   children: React.ReactNode;
 }) {
   const pathname = usePathname() || '/crm';
   const router = useRouter();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [pulse, setPulse] = useState<CrmPulse>(initialPulse);
-  const [updating, setUpdating] = useState(false);
-  const [lastGoodAt, setLastGoodAt] = useState<number>(() => Date.now());
+  const [waiting, setWaiting] = useState(false); // newer data is on its way
   const [staleError, setStaleError] = useState(false);
+  const received = useRef(0);
+  const { savedAt, ageMs = 0, rev } = initialPulse;
+
+  // A page with other data arrived.
+  useEffect(() => {
+    received.current = Date.now();
+    setPulse(initialPulse);
+    setStaleError(false);
+    // Old numbers were shown so the page opens at once. The server is already fetching new ones.
+    // 45 seconds, a little less than the server's minute, so no page falls between the two.
+    setWaiting(!loading && ageMs > 45_000);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [savedAt, rev]);
+
+  useEffect(() => {
+    if (!waiting) return;
+    let tries = 0;
+    const timer = setInterval(() => {
+      tries += 1;
+      if (tries > 8) {
+        setWaiting(false);
+        setStaleError(true);
+        return;
+      }
+      router.refresh();
+    }, 4000);
+    return () => clearInterval(timer);
+  }, [waiting, router]);
 
   const checkPulse = useCallback(async () => {
+    // Someone may have typed in the sheets directly, which does not change the revision number.
+    if (savedAt && ageMs + Date.now() - received.current > 2 * MINUTE) {
+      setWaiting(true);
+      router.refresh();
+      return;
+    }
     try {
-      const res = await fetch(`/api/crm/pulse?rev=${pulse.rev}`, { cache: 'no-store' });
-      lastCheckedAt = Date.now();
+      const res = await fetch(`/api/crm/pulse?rev=${rev}`, { cache: 'no-store' });
       if (res.status === 401) {
         router.push('/crm/login?error=session-ended');
         return;
       }
       if (!res.ok) throw new Error('Pulse failed');
       const data = (await res.json()) as CrmPulse & { ok: boolean };
-      setLastGoodAt(Date.now());
       setStaleError(false);
-      if (data.rev !== pulse.rev) {
-        setUpdating(true);
-        setPulse({ rev: data.rev, at: data.at, mode: data.mode, copiedAt: data.copiedAt });
+      if (data.rev !== rev) {
+        setWaiting(true);
         router.refresh();
-        setTimeout(() => setUpdating(false), 600);
-      } else {
-        setPulse({ rev: data.rev, at: data.at, mode: data.mode, copiedAt: data.copiedAt });
       }
     } catch {
       setStaleError(true);
     }
-  }, [pulse.rev, router]);
+  }, [rev, savedAt, ageMs, router]);
 
   // Set in an effect on purpose: effects never run on the server, where people share memory.
   useEffect(() => {
-    lastShell = { me, pulse };
-  }, [me, pulse]);
-
-  // The page may show remembered numbers for a moment, so check for news as soon as it opens.
-  useEffect(() => {
-    if (Date.now() - lastCheckedAt > 20_000) checkPulse();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    if (!loading) lastShell = { me, pulse: initialPulse };
+  }, [me, initialPulse, loading]);
 
   useEffect(() => {
-    const interval = setInterval(() => {
-      if (document.visibilityState === 'visible') {
-        checkPulse();
-      }
-    }, 20_000);
-    const fullReload = setInterval(() => {
-      if (document.visibilityState === 'visible') {
-        router.refresh();
-      }
-    }, 5 * 60_000);
-    const onFocus = () => checkPulse();
-    window.addEventListener('focus', onFocus);
+    if (loading) return;
+    const onLook = () => {
+      if (document.visibilityState === 'visible' && !waiting) checkPulse();
+    };
+    const interval = setInterval(onLook, 30_000);
+    window.addEventListener('focus', onLook);
     return () => {
       clearInterval(interval);
-      clearInterval(fullReload);
-      window.removeEventListener('focus', onFocus);
+      window.removeEventListener('focus', onLook);
     };
-  }, [checkPulse, router]);
+  }, [checkPulse, loading, waiting]);
 
   const handleLogout = async () => {
     lastShell = null;
@@ -100,11 +115,13 @@ export function CrmShell({
     .slice(0, 2)
     .toUpperCase();
 
-  const timeStr = new Date(lastGoodAt).toLocaleTimeString('en-IN', {
+  const dataAt = pulse.savedAt ?? new Date(pulse.at).getTime();
+  const timeStr = new Date(dataAt).toLocaleTimeString('en-IN', {
     hour: 'numeric',
     minute: '2-digit',
+    timeZone: 'Asia/Kolkata',
   });
-  const isStaleOver5m = staleError && Date.now() - lastGoodAt > 5 * 60_000;
+  const isStaleOver5m = staleError && Date.now() - dataAt > 5 * MINUTE;
 
   const navContent = (
     <div className="flex flex-col h-full justify-between p-3.5">
@@ -204,11 +221,11 @@ export function CrmShell({
             <div className="flex items-center gap-2 text-xs text-crm-muted truncate">
               <span className="inline-block w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
               <span>
-                {updating
+                {waiting
                   ? 'Updating…'
                   : staleError
                   ? `Not updated since ${timeStr}`
-                  : `Up to date, ${timeStr}`}
+                  : `Updated ${timeStr}`}
               </span>
               {pulse.mode === 'Copy' && pulse.copiedAt && (
                 <span className="hidden sm:inline text-crm-muted">· Copied from older sheets</span>

@@ -16,7 +16,7 @@ export default async function CrmDevPage() {
     redirect('/crm/login');
   }
   const data = getCrmData();
-  const [pulse, emails] = await Promise.all([data.getPulse(), data.listDevEmails()]);
+  const [pulse, emails] = await Promise.all([data.getPulse({ actor: auth.actor }), data.listDevEmails()]);
 
   return (
     <CrmShell me={auth.me} initialPulse={pulse}>

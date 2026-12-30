@@ -30,7 +30,7 @@ export default async function CrmQuotesPage({
   const page = Math.max(1, Number(sp.page || 1));
 
   const data = getCrmData();
-  const [pulse, allQuotes] = await Promise.all([data.getPulse(), data.listQuotes({ actor: auth.actor })]);
+  const [pulse, allQuotes] = await Promise.all([data.getPulse({ actor: auth.actor }), data.listQuotes({ actor: auth.actor })]);
 
   const hidePrices = auth.me.role === 'Project lead';
   const activeQuotes = allQuotes.filter((qt) => qt.status !== 'Replaced');

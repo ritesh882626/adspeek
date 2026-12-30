@@ -28,7 +28,7 @@ export default async function CrmClientDetailPage({
   const { id } = await params;
   const data = getCrmData();
   const [pulse, client, quotes, payments, projects] = await Promise.all([
-    data.getPulse(),
+    data.getPulse({ actor: auth.actor }),
     data.getClient({ actor: auth.actor }, id),
     data.listQuotes({ actor: auth.actor }),
     data.listPayments({ actor: auth.actor }),
