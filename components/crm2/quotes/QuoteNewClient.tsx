@@ -50,6 +50,7 @@ export default function QuoteNewClient({
 
   const isOwner = me.roles[0] === 'super_admin';
   const prices: any[] = initialForm?.prices ?? [];
+  const [itemQ, setItemQ] = useState('');
   const rules = initialForm?.rules ?? { free: 10, max: 30, gst: 18, days: 14 };
   const template = initialForm?.template ?? {
     subject: 'Your quote from adspeek',
@@ -377,13 +378,16 @@ export default function QuoteNewClient({
   // Group prices by service
   const groupedPrices = useMemo(() => {
     const map = new Map<string, any[]>();
+    const words = itemQ.trim().toLowerCase().split(/\s+/).filter(Boolean);
     for (const p of prices) {
+      const hay = `${p.name} ${p.service} ${p.description ?? ''} ${p.billing}`.toLowerCase();
+      if (!words.every((w) => hay.includes(w))) continue;
       const g = p.service || 'Other';
       if (!map.has(g)) map.set(g, []);
       map.get(g)!.push(p);
     }
     return Array.from(map.entries());
-  }, [prices]);
+  }, [prices, itemQ]);
 
   const phoneDigits = (person?.phone || '').replace(/[^\d]/g, '');
 
@@ -528,7 +532,20 @@ export default function QuoteNewClient({
             </section>
 
             <section className="card col" style={{ gap: 12 }}>
-              <h2>Items</h2>
+              <div className="fx sb">
+                <h2>Items</h2>
+                <input
+                  type="search"
+                  className="inp"
+                  style={{ width: 220 }}
+                  aria-label="Search items"
+                  placeholder="Search store, ads, app..."
+                  value={itemQ}
+                  onChange={(e) => setItemQ(e.target.value)}
+                />
+              </div>
+              <div className="col pick" style={{ gap: 12 }}>
+              {groupedPrices.length === 0 ? <p className="mu sm">No item with these words.</p> : null}
               {groupedPrices.map(([svc, items]) => (
                 <div key={svc}>
                   <p className="mu sm" style={{ fontWeight: 600, marginBottom: 6 }}>
@@ -582,6 +599,7 @@ export default function QuoteNewClient({
                   </div>
                 </div>
               ))}
+              </div>
 
               {isOwner ? (
                 <form

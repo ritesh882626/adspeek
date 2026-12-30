@@ -76,7 +76,7 @@ export default function TasksClient({ initial }: { initial: any[] }) {
   }
 
   return (
-    <div>
+    <div className="lp">
       <ErrorBanner error={error || loadErr} onDismiss={clearError} />
 
       <div className="fx sb" style={{ marginBottom: 14 }}>
@@ -120,7 +120,7 @@ export default function TasksClient({ initial }: { initial: any[] }) {
         </div>
       </div>
 
-      <section className="card" style={{ padding: 0 }}>
+      <section className="card lp-list" style={{ padding: 0 }}>
         {loading && rows.length === 0 ? (
           <div style={{ padding: 14 }}>
             <Loading rows={5} />

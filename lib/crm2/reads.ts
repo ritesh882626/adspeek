@@ -13,7 +13,7 @@ const none = z.object({}).passthrough();
 const first = async (q: Q, s: string, p: any[] = []) => (await q(s, p))[0] ?? null;
 const need = <T,>(x: T | null): T => { if (!x) throw new CrmError('GONE', 'This was deleted or it is not yours', 404); return x; };
 const may = (me: Me, area: keyof Me['access']) => { if (me.access[area]?.see === 'none') throw new CrmError('NOT_ALLOWED', 'Your role cannot open this page', 403); };
-const S = 50;
+const S = 25;
 const like = (s?: string | null) => (s ? '%' + s.replace(/[\\%_]/g, (c) => '\\' + c) + '%' : null);
 
 const PERSON = `p.id::text, p.version, p.name, p.job, p.email, p.phone, p.linkedin, p.stage, p.source, p.campaign, p.needs, p.budget, p.next_step, p.next_on, p.lost_reason, p.do_not_contact, p.last_contacted_on, p.created_at, p.company_id::text, c.name as company, c.city, c.country, p.owner_id::text, m.name as owner,
@@ -110,7 +110,7 @@ export const reads = {
     const w = `${QUOTES} ${f} and ($1::text is null or q.number ilike $1::text or q.title ilike $1::text or p.name ilike $1::text or co.name ilike $1::text or cl.business ilike $1::text)`;
     return { rows: await q(`select ${QUOTE} ${w} order by q.created_at desc, q.id limit ${S} offset ${(i.page - 1) * S}`, [like(i.q)]), total: (await q(`select count(*) as n ${w}`, [like(i.q)]))[0].n, size: S, bits: await quoteBits(q) };
   }),
-  'quotes.one': read(z.object({ id }), async (q, me, i) => { const x: any = need(await first(q, `select ${QUOTE} ${QUOTES} and q.id=$1::text::uuid`, [i.id])); const sent = ['Sent', 'Seen', 'Wants a change', 'Accepted'].includes(x.status);
+  'quotes.one': read(z.object({ id }), async (q, me, i) => { const x: any = need(await first(q, `select ${QUOTE} ${QUOTES} and q.id=$1::text::uuid`, [i.id])); const sent = ['Sent', 'Seen', 'Wants a change', 'Accepted'].includes(x.status) && (await q('select 1 as ok from crm.quotes where id=$1::text::uuid and link_hash is not null', [i.id])).length > 0;
     return { quote: x, link: sent ? `${(await q("select value#>>'{}' as v from crm.settings where key='site_url'"))[0].v}/portal/quote/${quoteToken(i.id)}/` : null, items: await q('select id::text, price_item_id::text, name, billing, qty, unit_price, amount from crm.quote_items where quote_id=$1::text::uuid order by sort', [i.id]), parts: await q('select seq, name, share, amount, gate from crm.quote_parts where quote_id=$1::text::uuid order by seq', [i.id]), versions: await q('select id::text, revision, status, total, created_at from crm.quotes where number=$1::text and deleted_at is null order by revision desc', [x.number]), history: await q(HISTORY('quotes'), [i.id]) }; }),
   'quotes.form': read(z.object({ person: id.optional(), client: id.optional() }), async (q, me, i) => { may(me, 'quotes'); return { prices: await q('select id::text, code, service, section, name, description, price, billing, per_unit from crm.price_items where active and deleted_at is null order by sort, name'), rules: await first(q, "select crm.setting_num('discount_free_pct') as free, crm.setting_num('discount_max_pct') as max, crm.setting_num('gst_pct') as gst, crm.setting_num('quote_valid_days') as days"), template: await first(q, "select subject, body from crm.templates where key='quote'"), person: i.person ? await first(q, `select ${PERSON} ${PEOPLE} and p.id=$1::text::uuid`, [i.person]) : null, client: i.client ? await first(q, 'select id::text, business, person, email from crm.clients where id=$1::text::uuid', [i.client]) : null }; }),
 

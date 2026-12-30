@@ -409,7 +409,7 @@ export default function PeopleClient({
   }
 
   return (
-    <div>
+    <div className="lp">
       <ErrorBanner error={error || loadErr} onDismiss={clearError} />
 
       {undoDeleted ? (
@@ -636,22 +636,15 @@ export default function PeopleClient({
         </div>
       ) : null}
 
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'minmax(0, 1fr)',
-          gap: 12,
-        }}
-      >
-        <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
+      <div className="lp-row" style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
           <aside
-            className="card d"
+            className="card d lp-list"
             style={{ width: 224, flex: 'none', padding: 14 }}
           >
             {renderFilterBody()}
           </aside>
 
-          <section className="card grow" style={{ padding: 0 }}>
+          <section key={page} className="card grow lp-list" style={{ padding: 0 }}>
             {loading && rows.length === 0 ? (
               <div style={{ padding: 14 }}>
                 <Loading rows={5} />
@@ -831,7 +824,6 @@ export default function PeopleClient({
             )}
           </section>
         </div>
-      </div>
 
       <Pager page={page} total={total} onPage={setPage} />
 

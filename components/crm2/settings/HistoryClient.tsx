@@ -65,7 +65,7 @@ export default function HistoryClient({
   const rows: any[] = data?.rows ?? [];
 
   return (
-    <div>
+    <div className="lp">
       <ErrorBanner error={error} onRetry={refresh} />
 
       <div className="fx sb" style={{ marginBottom: 14 }}>
@@ -96,7 +96,7 @@ export default function HistoryClient({
         <SettingsTabs />
       </div>
 
-      <section className="card" style={{ padding: '4px 16px' }}>
+      <section key={page} className="card lp-list" style={{ padding: '4px 16px' }}>
         {rows.length === 0 ? (
           <Empty title="No history found" />
         ) : (
@@ -115,7 +115,7 @@ export default function HistoryClient({
 
       <Pager
         page={page}
-        total={rows.length === 50 ? page * 50 + 1 : (page - 1) * 50 + rows.length}
+        total={rows.length === 25 ? page * 25 + 1 : (page - 1) * 25 + rows.length}
         onPage={setPage}
       />
     </div>

@@ -37,7 +37,9 @@ export default function ProjectOneClient({
   const checklist: any[] = data?.checklist ?? [];
   const designs: any[] = data?.designs ?? [];
   const asks: any[] = data?.asks ?? [];
-  const gates: any[] = data?.gates ?? [];
+  const GATE_ORDER = ['Start', 'Build', 'Support'];
+  const place = (x: any) => (GATE_ORDER.indexOf(x.gate) + 1) || 9;
+  const gates: any[] = [...(data?.gates ?? [])].sort((a, b) => place(a) - place(b));
   const money: any[] | null = data?.money ?? null;
   const client = data?.client;
   const members: any[] = data?.team ?? [];

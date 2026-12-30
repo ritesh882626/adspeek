@@ -990,3 +990,77 @@
     transition: none !important;
   }
 }
+
+/* Lists: heading, tabs, filters and page numbers stay, only the rows move. On a phone the whole page moves as usual. */
+.c2 .pick {
+  max-height: 460px;
+  overflow-y: auto;
+  padding-right: 6px;
+}
+
+@media (min-width: 761px) {
+  .c2 .side {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+
+  .c2 .main:has(> .lp) {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    padding-bottom: 14px;
+    overflow-y: auto;
+  }
+
+  .c2 .main:has(> .lp) > .top {
+    flex: none;
+  }
+
+  .c2 .lp {
+    flex: 1 1 0;
+    min-height: 420px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .c2 .lp > * {
+    flex: none;
+  }
+
+  .c2 .lp > .lp-list,
+  .c2 .lp > .lp-row {
+    flex: 0 1 auto;
+    min-height: 0;
+  }
+
+  .c2 .lp-row > * {
+    max-height: 100%;
+    overflow-y: auto;
+  }
+
+  .c2 .lp-row {
+    grid-template-rows: minmax(0, 1fr);
+    overflow: hidden;
+  }
+
+  .c2 .lp-list {
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #C9CDD4 transparent;
+  }
+
+  .c2 .lp-list .scr {
+    overflow: visible;
+  }
+
+  .c2 .lp-list .tb th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: #FFFFFF;
+  }
+}

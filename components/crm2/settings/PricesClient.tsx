@@ -30,7 +30,7 @@ export default function PricesClient({ initial }: { initial: any }) {
   const [price, setPrice] = useState('');
   const [billing, setBilling] = useState<'One-time' | 'Setup' | 'Monthly'>('One-time');
 
-  const [gstPct, setGstPct] = useState(String(getSetting('gst_pct') || '18'));
+  const [gstPct, setGstPct] = useState(String(getSetting('gst_pct') ?? '0'));
   const [salesGoal, setSalesGoal] = useState(String(getSetting('sales_goal_month') || '150000'));
   const [researchGoal, setResearchGoal] = useState(String(getSetting('research_goal_day') || '15'));
   const [quoteDays, setQuoteDays] = useState(String(getSetting('quote_valid_days') || '14'));
@@ -102,7 +102,7 @@ export default function PricesClient({ initial }: { initial: any }) {
   }
 
   return (
-    <div>
+    <div className="lp">
       <ErrorBanner error={error} onDismiss={clearError} />
 
       <div className="fx sb" style={{ marginBottom: 14 }}>
@@ -128,8 +128,8 @@ export default function PricesClient({ initial }: { initial: any }) {
         />
       </div>
 
-      <div className="a" style={{ alignItems: 'flex-start' }}>
-        <section className="card" style={{ padding: 0 }}>
+      <div className="a lp-row" style={{ alignItems: 'flex-start' }}>
+        <section className="card lp-list" style={{ padding: 0 }}>
           {filtered.map((it) => (
             <div key={it.id} className="li" style={{ padding: '11px 16px', opacity: it.active ? 1 : 0.55 }}>
               <div className="grow">

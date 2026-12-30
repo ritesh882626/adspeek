@@ -57,7 +57,7 @@ describe('every page opens for the right role and is closed for the others', () 
 
 describe('leads', () => {
   it('filters, search and pages', async () => {
-    const a = await get('owner', 'leads.people'); expect(a.rows.length).toBe(50); expect(a.total).toBeGreaterThan(80);
+    const a = await get('owner', 'leads.people'); expect(a.rows.length).toBe(25); expect(a.total).toBeGreaterThan(80);
     const b = await get('owner', 'leads.people', { page: 2 }); expect(b.rows[0].id).not.toBe(a.rows[0].id);
     expect((await get('owner', 'leads.people', { q: 'emily' })).total).toBe(1); expect((await get('owner', 'leads.people', { q: '100%' })).total).toBe(0);
     expect((await get('owner', 'leads.people', { stage: 'Lost' })).total).toBe(1); expect((await get('owner', 'leads.people', { source: 'Apollo,LinkedIn', country: 'United States' })).total).toBe(3);

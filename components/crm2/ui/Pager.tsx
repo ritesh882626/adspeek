@@ -3,7 +3,7 @@
 export function Pager({
   page,
   total,
-  pageSize = 50,
+  pageSize = 25,
   onPage,
 }: {
   page: number;
@@ -18,9 +18,9 @@ export function Pager({
   const to = Math.min(total, page * pageSize);
 
   return (
-    <div className="fx sb" style={{ marginTop: 12 }}>
+    <div className="fx sb pgr" style={{ marginTop: 12 }}>
       <span className="mu sm n">
-        Showing {from} to {to} of {total}
+        Showing {from} to {to} of {total.toLocaleString('en-IN')}
       </span>
       <div className="fx" style={{ gap: 6 }}>
         <button
@@ -32,7 +32,7 @@ export function Pager({
           Previous
         </button>
         <span className="sm n mu" style={{ padding: '0 4px' }}>
-          Page {page} of {pages}
+          Page {page} of {pages.toLocaleString('en-IN')}
         </span>
         <button
           type="button"

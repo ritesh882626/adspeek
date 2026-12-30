@@ -129,7 +129,7 @@ export default function ProjectsListClient({
   }
 
   return (
-    <div>
+    <div className="lp">
       <ErrorBanner error={error || loadErr} onDismiss={clearError} />
 
       <div className="fx sb" style={{ marginBottom: 14 }}>
@@ -182,7 +182,7 @@ export default function ProjectsListClient({
           <Empty title="No projects in this view" />
         </div>
       ) : isBoard ? (
-        <div>
+        <div className="lp-list">
           <div className="tabs m" style={{ marginBottom: 12 }}>
             {PROJECT_STAGES.slice(0, 6).map((st) => (
               <button
@@ -282,7 +282,7 @@ export default function ProjectsListClient({
           </div>
         </div>
       ) : (
-        <section className="card" style={{ padding: 0 }}>
+        <section className="card lp-list" style={{ padding: 0 }}>
           <Table
             rowKey={(r) => r.id}
             rows={rows}

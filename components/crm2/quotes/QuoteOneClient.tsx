@@ -301,7 +301,7 @@ export default function QuoteOneClient({
                 <span className="mu sm" style={{ width: 70 }}>
                   Notes
                 </span>
-                <span className="grow sm">{q.notes}</span>
+                <span className="grow sm" style={{ minWidth: 0, overflowWrap: 'anywhere', whiteSpace: 'pre-line' }}>{q.notes}</span>
               </div>
             ) : null}
           </section>

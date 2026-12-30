@@ -140,7 +140,7 @@ export default function ExpensesClient({ initial }: { initial: any }) {
   }
 
   return (
-    <div>
+    <div className="lp">
       <ErrorBanner error={error || loadErr} onDismiss={clearError} />
 
       {undoId ? (
@@ -225,7 +225,7 @@ export default function ExpensesClient({ initial }: { initial: any }) {
         ))}
       </div>
 
-      <section className="card" style={{ padding: 0 }}>
+      <section className="card lp-list" style={{ padding: 0 }}>
         {rows.length === 0 ? (
           <Empty title="No expenses in this month" />
         ) : (
