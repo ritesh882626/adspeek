@@ -94,7 +94,7 @@ export default async function CrmProjectDetailPage({
           <div>
             <div className="text-xs text-crm-muted">Clock &amp; Launch</div>
             <div className="mt-0.5">
-              {project.paused ? `Clock stopped (${project.waitingOn})` : project.timeLeft} · Launch {project.currentLaunchDate ? formatHumanDate(project.currentLaunchDate) : 'TBD'}
+              {project.paused ? `Clock stopped (${project.waitingOn})` : project.timeLeft || 'Clock not started'} · Launch {project.currentLaunchDate ? formatHumanDate(project.currentLaunchDate) : 'date not set yet'}
             </div>
             <div className="text-xs text-crm-muted mt-0.5">
               {project.workingDays} working days · {project.pausedDays} paused days added
@@ -116,7 +116,7 @@ export default async function CrmProjectDetailPage({
         <div className="flex items-center gap-2 border-b border-crm-border overflow-x-auto">
           {[
             { id: 'checklist', label: 'Work' },
-            { id: 'changes', label: `Requests (${project.changes.length})` },
+            { id: 'changes', label: `Requests (${project.changes.filter((c) => c.status !== 'Done' && c.status !== 'Declined').length + (project.requests || []).filter((r) => r.status === 'Open').length})` },
             { id: 'messages', label: `Messages (${project.messages.length})` },
             { id: 'payments', label: `Payments (${projectPayments.length})` },
             { id: 'file', label: 'Project file' },

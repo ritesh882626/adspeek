@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { requireActor } from '@/lib/crm/auth';
 import { getCrmData } from '@/lib/crm/data';
+import { formatHumanDate } from '@/lib/crm/format';
 import { CrmShell } from '@/components/crm/CrmShell';
 import { FilterBar } from '@/components/crm/FilterBar';
 import { CrmBadge, DataTable, StateBlock } from '@/components/crm/DataTable';
@@ -77,7 +78,7 @@ export default async function CrmProjectsPage({
             },
             { key: 'wait', label: 'Waiting on', render: (p) => p.waitingOn },
             { key: 'next', label: 'Next step', render: (p) => p.nextStep },
-            { key: 'launch', label: 'Launch', render: (p) => <span className="font-mono text-xs">{p.currentLaunchDate || '—'}</span> },
+            { key: 'launch', label: 'Launch', render: (p) => <span className="font-mono text-xs">{formatHumanDate(p.currentLaunchDate)}</span> },
           ]}
         />
       </div>

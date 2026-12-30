@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { requireActor } from '@/lib/crm/auth';
 import { getCrmData } from '@/lib/crm/data';
+import { formatHumanDate } from '@/lib/crm/format';
 import { CrmShell } from '@/components/crm/CrmShell';
 import { FilterBar } from '@/components/crm/FilterBar';
 import { CrmBadge, DataTable, StateBlock } from '@/components/crm/DataTable';
@@ -125,7 +126,7 @@ export default async function CrmClientsPage({
               label: 'Launch date',
               render: (c) => {
                 const proj = projects.find((p) => c.projects.includes(p.quoteNo));
-                return <span className="font-mono text-xs">{proj?.currentLaunchDate || '—'}</span>;
+                return <span className="font-mono text-xs">{formatHumanDate(proj?.currentLaunchDate)}</span>;
               },
             },
           ]}

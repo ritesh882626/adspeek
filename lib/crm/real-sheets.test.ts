@@ -103,3 +103,32 @@ describe('older clients without contacts', () => {
     expect(s.post({ action: 'crm.client.setup', actor: { email: 'lee@x.test' }, data: { clientId: 'C0041' }, requestId: 'l1' }).ok).toBe(false);
   });
 });
+
+describe('quotes made in the CRM', () => {
+  it('a quantity is charged in full, and shown the way older quotes show it', async () => {
+    s.run(`setRule_('Mode','Test')`);
+    const made = await getCrmData().createQuote(ctx(), {
+      client: { name: 'Asha', business: 'Pretend', email: 'p@example.com', whatsapp: '' },
+      items: [
+        { itemId: 'sh-base', service: 'Shopify store', item: 'Store', detail: '', billing: 'One-time', quantity: 1, listPrice: 12000, amount: 12000 },
+        { itemId: 'sh-products', service: 'Shopify store', item: 'Products (batch of 25)', detail: '', billing: 'One-time', quantity: 2, listPrice: 2500, amount: 2500 },
+      ],
+      discountPct: 0, discountNote: '', gstPct: 0, paymentPlan: 'Standard',
+    } as never);
+    expect(made.total).toBe(17000);
+    const line = s.rows('Quote Items', (r) => r['Quote No'] === made.quoteNo && r['Item ID'] === 'sh-products')[0];
+    expect([line.Amount, line['List price'], line.Detail]).toEqual([5000, 5000, '2 × Products (batch of 25)']);
+  });
+  it('a lead typed in by the team keeps every detail and emails nobody outside', () => {
+    s.run(`setRule_('Mode','Live')`);
+    const mails = s.mails.length;
+    const r = s.post({ action: 'crm.lead.save', actor: { email: 'owner@adspeek.test' }, data: { name: 'Asha', business: 'Pretend', whatsapp: '+91 90000 00001', email: 'p@example.com', needs: 'Shopify store', notes: 'Met at an event', source: 'Manual' }, requestId: 'n1' }) as { ok: boolean; data: { leadId: string } };
+    expect(r.ok).toBe(true);
+    const row = s.rows('Leads', (x) => x['Lead ID'] === r.data.leadId)[0];
+    expect([row.Name, row.Business, row.Email, row.Needs, row.Notes, row.Source]).toEqual(['Asha', 'Pretend', 'p@example.com', 'Shopify store', 'Met at an event', 'Manual']);
+    expect((s.mails.slice(mails) as Array<{ to?: string }>).every((m) => m.to !== 'p@example.com')).toBe(true);
+  });
+  it('an empty lead is refused', () => {
+    expect(s.post({ action: 'crm.lead.save', actor: { email: 'owner@adspeek.test' }, data: {}, requestId: 'n2' }).ok).toBe(false);
+  });
+});

@@ -1742,6 +1742,24 @@ function crmPost_(b) {
   }
 }
 
+/** A lead typed in by the team. Same record as a website enquiry, but the client gets no "we received your enquiry" email. */
+function crmAddLead_(data) {
+  const name = String(data.name || '').trim(), business = String(data.business || '').trim();
+  if (!name && !business) throw { code: 'BAD_INPUT', message: 'Add a name or a business' };
+  const email = String(data.email || '').trim(), phone = data.whatsapp || data.phone || '';
+  const same = findLead_(email, phone);
+  const open = same.find(function (l) { return ['Won', 'Lost'].indexOf(l.Status) < 0 && !l['Quote No']; });
+  if (mode_() === 'Test' && open && !/^TL/.test(String(open['Lead ID']))) {
+    throw { code: 'TEST_ONLY', message: 'This email or phone belongs to a real lead. Use pretend details in Test mode.' };
+  }
+  const input = { name: name || business, business: business, whatsapp: phone, services: data.services || data.needs || '', note: data.notes || data.note || '', source: data.source || 'Manual', website: data.website || '', budget: data.budget || '' };
+  if (open) return saveLead_(Object.assign(input, { email: email })); // adds to the lead that is already open, sends nothing
+  const id = saveLead_(input);
+  const row = table_('Leads').rows.find(function (r) { return r['Lead ID'] === id; });
+  if (row) update_('Leads', row._row, { Email: email, 'Possible duplicate of': same.length ? same[0]['Lead ID'] : '' });
+  return id;
+}
+
 // ---------- everything for the CRM in one trip
 const CRM_BUNDLE_PARTS_ = ['crm.me', 'crm.overview', 'crm.leads.list', 'crm.quotes.list', 'crm.clients.list', 'crm.projects.list', 'crm.payments.list', 'crm.expenses.list'];
 
@@ -1963,7 +1981,7 @@ function crmHandleTeam_(action, b, member, scope) {
       crmLogEvent_('lead.updated', row['Quote No'] || '', '', 'Lead updated: ' + data.leadId, patch);
       return { leadId: data.leadId };
     }
-    const id = saveLead_(data);
+    const id = crmAddLead_(data);
     crmLogEvent_('lead.created', '', '', 'Lead created: ' + id, { name: data.name });
     return { leadId: id };
   }
@@ -2075,14 +2093,17 @@ function crmHandleTeam_(action, b, member, scope) {
     }
 
     const clientObj = data.client ? Object.assign({}, data.client, { notes: data.client.notes || data.internalNotes || '' }) : null;
+    // A line is saved with its full amount, and the quantity in Detail ("2 × batch of 25"), like the older quotes.
     const normItems = (data.items || []).map(function (i) {
+      const qty = Math.max(1, Math.floor(Number(i.quantity) || 1));
+      const listOne = i.listAmount !== undefined ? Number(i.listAmount) : (i.listPrice !== undefined ? Number(i.listPrice) : Number(i.amount || 0));
       return {
         service: i.service,
         item: i.item,
-        detail: i.detail || '',
+        detail: qty > 1 ? qty + ' × ' + (i.detail || i.item) : (i.detail || ''),
         billing: i.billing || 'One-time',
-        amount: Number(i.amount || 0),
-        listAmount: i.listAmount !== undefined ? Number(i.listAmount) : (i.listPrice !== undefined ? Number(i.listPrice) : Number(i.amount || 0)),
+        amount: Number(i.amount || 0) * qty,
+        listAmount: listOne * qty,
         itemId: i.itemId || ''
       };
     });
@@ -2368,6 +2389,8 @@ function crmHandleTeam_(action, b, member, scope) {
     }
     if (!crmCheckExpect_(p, b.expect)) throw { code: 'CHANGED', message: 'This changed. Refresh and try again.' };
     const msg = act_(data.quoteNo, data.step);
+    // The clock was stopped while we waited for the build payment. Once the build starts it must run again.
+    if (data.step === 'Start build') { const now = project_(data.quoteNo); if (now && yes_(now.Pause)) resume_(data.quoteNo); }
     crmLogEvent_('project.step', data.quoteNo, '', data.step + ': ' + msg, { step: data.step });
     return { message: msg };
   }

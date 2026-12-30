@@ -91,7 +91,7 @@ export function ClientHomeClient({
           <div>
             <h1 className="text-xl font-semibold m-0">{data.business}</h1>
             <div className="text-xs text-crm-muted mt-1">
-              Target launch: {project.launchDate && project.launchDate !== 'TBD' ? formatHumanDate(project.launchDate) : 'TBD'}
+              Target launch: {project.launchDate && project.launchDate !== 'TBD' ? formatHumanDate(project.launchDate) : 'we will confirm the date soon'}
             </div>
           </div>
           <CrmBadge tone="accent">{project.stage}</CrmBadge>
@@ -100,7 +100,7 @@ export function ClientHomeClient({
 
       {project && project.paused && (
         <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-sm text-amber-950">
-          <strong>We are waiting for…</strong> {project.doingNow}
+          <strong>Paused:</strong> {project.doingNow}
         </div>
       )}
 
@@ -134,9 +134,9 @@ export function ClientHomeClient({
                     type="button"
                     disabled={busy}
                     onClick={() => postAction({ action: 'todoSent', quoteNo: project.quoteNo, no: t.no }, 'Marked as sent')}
-                    className="min-h-[40px] px-3 rounded-xl border border-crm-border text-xs font-medium cursor-pointer"
+                    className="min-h-[40px] shrink-0 whitespace-nowrap px-3 rounded-xl border border-crm-border text-xs font-medium cursor-pointer"
                   >
-                    I&apos;ve added this
+                    Done
                   </button>
                 )}
               </div>

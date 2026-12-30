@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation';
 import { requireActor } from '@/lib/crm/auth';
 import { getCrmData } from '@/lib/crm/data';
+import { formatHumanDate } from '@/lib/crm/format';
 import { CrmShell } from '@/components/crm/CrmShell';
 import { DataTable, StateBlock } from '@/components/crm/DataTable';
 import { ExpensesClient } from '@/components/crm/ExpensesClient';
@@ -39,7 +40,7 @@ export default async function CrmExpensesPage() {
           rowKey={(e) => e.id}
           emptyTitle="No expenses recorded"
           columns={[
-            { key: 'date', label: 'Date', render: (e) => <span className="font-mono text-xs">{e.date}</span> },
+            { key: 'date', label: 'Date', render: (e) => <span className="font-mono text-xs">{formatHumanDate(e.date)}</span> },
             { key: 'item', label: 'Item', render: (e) => e.item },
             { key: 'cat', label: 'Category', render: (e) => e.category },
             { key: 'q', label: 'Project', render: (e) => <span className="font-mono text-xs">{e.quoteNo || '—'}</span> },

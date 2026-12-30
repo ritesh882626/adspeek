@@ -35,6 +35,27 @@ export interface SafeClientPortalPayload {
  * Explicit allowlist mapper: internalNotes, discountNote, costs, and other
  * clients' records are never included.
  */
+/** Our internal next step, said the way a client would understand it. */
+const CLIENT_WORDS: Record<string, string> = {
+  'Client sends the content': 'We are waiting for your content. Add your files to the upload folder.',
+  'Client uploads info to the Drive folder': 'We are waiting for your content. Add your files to the upload folder.',
+  'Prepare the design': 'We are preparing your design.',
+  'Client approves the design': 'Your design is ready. Please look at it and approve it.',
+  'Make the changes': 'We are making the changes you asked for.',
+  'Start the build after payment': 'Your design is approved. We start building after the next payment.',
+  'Build and test': 'We are building and testing your store.',
+  'Client checks the preview': 'Your preview is ready. Please check it and tell us if anything needs to change.',
+  'Collect the last payment, then transfer': 'Your store is ready. We hand it over after the last payment.',
+  'Client accepts the store within 7 days': 'Please accept the store transfer within 7 days.',
+};
+
+/** The design has its own approve button, and a store can only be accepted at the end. */
+function isTimely(item: string, stage: string) {
+  if (/design/i.test(item) && /approve/i.test(item)) return false;
+  if (/store (transfer|ownership)/i.test(item)) return ['Launch', 'Handover', 'Support'].includes(stage);
+  return true;
+}
+
 export function buildSafeClientPayload(
   raw: { client: CrmClient; projects: CrmProject[]; payments: CrmPayment[]; quotes: CrmQuote[] },
   actorEmail: string
@@ -58,11 +79,11 @@ export function buildSafeClientPayload(
         quoteNo: p.quoteNo,
         stage: p.stage,
         launchDate: p.currentLaunchDate || 'TBD',
-        doingNow: p.nextStep || 'Working on your project.',
+        doingNow: CLIENT_WORDS[p.nextStep] || p.nextStep || 'Working on your project.',
         paused: p.paused,
         waitingOn: p.waitingOn,
         todo: p.checklist
-          .filter((c) => c.owner === 'Client' && ['Not started', 'Waiting', 'Sent by client'].includes(c.status))
+          .filter((c) => c.owner === 'Client' && ['Not started', 'Waiting', 'Sent by client'].includes(c.status) && isTimely(c.item, p.stage))
           .map((c) => ({ no: c.no, item: c.item, askedOn: c.askedOn, status: c.status })),
         waitingDesign: waiting ? { version: waiting.version, link: waiting.link, sentOn: waiting.sentOn } : null,
         requests: p.changes.map((ch) => ({

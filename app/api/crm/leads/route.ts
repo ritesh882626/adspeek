@@ -28,7 +28,13 @@ export async function POST(req: Request) {
       await data.logLeadNote({ actor: auth.actor, requestId: body.requestId }, body.leadId, body.text, body.type);
       return NextResponse.json({ ok: true });
     }
-    const res = await data.saveLead({ actor: auth.actor, requestId: body.requestId }, body.data || {});
+    // The "Add lead" form sends its fields directly; the lead page sends them inside `data`.
+    const { action: _action, requestId, data: nested, ...direct } = body as Record<string, unknown> & typeof body;
+    const input = nested ?? direct;
+    if (!input.leadId && !String(input.name || input.business || '').trim()) {
+      return NextResponse.json({ ok: false, error: 'Add a name or a business' }, { status: 400 });
+    }
+    const res = await data.saveLead({ actor: auth.actor, requestId }, input);
     return NextResponse.json({ ok: true, ...res });
   } catch (err) {
     return NextResponse.json(

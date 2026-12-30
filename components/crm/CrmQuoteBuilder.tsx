@@ -12,6 +12,7 @@ import type {
   CrmSettingsData,
 } from '@/lib/crm/data/types';
 import { computePaymentSchedule } from '@/lib/quote/workspace';
+import { CopyLinkButton } from './QuoteActionsClient';
 import { CrmBadge } from './ui';
 
 export function CrmQuoteBuilder({
@@ -67,6 +68,13 @@ export function CrmQuoteBuilder({
   const [extraDays, setExtraDays] = useState(5);
   const [clientRequest, setClientRequest] = useState(initialRevise?.clientRequest || initialLead?.needs || '');
   const [internalNotes, setInternalNotes] = useState(initialRevise?.internalNotes || '');
+
+  const serviceNames = useMemo(() => Array.from(new Set(settings.services.filter((s) => s.active).map((s) => s.service))), [settings.services]);
+  const [serviceTab, setServiceTab] = useState(serviceNames[0] || '');
+  const [find, setFind] = useState('');
+  const shownServices = settings.services.filter(
+    (s) => s.active && (find.trim() ? `${s.name} ${s.service}`.toLowerCase().includes(find.trim().toLowerCase()) : s.service === serviceTab)
+  );
 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -171,10 +179,11 @@ export function CrmQuoteBuilder({
         <p className="text-sm text-crm-muted m-0">
           Private client approval link:{' '}
           <Link href={`/q/${result.token}`} className="font-mono text-crm-accentDark underline">
-            /q/{result.token}
+            open it
           </Link>
         </p>
         <div className="flex gap-3">
+          <CopyLinkButton path={`/q/${result.token}`} label="Copy client link" />
           <Link href={`/crm/quotes/${result.quoteNo}`} className="min-h-[44px] px-4 rounded-xl bg-crm-ink text-white text-sm font-medium inline-flex items-center">
             View quote
           </Link>
@@ -289,8 +298,22 @@ export function CrmQuoteBuilder({
       {step === 2 && (
         <div className="bg-white border border-crm-border rounded-2xl p-5 flex flex-col gap-4">
           <h2 className="text-sm font-semibold m-0">Services &amp; packages (from Settings)</h2>
+          <input value={find} onChange={(e) => setFind(e.target.value)} placeholder="Search all items…" aria-label="Search all items" className="min-h-[44px] rounded-xl border border-crm-border px-3 text-sm" />
+          {!find.trim() && (
+            <div className="flex flex-wrap gap-2">
+              {serviceNames.map((n) => {
+                const count = items.filter((i) => i.service === n).length;
+                return (
+                  <button key={n} type="button" onClick={() => setServiceTab(n)} className={`min-h-[40px] px-3 rounded-xl text-xs font-medium border cursor-pointer ${serviceTab === n ? 'bg-crm-ink text-white border-crm-ink' : 'bg-white border-crm-border'}`}>
+                    {n}{count > 0 ? ` (${count})` : ''}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+          {shownServices.length === 0 && <p className="text-sm text-crm-muted m-0">No item matches. Add it as a custom item instead.</p>}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            {settings.services.filter((s) => s.active).map((svc) => {
+            {shownServices.map((svc) => {
               const selected = items.some((i) => i.itemId === svc.itemId);
               return (
                 <button
@@ -345,9 +368,15 @@ export function CrmQuoteBuilder({
             </button>
           </div>
 
-          <button type="button" onClick={() => setStep(3)} className="self-end min-h-[44px] px-5 rounded-xl bg-crm-ink text-white text-sm font-medium cursor-pointer">
+          <div className="sticky bottom-0 -mx-5 -mb-5 px-5 py-3 bg-white border-t border-crm-border rounded-b-2xl flex flex-wrap items-center justify-between gap-3">
+          <span className="text-sm">
+            {items.length} {items.length === 1 ? 'item' : 'items'} · ₹{(oneTimeSum + setupSum).toLocaleString('en-IN')}
+            {monthlySum > 0 ? ` + ₹${monthlySum.toLocaleString('en-IN')}/month` : ''}
+          </span>
+          <button type="button" disabled={items.length === 0} onClick={() => setStep(3)} className="min-h-[44px] px-5 rounded-xl bg-crm-ink text-white text-sm font-medium cursor-pointer disabled:opacity-50">
             Next: Price &amp; payment →
           </button>
+          </div>
         </div>
       )}
 
@@ -357,9 +386,23 @@ export function CrmQuoteBuilder({
           <div className="flex flex-col gap-2">
             {items.map((it, idx) => (
               <div key={idx} className="flex items-center justify-between gap-3 text-sm border-b border-crm-border/50 pb-2">
-                <span>{it.item} ({it.billing})</span>
+                <span className="flex-1 min-w-0">{it.item} ({it.billing})</span>
+                <label className="flex items-center gap-1.5 text-xs text-crm-muted">
+                  Qty
+                  <input
+                    type="number"
+                    min={1}
+                    value={it.quantity}
+                    onChange={(e) => {
+                      const q = Math.max(1, Math.floor(Number(e.target.value || 1)));
+                      setItems((prev) => prev.map((x, k) => (k === idx ? { ...x, quantity: q } : x)));
+                    }}
+                    className="w-16 min-h-[40px] rounded-lg border border-crm-border px-2 text-sm text-crm-ink"
+                  />
+                </label>
                 <input
                   type="number"
+                  aria-label={`Price of ${it.item}`}
                   value={it.amount}
                   onChange={(e) => {
                     const val = Number(e.target.value || 0);

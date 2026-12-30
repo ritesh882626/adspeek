@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 import { requireActor } from '@/lib/crm/auth';
 import { getCrmData } from '@/lib/crm/data';
 import { CrmShell } from '@/components/crm/CrmShell';
+import { QuoteActionsClient } from '@/components/crm/QuoteActionsClient';
 import { CrmBadge, StateBlock } from '@/components/crm/ui';
 
 export const dynamic = 'force-dynamic';
@@ -51,13 +52,17 @@ export default async function CrmQuoteDetailPage({
           <CrmBadge tone={quote.status === 'Won' ? 'ok' : 'accent'}>{quote.status}</CrmBadge>
         </div>
 
+        {(auth.me.role === 'Owner' || auth.me.role === 'Sales') && (
+          <QuoteActionsClient quoteNo={quote.quoteNo} open={['New', 'Quote sent', 'Proposal sent'].includes(quote.status)} won={quote.status === 'Won'} />
+        )}
+
         <div className="bg-white border border-crm-border rounded-2xl p-5 flex flex-col gap-3">
           <h2 className="text-sm font-semibold m-0">Items ({quote.items.length})</h2>
           {quote.items.map((it, idx) => (
             <div key={idx} className="flex items-center justify-between gap-3 text-sm border-b border-crm-border/60 pb-2 last:border-0">
               <div>
                 <div className="font-medium">{it.item}</div>
-                <div className="text-xs text-crm-muted">{it.service} · {it.billing}</div>
+                <div className="text-xs text-crm-muted">{it.service} · {it.billing}{it.detail ? ` · ${it.detail}` : ''}</div>
               </div>
               {!hidePrices && (
                 <div className="font-mono text-sm">
