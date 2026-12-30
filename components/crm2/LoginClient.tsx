@@ -15,11 +15,13 @@ const SAMPLE_ACCOUNTS = [
 ];
 
 const ERROR_MESSAGES: Record<string, string> = {
-  no_access: 'Your Google account is not on the team list. Ask Ritesh to add you.',
-  expired: 'Your session ended. Sign in again.',
-  google_failed: 'Google sign-in did not finish. Try again.',
-  missing_code: 'Google sign-in did not return a code. Try again.',
-  disabled: 'This account is turned off. Ask Ritesh if this is a mistake.',
+  'no-access': 'This email has no access. Ask the owner to add you.',
+  expired: 'Your login ended. Sign in again.',
+  'expired-state': 'Google did not finish. Try again.',
+  'oauth-failed': 'Google did not finish. Try again.',
+  'unverified-email': 'Google has not verified this email. Use another account.',
+  offline: 'We cannot reach the CRM now. Try again in a minute.',
+  'missing-oauth-config': 'Google sign-in is not set up yet.',
 };
 
 export default function LoginClient({
@@ -66,7 +68,7 @@ export default function LoginClient({
         ) : null}
 
         <a
-          href="/api/crm2/auth/start/"
+          href="/api/crm2/auth/google/"
           className="btn bk"
           style={{ width: '100%', minHeight: 40, fontSize: 14 }}
         >

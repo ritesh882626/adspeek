@@ -1,7 +1,7 @@
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { BASE, localToolsAllowed } from '@/lib/crm2/env';
-import { teamToken } from '@/lib/crm2/session';
+import { asTeam, teamToken } from '@/lib/crm2/session';
 import LoginClient from '@/components/crm2/LoginClient';
 
 export const dynamic = 'force-dynamic';
@@ -11,8 +11,10 @@ export default async function Crm2LoginPage({
 }: {
   searchParams: Promise<{ error?: string }>;
 }) {
-  if (await teamToken()) {
-    redirect(BASE);
+  // An old or ended login must stay here, or this page and the CRM would send each other back forever.
+  const token = await teamToken();
+  if (token && (await asTeam(token, async () => true).catch(() => false))) {
+    redirect(`${BASE}/`);
   }
   const h = await headers();
   const host = h.get('host');

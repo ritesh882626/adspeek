@@ -19,8 +19,8 @@ export default async function Crm2InLayout({
   let initial: MeState;
   try {
     initial = (await asTeam(token, (q, me) => runRead(q, me, 'me', {}))) as MeState;
-  } catch {
-    redirect(`${BASE}/login/?error=expired`);
+  } catch (e) {
+    redirect(`${BASE}/login/?error=${(e as { code?: string })?.code === 'SIGN_IN' ? 'expired' : 'offline'}`);
   }
 
   return <Frame initial={initial}>{children}</Frame>;
