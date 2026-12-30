@@ -86,28 +86,28 @@ export default function LeadsSummaryClient({ initial }: { initial: any }) {
           <div className="k4">
             <section className="card blk">
               <p className="mu sm">Total people</p>
-              <p className="big n">{totalPeople}</p>
+              <p className="big n">{totalPeople.toLocaleString('en-IN')}</p>
               <p className="mu sm" style={{ marginTop: 3 }}>
                 +{Number(totals.people_week ?? 0)} this week
               </p>
             </section>
             <section className="card">
               <p className="mu sm">Companies</p>
-              <p className="big n">{Number(totals.companies ?? 0)}</p>
+              <p className="big n">{Number(totals.companies ?? 0).toLocaleString('en-IN')}</p>
               <p className="mu sm" style={{ marginTop: 3 }}>
                 In your list
               </p>
             </section>
             <section className="card">
               <p className="mu sm">Talked to</p>
-              <p className="big n">{Number(totals.talked ?? 0)}</p>
+              <p className="big n">{Number(totals.talked ?? 0).toLocaleString('en-IN')}</p>
               <p className="mu sm" style={{ marginTop: 3 }}>
                 Moved past New & Ready
               </p>
             </section>
             <section className="card">
               <p className="mu sm">Won</p>
-              <p className="big n">{Number(totals.won ?? 0)}</p>
+              <p className="big n">{Number(totals.won ?? 0).toLocaleString('en-IN')}</p>
               <p className="mu sm" style={{ marginTop: 3 }}>
                 Became clients
               </p>
@@ -165,11 +165,11 @@ export default function LeadsSummaryClient({ initial }: { initial: any }) {
               <h2 style={{ marginBottom: 10 }}>Fix these first</h2>
               <Link href={`${BASE}/leads/people/?view=today`} className="li">
                 <span className="grow">People due today</span>
-                <span className="ct">{Number(fix.today ?? 0)}</span>
+                <span className="ct">{Number(fix.today ?? 0).toLocaleString('en-IN')}</span>
               </Link>
               <Link href={`${BASE}/leads/people/?stage=New`} className="li">
                 <span className="grow">New, not called yet</span>
-                <span className="ct">{Number(fix.new_people ?? 0)}</span>
+                <span className="ct">{Number(fix.new_people ?? 0).toLocaleString('en-IN')}</span>
               </Link>
               <Link
                 href={
@@ -180,11 +180,11 @@ export default function LeadsSummaryClient({ initial }: { initial: any }) {
                 className="li"
               >
                 <span className="grow">Companies with no person</span>
-                <span className="ct">{Number(fix.empty_companies ?? 0)}</span>
+                <span className="ct">{Number(fix.empty_companies ?? 0).toLocaleString('en-IN')}</span>
               </Link>
               <Link href={`${BASE}/leads/people/?view=nocontact`} className="li">
                 <span className="grow">No email or phone</span>
-                <span className="ct">{Number(fix.no_contact ?? 0)}</span>
+                <span className="ct">{Number(fix.no_contact ?? 0).toLocaleString('en-IN')}</span>
               </Link>
             </section>
           </div>

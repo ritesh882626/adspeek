@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { BASE } from '@/lib/crm2/env';
 import { SOURCES, STAGES } from '../constants';
+import { formatDay } from '../ui/Day';
 import { useCrm2Me } from '../Frame';
 import {
   Day,
@@ -184,7 +185,7 @@ export function PersonDrawer({
               font: '500 13px var(--font-body, Inter, sans-serif)',
             }}
           >
-            {val || 'Click to add'}
+            {val ? (type === 'date' ? formatDay(val, 'full') : val) : 'Click to add'}
           </button>
         )}
       </div>

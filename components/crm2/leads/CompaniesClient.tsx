@@ -19,7 +19,7 @@ import { LeadsTabs } from './LeadsTabs';
 export default function CompaniesClient({ initial }: { initial: any }) {
   const router = useRouter();
   const sp = useSearchParams();
-  const [view, setView] = useState<'all' | 'empty' | 'ukus'>(
+  const [view, setView] = useState<'all' | 'phone' | 'india' | 'ukus' | 'empty'>(
     (sp.get('view') as any) || 'all'
   );
   const [q, setQ] = useState(sp.get('q') || '');
@@ -51,7 +51,7 @@ export default function CompaniesClient({ initial }: { initial: any }) {
       <div className="fx sb" style={{ marginBottom: 14 }}>
         <div>
           <h1>Companies</h1>
-          <p className="mu sm n">{total} companies</p>
+          <p className="mu sm n">{total.toLocaleString('en-IN')} companies</p>
         </div>
         <div className="fx">
           <button
@@ -77,8 +77,10 @@ export default function CompaniesClient({ initial }: { initial: any }) {
           <div className="tabs">
             {[
               { k: 'all', l: 'All' },
-              { k: 'empty', l: 'No person yet' },
+              { k: 'phone', l: 'Has phone' },
+              { k: 'india', l: 'India' },
               { k: 'ukus', l: 'UK and US' },
+              { k: 'empty', l: 'No person yet' },
             ].map((v) => (
               <button
                 key={v.k}
@@ -134,6 +136,19 @@ export default function CompaniesClient({ initial }: { initial: any }) {
                     </div>
                   </div>
                 ),
+              },
+              {
+                key: 'phone',
+                label: 'Phone',
+                hideOnMobile: true,
+                render: (r) =>
+                  r.phone ? (
+                    <a href={`tel:${r.phone}`} className="n" onClick={(e) => e.stopPropagation()}>
+                      {r.phone}
+                    </a>
+                  ) : (
+                    <span className="mu sm">—</span>
+                  ),
               },
               {
                 key: 'people',

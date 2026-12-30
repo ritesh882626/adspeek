@@ -113,7 +113,7 @@ export default function FindClient({ initial }: { initial: any }) {
           <h1>Find people</h1>
           <p className="mu sm n">
             Today: {Number(goal.done ?? 0)} of {Number(goal.goal ?? 15)} ·{' '}
-            {Number(left.n ?? companies.length)} companies left
+            {Number(left.n ?? companies.length).toLocaleString('en-IN')} companies left
           </p>
         </div>
         <Link href={`${BASE}/leads/people/?bulk=1`} className="btn">

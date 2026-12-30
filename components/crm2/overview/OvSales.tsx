@@ -148,7 +148,7 @@ export default function OvSales({
             <Money amount={quotes.waiting} />
           </p>
           <p className="mu sm" style={{ marginTop: 3 }}>
-            {Number(quotes.waiting_n ?? 0)} quotes sent
+            {Number(quotes.waiting_n ?? 0)} {Number(quotes.waiting_n ?? 0) === 1 ? 'quote' : 'quotes'} sent
           </p>
         </section>
 

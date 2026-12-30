@@ -414,6 +414,7 @@ export default function ProjectOneClient({
                 <form onSubmit={addTask} className="fx" style={{ gap: 6 }}>
                   <input
                     className="inp grow"
+                    style={{ flex: '1 1 200px', minWidth: 0 }}
                     placeholder="Add a task..."
                     value={tTitle}
                     onChange={(e) => setTTitle(e.target.value)}

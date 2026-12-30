@@ -13,7 +13,13 @@ export default function ClientPaymentsClient() {
   const { home } = useClientPortal();
   const { show } = useToast();
 
-  const payments: any[] = home?.payments ?? [];
+  const done = (p: any) => Number(p.paid ?? 0) >= Number(p.amount ?? 0);
+  // Paid parts first, then by date; parts that have no date yet come last.
+  const payments: any[] = [...(home?.payments ?? [])].sort(
+    (a, b) =>
+      Number(done(b)) - Number(done(a)) ||
+      String(a.due_on ?? '9999').localeCompare(String(b.due_on ?? '9999'))
+  );
   const invoices: any[] = home?.invoices ?? [];
   const [payingId, setPayingId] = useState<string | null>(null);
   const [refText, setRefText] = useState('');

@@ -261,7 +261,7 @@ export default function PublicQuoteClient({
                 />
               </div>
             </div>
-            <label className="fx" style={{ gap: 8, cursor: 'pointer' }}>
+            <label className="fx" style={{ gap: 8, cursor: 'pointer', flexWrap: 'nowrap', alignItems: 'flex-start' }}>
               <input
                 type="checkbox"
                 checked={agreed}

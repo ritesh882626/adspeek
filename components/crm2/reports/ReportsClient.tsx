@@ -176,7 +176,7 @@ export default function ReportsClient({ initial }: { initial: any }) {
                 </svg>
               ) : null}
             </div>
-            <div className="fx sb sm mu" style={{ marginLeft: 42, marginTop: 8 }}>
+            <div className="sm mu" style={{ display: 'grid', gridTemplateColumns: `repeat(${months.length}, 1fr)`, textAlign: 'center', marginLeft: 42, marginTop: 8 }}>
               {months.map((m) => (
                 <span key={m.month}>{monthLabel(m.month)}</span>
               ))}
