@@ -1220,3 +1220,36 @@
   .c2 .pp-pay.no { grid-template-columns: 1fr; }
   .c2 .pp-pay > div:nth-child(2):not(:only-child) { grid-row: auto; grid-column: auto; border-left: 1.5px solid #111; padding-left: 18px; }
 }
+
+/* meetings, quote builder, filters */
+.c2 .g3 { display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 10px; }
+.c2 .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.c2 .g3 > *, .c2 .g2 > * { min-width: 0; }
+.c2 .mday { width: 78px; flex: none; }
+.c2 .mrow .btn { text-decoration: none; }
+.c2 .chx { border: 0; background: none; cursor: pointer; padding: 0 2px; font: inherit; line-height: 1; color: inherit; }
+.c2 .qln { padding: 11px 0; border-top: 1px solid #ECEEF1; }
+.c2 .qln:first-of-type { border-top: 0; }
+.c2 .grp { border-top: 1px solid #ECEEF1; }
+.c2 .grp:first-child { border-top: 0; }
+.c2 .grph { display: flex; align-items: center; gap: 9px; width: 100%; padding: 11px 2px; border: 0; background: none; text-align: left; font: 600 13.5px var(--font-body, Inter, sans-serif); color: #121318; cursor: pointer; }
+.c2 .grph:focus-visible, .c2 .chx:focus-visible { outline: 2px solid #2540FF; outline-offset: 1px; }
+.c2 .story { position: relative; padding: 9px 0 9px 20px; border: 0; }
+.c2 .story::before { content: ''; position: absolute; left: 3px; top: 15px; width: 8px; height: 8px; border-radius: 50%; background: #2540FF; }
+.c2 .story::after { content: ''; position: absolute; left: 6.5px; top: 25px; bottom: -14px; width: 1px; background: #D9DCE1; }
+.c2 .story:last-child::after { display: none; }
+.c2 .story.Payment::before { background: #12925A; }
+.c2 .story.Quote::before { background: #0091A8; }
+.c2 .story.Project::before { background: #7A4DFF; }
+@media (max-width: 760px) {
+  .c2 .mrow { flex-wrap: wrap; }
+  .c2 .mrow .mbtn { width: 100%; padding-left: 78px; }
+  .c2 .g3 { grid-template-columns: 1fr 1fr; }
+  .c2 .g3 > :first-child { grid-column: 1 / -1; }
+}
+.c2 .lnk { border: 0; background: none; padding: 0; font: 600 13.5px var(--font-body, Inter, sans-serif); color: #121318; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+.c2 .lnk:hover { text-decoration: underline; }
+.c2 .lnk:focus-visible { outline: 2px solid #2540FF; outline-offset: 2px; border-radius: 3px; }
+.c2 .rowb { width: 100%; padding: 10px 16px; border-width: 1px 0 0; border-style: solid; border-color: #ECEEF1; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.c2 .rowb:hover { background: #F6F7F8; }
+.c2 .rowb:focus-visible { outline: 2px solid #2540FF; outline-offset: -2px; }

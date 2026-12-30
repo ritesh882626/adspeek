@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { BASE } from '@/lib/crm2/env';
 import {
+  localDay,
   Avatar,
   Day,
   Empty,
@@ -65,7 +66,7 @@ export default function OvAccounts({
     const res = await run('payment.record', {
       client_id: c.client_id,
       amount: Number(c.left),
-      received_on: new Date().toISOString().slice(0, 10),
+      received_on: localDay(),
       method: 'UPI',
       reference: c.client_reference || 'Confirmed from client claim',
       invoice: 'later',

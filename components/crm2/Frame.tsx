@@ -26,6 +26,7 @@ import {
   IconLeads,
   IconMessage,
   IconMore,
+  IconCalendar,
   IconOverview,
   IconPayments,
   IconProjects,
@@ -41,6 +42,7 @@ export interface MeCounts {
   payments: number;
   find: number;
   tasks: number;
+  meetings?: number;
 }
 
 export interface MeState {
@@ -85,7 +87,16 @@ interface NavItem {
   match: (pathname: string) => boolean;
 }
 
+/** Meetings sit after leads for people who sell, after projects for the others. */
 function buildNav(me: Me, counts: MeCounts): NavItem[] {
+  const items = navWithout(me, counts);
+  const role = me.roles[0];
+  if (role === 'researcher' || role === 'accounts') return items;
+  const at = items.findIndex((i) => i.key === (role === 'maker' || role === 'project_lead' ? 'projects' : 'leads'));
+  items.splice(at < 0 ? items.length : at + 1, 0, { key: 'meetings', label: 'Meetings', mobileLabel: 'Meetings', href: `${BASE}/meetings/`, icon: <IconCalendar />, badge: Number(counts.meetings) || undefined, match: (p) => p.startsWith(`${BASE}/meetings`) });
+  return items;
+}
+function navWithout(me: Me, counts: MeCounts): NavItem[] {
   const role = me.roles[0];
   const a = me.access;
   const items: NavItem[] = [

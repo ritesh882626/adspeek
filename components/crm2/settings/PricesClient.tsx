@@ -8,7 +8,6 @@ import {
   Select,
   Stage,
   formatMoney,
-  useAsk,
   useList,
   useSave,
   useToast,
@@ -17,7 +16,6 @@ import { SettingsTabs } from './SettingsTabs';
 
 export default function PricesClient({ initial }: { initial: any }) {
   const { show } = useToast();
-  const ask = useAsk();
   const { run, saving, error, clearError } = useSave();
   const { data, refresh } = useList<any>('settings.prices', {}, initial);
 
@@ -30,6 +28,7 @@ export default function PricesClient({ initial }: { initial: any }) {
   const [q, setQ] = useState('');
   const [addOpen, setAddOpen] = useState(false);
   const [svc, setSvc] = useState('Shopify store');
+  const [sec, setSec] = useState('');
   const [name, setName] = useState('');
   const [price, setPrice] = useState('');
   const [billing, setBilling] = useState<'One-time' | 'Setup' | 'Monthly'>('One-time');
@@ -50,36 +49,24 @@ export default function PricesClient({ initial }: { initial: any }) {
     );
   }, [items, q]);
 
-  async function toggleActive(it: any) {
-    const res = await run('price.edit', {
-      id: it.id,
-      version: Number(it.version),
-      set: {
-        active: !it.active,
-      },
-    });
-    if (res.ok) {
-      show(it.active ? 'Turned off (old quotes keep their price)' : 'Turned on');
-      await refresh();
-    }
-  }
+  const services = Array.from(new Set(items.map((i) => i.service as string)));
+  const [pickSvc, setPickSvc] = useState<string>(services[0] ?? '');
+  const groups = useMemo(() => {
+    const map = new Map<string, any[]>();
+    for (const i of filtered) { if (!q.trim() && i.service !== pickSvc) continue; const g = q.trim() ? `${i.service} · ${i.section || 'Other'}` : i.section || 'Other'; map.set(g, [...(map.get(g) ?? []), i]); }
+    return [...map.entries()];
+  }, [filtered, pickSvc, q]);
+  const [it, setIt] = useState<any>(null);
 
-  async function editPrice(it: any) {
-    const next = await ask({ title: `New price for ${it.name}`, type: 'money', start: String(it.price), label: 'Price in rupees' });
-    if (next === null) return;
-    const num = Number(next);
-    if (!Number.isFinite(num) || num < 0) return;
-    const res = await run('price.edit', {
-      id: it.id,
-      version: Number(it.version),
-      set: {
-        price: num,
-      },
-    });
-    if (res.ok) {
-      show('Price updated');
-      await refresh();
-    }
+  async function saveItem(e: React.FormEvent) {
+    e.preventDefault();
+    const was = items.find((x) => x.id === it.id); const set: any = {};
+    for (const k of ['name', 'service', 'section', 'description', 'billing'] as const) if ((it[k] ?? '').trim() !== (was[k] ?? '')) set[k] = (it[k] ?? '').trim() || null;
+    if (Number(it.price) !== Number(was.price)) set.price = Number(it.price);
+    if (it.active !== was.active) set.active = it.active;
+    if (!Object.keys(set).length) { setIt(null); return; }
+    const res = await run('price.edit', { id: it.id, version: Number(was.version), set });
+    if (res.ok) { show('Saved. Old quotes keep their price'); setIt(null); await refresh(); }
   }
 
   async function addItem(e: React.FormEvent) {
@@ -88,6 +75,7 @@ export default function PricesClient({ initial }: { initial: any }) {
     if (!name.trim() || !Number.isFinite(num)) return;
     const res = await run('price.add', {
       service: svc.trim(),
+      section: sec.trim() || null,
       name: name.trim(),
       price: num,
       billing,
@@ -128,34 +116,23 @@ export default function PricesClient({ initial }: { initial: any }) {
         <SearchBox label="Search prices" placeholder="Search item or service..." value={q} onChange={setQ} />
       </div>
 
+      {!q.trim() ? <div className="fx" style={{ gap: 6, marginBottom: 12 }}>{services.map((x) => <button key={x} type="button" className={`tab brd${pickSvc === x ? ' on' : ''}`} aria-pressed={pickSvc === x} onClick={() => setPickSvc(x)}>{x} <span className="n sm">{items.filter((i) => i.service === x).length}</span></button>)}</div> : null}
+
       <div className="a lp-row" style={{ alignItems: 'flex-start' }}>
         <section className="card lp-list" style={{ padding: 0 }}>
-          {filtered.map((it) => (
-            <div key={it.id} className="li" style={{ padding: '11px 16px', opacity: it.active ? 1 : 0.55 }}>
-              <div className="grow">
-                <p style={{ fontWeight: 600 }}>{it.name}</p>
-                <p className="mu sm">
-                  {it.service}
-                  {it.section ? ` · ${it.section}` : ''} · {it.billing}
-                </p>
-              </div>
-              <button
-                type="button"
-                className="btn"
-                onClick={() => void editPrice(it)}
-              >
-                {formatMoney(it.price)}
-              </button>
-              <button
-                type="button"
-                className="btn"
-                disabled={saving}
-                onClick={() => void toggleActive(it)}
-              >
-                <Stage value={it.active ? 'Active' : 'Off'} tone={it.active ? 'good' : ''} />
-              </button>
+          {groups.map(([g, list]) => (
+            <div key={g}>
+              <p className="sm" style={{ fontWeight: 600, padding: '12px 16px 4px', position: 'sticky', top: 0, background: '#FFFFFF' }}>{g} <span className="mu n">{list.length}</span></p>
+              {list.map((x) => (
+                <button key={x.id} type="button" className="li rowb" style={{ opacity: x.active ? 1 : 0.55 }} onClick={() => setIt({ ...x, price: String(Number(x.price)) })}>
+                  <span className="grow" style={{ minWidth: 0 }}><strong style={{ fontWeight: 600 }}>{x.name}</strong>{x.description ? <span className="mu sm" style={{ display: 'block' }}>{x.description}</span> : null}</span>
+                  {!x.active ? <Stage value="Off" /> : null}
+                  <span style={{ textAlign: 'right' }}><strong className="n">{formatMoney(x.price)}</strong><span className="mu sm" style={{ display: 'block' }}>{x.billing}</span></span>
+                </button>
+              ))}
             </div>
           ))}
+          {!groups.length ? <p className="mu" style={{ padding: 16 }}>Nothing found.</p> : null}
         </section>
 
         <section className="card col" style={{ gap: 12 }}>
@@ -265,13 +242,13 @@ export default function PricesClient({ initial }: { initial: any }) {
         <form id="c2-price-add" onSubmit={addItem} className="col" style={{ gap: 12 }}>
           <div className="fld">
             <label htmlFor="pa-svc">Service</label>
-            <input
-              id="pa-svc"
-              className="inp"
-              required
-              value={svc}
-              onChange={(e) => setSvc(e.target.value)}
-            />
+            <input id="pa-svc" className="inp" list="pa-svcs" required value={svc} onChange={(e) => setSvc(e.target.value)} />
+            <datalist id="pa-svcs">{services.map((x) => <option key={x} value={x} />)}</datalist>
+          </div>
+          <div className="fld">
+            <label htmlFor="pa-sec">Group inside the service</label>
+            <input id="pa-sec" className="inp" list="pa-secs" placeholder="Sell more" value={sec} onChange={(e) => setSec(e.target.value)} />
+            <datalist id="pa-secs">{Array.from(new Set(items.filter((i) => i.service === svc).map((i) => i.section).filter(Boolean))).map((x) => <option key={x} value={x} />)}</datalist>
           </div>
           <div className="fld">
             <label htmlFor="pa-name">Item name</label>
@@ -310,6 +287,22 @@ export default function PricesClient({ initial }: { initial: any }) {
             </div>
           </div>
         </form>
+      </Drawer>
+
+      <Drawer open={!!it} onClose={() => setIt(null)} title="Change item" footer={<><button type="button" className="btn" onClick={() => setIt(null)}>Cancel</button><button type="submit" form="c2-pe" className="btn bk" disabled={saving}>Save</button></>}>
+        {it ? (
+          <form id="c2-pe" onSubmit={saveItem} className="col" style={{ gap: 12 }}>
+            <div className="fld"><label htmlFor="pe-n">Name</label><input id="pe-n" className="inp" required value={it.name} onChange={(e) => setIt({ ...it, name: e.target.value })} /></div>
+            <div className="g2">
+              <div className="fld"><label htmlFor="pe-p">Price in rupees</label><input id="pe-p" className="inp n" inputMode="numeric" required value={it.price} onChange={(e) => setIt({ ...it, price: e.target.value.replace(/\D/g, '') })} /></div>
+              <div className="fld"><label htmlFor="pe-b">Paid</label><Select id="pe-b" value={it.billing} onChange={(e) => setIt({ ...it, billing: e.target.value })}><option value="One-time">One time</option><option value="Setup">Setup</option><option value="Monthly">Each month</option></Select></div>
+              <div className="fld"><label htmlFor="pe-s">Service</label><Select id="pe-s" value={it.service} onChange={(e) => setIt({ ...it, service: e.target.value })}>{services.map((x) => <option key={x} value={x}>{x}</option>)}</Select></div>
+              <div className="fld"><label htmlFor="pe-g">Group</label><input id="pe-g" className="inp" list="pe-gs" value={it.section ?? ''} onChange={(e) => setIt({ ...it, section: e.target.value })} /><datalist id="pe-gs">{Array.from(new Set(items.filter((i) => i.service === it.service).map((i) => i.section).filter(Boolean))).map((x) => <option key={x} value={x} />)}</datalist></div>
+            </div>
+            <div className="fld"><label htmlFor="pe-d">What the client gets (shown in the papers)</label><textarea id="pe-d" className="txa" value={it.description ?? ''} onChange={(e) => setIt({ ...it, description: e.target.value })} /></div>
+            <label className="fx" style={{ gap: 8 }}><input type="checkbox" checked={it.active} onChange={(e) => setIt({ ...it, active: e.target.checked })} /><span>Can be used in new quotes</span></label>
+          </form>
+        ) : null}
       </Drawer>
     </div>
   );

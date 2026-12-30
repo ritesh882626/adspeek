@@ -4,6 +4,10 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { BASE } from '@/lib/crm2/env';
 import { useCrm2Me } from '../Frame';
+import { historyText } from '../HistoryText';
+import { SendEmail } from '../mail/SendEmail';
+import { MeetingsBox } from '../meetings/MeetingsBox';
+import { OlderClientDrawer } from './OlderClientDrawer';
 import {
   Day,
   Empty,
@@ -34,7 +38,8 @@ export default function ClientOneClient({
   const receipts: any[] = data?.receipts ?? [];
   const quotes: any[] = data?.quotes ?? [];
   const logins: any[] = data?.logins ?? [];
-  const notes: any[] = data?.notes ?? [];
+  const story: any[] = data?.story ?? [];
+  const meetings: any[] = data?.meetings ?? [];
   const history: any[] = data?.history ?? [];
 
   const canMoney = me.access.money.see !== 'none';
@@ -42,8 +47,12 @@ export default function ClientOneClient({
   const canQuotes = me.access.quotes.see !== 'none';
   const canEditClient = me.access.clients.edit !== 'none';
 
-  const [tab, setTab] = useState<'projects' | 'payments' | 'quotes' | 'notes' | 'history'>('projects');
+  const [tab, setTab] = useState<'projects' | 'payments' | 'quotes' | 'story' | 'history'>('projects');
   const [editing, setEditing] = useState(false);
+  const [oldOpen, setOldOpen] = useState(false);
+  const [write, setWrite] = useState<string | null>(null);
+  const canWrite = me.roles.some((r) => ['super_admin', 'accounts', 'sales', 'project_lead'].includes(r));
+  const phone = String(client.phone || '').replace(/\D/g, '');
   const [form, setForm] = useState({
     business: client.business || '',
     person: client.person || '',
@@ -150,10 +159,13 @@ export default function ClientOneClient({
           <p className="mu sm">
             {client.code} · {client.person}
             {client.city ? ` · ${client.city}` : ''}
+            {data?.person && me.access.leads.see !== 'none' ? <> · <Link href={`${BASE}/leads/people/?person=${data.person.id}`} style={{ fontWeight: 600 }}>Open the lead</Link></> : null}
           </p>
         </div>
 
         <div className="fx">
+          {canWrite ? <button type="button" className="btn" onClick={() => setWrite('')}>Write to client</button> : null}
+          {canQuotes && me.access.quotes.edit !== 'none' ? <Link href={`${BASE}/quotes/new/?client=${client.id}`} className="btn">New quote</Link> : null}
           {canEditMoney ? (
             <Link
               href={`${BASE}/payments/?record=1&client=${client.id}`}
@@ -294,24 +306,13 @@ export default function ClientOneClient({
                 Quotes ({quotes.length})
               </button>
             ) : null}
-            <button
-              type="button"
-              className={`tab${tab === 'notes' ? ' on' : ''}`}
-              onClick={() => setTab('notes')}
-            >
-              Notes ({notes.length})
-            </button>
-            <button
-              type="button"
-              className={`tab${tab === 'history' ? ' on' : ''}`}
-              onClick={() => setTab('history')}
-            >
-              History
-            </button>
+            <button type="button" className={`tab${tab === 'story' ? ' on' : ''}`} onClick={() => setTab('story')}>Everything</button>
+            <button type="button" className={`tab${tab === 'history' ? ' on' : ''}`} onClick={() => setTab('history')}>Changes</button>
           </div>
 
           {tab === 'projects' ? (
             <section className="card">
+              {canEditMoney ? <div className="fx sb" style={{ marginBottom: 6 }}><span className="mu sm">Work with this client</span><button type="button" className="btn" onClick={() => setOldOpen(true)}>+ Add earlier work</button></div> : null}
               {projects.length === 0 ? (
                 <Empty title="No projects yet" />
               ) : (
@@ -353,7 +354,7 @@ export default function ClientOneClient({
                       <div className="grow">
                         <p style={{ fontWeight: 600 }}>{d.name}</p>
                         <p className="mu sm">
-                          {d.due_on ? <Day value={d.due_on} variant="long" /> : 'On gate'}
+                          {d.due_on ? <Day value={d.due_on} variant="long" /> : d.gate === 'Build' ? 'When the design is approved' : d.gate === 'Support' ? 'Before launch' : 'No date yet'}
                         </p>
                       </div>
                       <span className="n" style={{ fontWeight: 600 }}>
@@ -412,7 +413,7 @@ export default function ClientOneClient({
             </section>
           ) : null}
 
-          {tab === 'notes' ? (
+          {tab === 'story' ? (
             <section className="card col" style={{ gap: 10 }}>
               <form onSubmit={addNote} className="fx" style={{ gap: 8 }}>
                 <input
@@ -429,16 +430,15 @@ export default function ClientOneClient({
                   Save
                 </button>
               </form>
-              {notes.map((n) => (
-                <div key={n.id} className="li">
-                  <div className="grow">
-                    <p>{n.body}</p>
-                    <p className="mu sm">
-                      {n.who || 'Team'} · <Day value={n.created_at} variant="long" />
-                    </p>
+              <div>
+                {story.map((x, i) => (
+                  <div key={i} className={`story ${x.kind}`}>
+                    <p style={{ overflowWrap: 'anywhere', whiteSpace: 'pre-line' }}>{x.href ? <Link href={`${BASE}${x.href}/`} style={{ fontWeight: 600 }}>{x.text}</Link> : x.text}</p>
+                    <p className="mu sm">{x.kind} · {x.who ? `${x.who} · ` : ''}<Day value={x.at} variant="full" /></p>
                   </div>
-                </div>
-              ))}
+                ))}
+                {!story.length ? <p className="mu sm">Nothing yet.</p> : null}
+              </div>
             </section>
           ) : null}
 
@@ -450,7 +450,7 @@ export default function ClientOneClient({
                 history.map((h) => (
                   <div key={h.id} className="li">
                     <div className="grow">
-                      <p className="sm">{h.action}</p>
+                      <p className="sm">{historyText(h)}</p>
                       <p className="mu sm">
                         {h.who || 'System'} · <Day value={h.at} />
                       </p>
@@ -467,11 +467,11 @@ export default function ClientOneClient({
             <h2 style={{ marginBottom: 8 }}>Contact</h2>
             <div className="li">
               <span className="mu sm grow">Email</span>
-              <span>{client.email || '—'}</span>
+              {client.email ? <a href={`mailto:${client.email}`} style={{ overflowWrap: 'anywhere' }}>{client.email}</a> : <span>—</span>}
             </div>
             <div className="li">
               <span className="mu sm grow">Phone</span>
-              <span>{client.phone || '—'}</span>
+              {client.phone ? <a href={`https://wa.me/${phone.length === 10 ? `91${phone}` : phone}`} target="_blank" rel="noreferrer" className="n">{client.phone}</a> : <span>—</span>}
             </div>
             <div className="li">
               <span className="mu sm grow">GSTIN</span>
@@ -491,6 +491,8 @@ export default function ClientOneClient({
               </div>
             ) : null}
           </section>
+
+          <MeetingsBox rows={meetings} about={{ client_id: client.id, name: client.business, email: client.email }} onChanged={refresh} />
 
           <section className="card">
             <h2 style={{ marginBottom: 8 }}>Client page logins</h2>
@@ -554,6 +556,9 @@ export default function ClientOneClient({
           </section>
         </div>
       </div>
+
+      <OlderClientDrawer open={oldOpen} onClose={() => setOldOpen(false)} onDone={refresh} client={{ id: client.id, business: client.business }} />
+      <SendEmail to={write !== null ? { client: client.id, start: write } : null} onClose={() => setWrite(null)} onSent={refresh} />
     </div>
   );
 }

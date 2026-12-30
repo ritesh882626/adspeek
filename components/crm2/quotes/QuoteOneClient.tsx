@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { BASE } from '@/lib/crm2/env';
 import { useCrm2Me } from '../Frame';
+import { WHEN } from './PartsEditor';
 import {
   Day,
   ErrorBanner,
@@ -103,7 +104,7 @@ export default function QuoteOneClient({
             <Stage value={q.status} />
           </div>
           <p className="mu sm">
-            {q.who} · {q.title}
+            {q.client_id ? <Link href={`${BASE}/clients/${q.client_id}/`} style={{ fontWeight: 600 }}>{q.who}</Link> : q.person_id ? <Link href={`${BASE}/leads/people/?person=${q.person_id}`} style={{ fontWeight: 600 }}>{q.who}</Link> : q.who} · {q.title}
           </p>
         </div>
 
@@ -149,9 +150,11 @@ export default function QuoteOneClient({
 
           {canEdit && q.status !== 'Accepted' ? (
             <Link href={`${BASE}/quotes/new/?id=${q.id}`} className="btn bk">
-              {q.status === 'Draft' ? 'Edit quote' : 'Make a new version'}
+              {['Draft', 'Needs approval'].includes(q.status) ? 'Edit quote' : 'Edit, as a new version'}
             </Link>
           ) : null}
+
+          {canEdit ? <Link href={`${BASE}/quotes/new/?copy=${q.id}`} className="btn">Copy</Link> : null}
 
           {canEdit && q.status === 'Accepted' ? (
             <Link
@@ -284,7 +287,7 @@ export default function QuoteOneClient({
                 <div className="grow">
                   <p style={{ fontWeight: 600 }}>{p.name}</p>
                   <p className="mu sm">
-                    {p.share}%{p.gate !== 'None' ? ` · Gate: ${p.gate}` : ''}
+                    {Number(p.share)}% · {WHEN[p.gate as keyof typeof WHEN] ?? ''}
                   </p>
                 </div>
                 <span className="n" style={{ fontWeight: 600 }}>

@@ -770,17 +770,6 @@ export default function PeopleClient({
           if (sp.get('person')) router.replace(`${BASE}/leads/people/`);
         }}
         onChanged={refresh}
-        onOpenEmail={(person) => {
-          setEmailRecipients([
-            {
-              id: person.id,
-              name: person.name,
-              email: person.email,
-              company: person.company,
-            },
-          ]);
-          setEmailOpen(true);
-        }}
       />
 
       <LogDrawer person={logFor} onClose={() => setLogFor(null)} onSaved={refresh} />

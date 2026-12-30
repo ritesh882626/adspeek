@@ -3,155 +3,72 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { get, newId } from '@/lib/crm2/client';
+import { newId } from '@/lib/crm2/client';
 import { BASE } from '@/lib/crm2/env';
 import type { ActionInput } from '@/lib/crm2/actions';
 import { useCrm2Me } from '../Frame';
-import {
-  ErrorBanner,
-  SearchBox,
-  Select,
-  formatMoney,
-  useSave,
-  useToast,
-} from '../ui';
+import { ErrorBanner, SearchBox, formatMoney, localDay, useList, useSave, useToast } from '../ui';
+import { ItemPicker } from './ItemPicker';
+import { LineEditor, type QuoteLine } from './LineEditor';
+import { PRESETS, PartsEditor, type PayPart } from './PartsEditor';
 
-interface QuoteLine {
-  key: string;
-  price_item_id: string | null;
-  name: string;
-  billing: 'One-time' | 'Setup' | 'Monthly';
-  qty: number;
-  unit_price: number;
-}
-
-interface PayPart {
-  name: string;
-  share: number;
-  gate: 'None' | 'Start' | 'Build' | 'Support';
-}
-
-const PRESETS: Record<string, PayPart[]> = {
-  '25 / 50 / 25': [
-    { name: 'At start', share: 25, gate: 'Start' },
-    { name: 'Design approved', share: 50, gate: 'Build' },
-    { name: 'Before launch', share: 25, gate: 'Support' },
-  ],
-  '50 / 50': [
-    { name: 'At start', share: 50, gate: 'Start' },
-    { name: 'Before launch', share: 50, gate: 'Support' },
-  ],
-  'All at start': [{ name: 'Full payment', share: 100, gate: 'Start' }],
-};
-
-export default function QuoteNewClient({
-  initialForm,
-  existingQuote,
-}: {
-  initialForm: any;
-  existingQuote?: any | null;
-}) {
+export default function QuoteNewClient({ initialForm, existingQuote, copy }: { initialForm: any; existingQuote?: any | null; copy?: boolean }) {
   const router = useRouter();
   const { me } = useCrm2Me();
   const { show } = useToast();
   const { run, saving, error, clearError } = useSave();
 
-  const isOwner = me.roles[0] === 'super_admin';
+  const isOwner = me.roles.includes('super_admin');
   const prices: any[] = initialForm?.prices ?? [];
-  const [itemQ, setItemQ] = useState('');
   const rules = initialForm?.rules ?? { free: 10, max: 30, gst: 18, days: 14 };
-  const template = initialForm?.template ?? {
-    subject: 'Your quote from adspeek',
-    body: 'Hi [name],\n\nHere is your quote: [link]\n\nBest,\nadspeek',
-  };
-
-  const eq = existingQuote?.quote;
-  const eqItems: any[] = existingQuote?.items ?? [];
-  const eqParts: any[] = existingQuote?.parts ?? [];
+  const template = initialForm?.template ?? { subject: 'Your quote from AdsPeek', body: 'Hello [name],\n\nYour quote: [link]\n\nAdsPeek' };
+  const from = existingQuote?.quote;
+  const eq = copy ? null : from;
+  /** A quote the client already has. It is never changed by typing; it changes only when the team presses the button. */
+  const [sentVersion, setSentVersion] = useState<number | null>(eq && ['Sent', 'Seen', 'Wants a change', 'Expired', 'Lost'].includes(eq.status) ? Number(eq.revision) : null);
 
   const [step, setStep] = useState<'build' | 'send'>('build');
   const [quoteId, setQuoteId] = useState<string | null>(eq?.id ?? null);
-  const [quoteVersion, setQuoteVersion] = useState<number | null>(
-    eq?.version ? Number(eq.version) : null
-  );
-  const [serverTotals, setServerTotals] = useState<{
-    total: number;
-    monthly: number;
-    status?: string;
-    number?: string;
-  } | null>(
-    eq
-      ? {
-          total: Number(eq.total),
-          monthly: Number(eq.monthly ?? 0),
-          status: eq.status,
-          number: eq.number,
-        }
-      : null
-  );
+  const version = useRef<number | null>(eq?.version ? Number(eq.version) : null);
+  const [number, setNumber] = useState<string>(eq?.number ?? '');
+  const [status, setStatus] = useState<string>(eq?.status ?? '');
 
-  const [person, setPerson] = useState<any>(
-    initialForm?.person ??
-      (eq?.person_id
-        ? { id: eq.person_id, name: eq.person || eq.who, email: eq.email, phone: eq.phone }
-        : null)
-  );
-  const [client, setClient] = useState<any>(
-    initialForm?.client ??
-      (eq?.client_id ? { id: eq.client_id, business: eq.who, email: eq.email } : null)
-  );
-  const [whoQuery, setWhoQuery] = useState('');
-  const [whoResults, setWhoResults] = useState<any[]>([]);
+  const [person, setPerson] = useState<any>(initialForm?.person ?? (eq?.person_id ? { id: eq.person_id, name: eq.person || eq.who, email: eq.email, phone: eq.phone } : null));
+  const [client, setClient] = useState<any>(initialForm?.client ?? (eq?.client_id ? { id: eq.client_id, business: eq.who, email: eq.email, phone: eq.phone } : null));
+  const [who, setWho] = useState('');
+  const [find, setFind] = useState('');
+  useEffect(() => { const t = setTimeout(() => setFind(who.trim()), 200); return () => clearTimeout(t); }, [who]);
+  const chosen = !!(person || client);
+  const { data: found } = useList<any>('meetings.who', { q: find }, chosen ? { people: [], clients: [] } : undefined);
 
-  const [title, setTitle] = useState<string>(eq?.title ?? 'Shopify store');
+  const [title, setTitle] = useState<string>(from?.title ?? '');
   const [notes, setNotes] = useState<string>(eq?.notes ?? '');
-  const [discountPct, setDiscountPct] = useState<number>(
-    Number(eq?.discount_pct ?? 0)
-  );
-  const [discountReason, setDiscountReason] = useState<string>(
-    eq?.discount_reason ?? ''
-  );
-
+  const [discountPct, setDiscountPct] = useState<string>(String(Number(from?.discount_pct ?? 0)));
+  const [discountReason, setDiscountReason] = useState<string>(from?.discount_reason ?? '');
   const [lines, setLines] = useState<QuoteLine[]>(() => {
-    if (eqItems.length > 0) {
-      return eqItems.map((it, idx) => ({
-        key: it.id || `eq-${idx}`,
-        price_item_id: it.price_item_id ?? null,
-        name: it.name,
-        billing: it.billing,
-        qty: Number(it.qty ?? 1),
-        unit_price: Number(it.unit_price ?? 0),
-      }));
-    }
-    return [];
+    const now = new Map(prices.map((p) => [p.id, p]));
+    const old = (existingQuote?.items ?? []).map((it: any): QuoteLine => ({ key: it.id, price_item_id: it.price_item_id ?? null, name: it.name, billing: it.billing, qty: Number(it.qty ?? 1), unit_price: Number(it.unit_price ?? 0) }));
+    // In a copy, a sales person starts again from today's price list.
+    return !copy || isOwner ? old : old.filter((l: QuoteLine) => l.price_item_id && now.has(l.price_item_id)).map((l: QuoteLine) => { const p = now.get(l.price_item_id); return { ...l, name: p.name, billing: p.billing, unit_price: Number(p.price) }; });
   });
+  const [parts, setParts] = useState<PayPart[]>(() => ((existingQuote?.parts ?? []).length ? existingQuote.parts.map((p: any) => ({ key: newId(), name: p.name, share: String(Number(p.share)), gate: p.gate || 'None' })) : PRESETS['25 / 50 / 25']()));
+  const partsTouched = useRef((existingQuote?.parts ?? []).length > 0);
 
-  const [parts, setParts] = useState<PayPart[]>(() => {
-    if (eqParts.length > 0) {
-      return eqParts.map((p) => ({
-        name: p.name,
-        share: Number(p.share),
-        gate: p.gate || 'None',
-      }));
-    }
-    return PRESETS['25 / 50 / 25'];
-  });
+  // One number that grows with every change, so typing while a save is running is never lost.
+  const [rev, setRev] = useState(copy ? 1 : 0);
+  const [savedRev, setSavedRev] = useState(0);
+  const busy = useRef(false);
+  const dirty = rev !== savedRev;
+  const touch = () => setRev((x) => x + 1);
 
-  const [customName, setCustomName] = useState('');
-  const [customPrice, setCustomPrice] = useState('');
-  const [customBilling, setCustomBilling] = useState<'One-time' | 'Setup' | 'Monthly'>('One-time');
-
-  const [saveLabel, setSaveLabel] = useState<string>('');
-  const [dirty, setDirty] = useState(false);
-
-  // Step 2 send state
-  const [subject, setSubject] = useState<string>(template.subject || 'Your quote');
-  const [body, setBody] = useState<string>(template.body || 'Here is your quote: [link]');
+  const [subject, setSubject] = useState<string>(template.subject);
+  const [body, setBody] = useState<string>(template.body);
+  const [until, setUntil] = useState<string>(() => { const v = eq?.valid_until ? String(eq.valid_until).slice(0, 10) : ''; return v > localDay() ? v : localDay(Number(rules.days ?? 14)); });
   const lastDoc = existingQuote?.doc;
   const [kind, setKind] = useState<'Quotation' | 'Proposal'>(lastDoc?.kind ?? 'Quotation');
   const [withAgreement, setWithAgreement] = useState<boolean>(lastDoc?.agreement ?? false);
-  const [asked, setAsked] = useState<string>(lastDoc?.asked ?? '');
-  const [deliver, setDeliver] = useState<string>(lastDoc?.deliver ?? '');
+  const [asked, setAsked] = useState<string>(copy ? '' : lastDoc?.asked ?? '');
+  const [deliver, setDeliver] = useState<string>(copy ? '' : lastDoc?.deliver ?? '');
   const [days, setDays] = useState<string>(lastDoc?.days ? String(lastDoc.days) : '');
   function pickKind(k: 'Quotation' | 'Proposal') {
     const words = (x: string) => (x === 'Proposal' ? initialForm?.proposal : template) ?? template;
@@ -169,201 +86,26 @@ export default function QuoteNewClient({
     const w = window.open('', '_blank');
     if (await saveDoc()) { const u = `${BASE}/quotes/${quoteId}/paper/`; if (w) w.location.href = u; else router.push(u); } else w?.close();
   }
+
   const [missingEmail, setMissingEmail] = useState(false);
   const [quickEmail, setQuickEmail] = useState('');
   const [sentLink, setSentLink] = useState<string | null>(null);
-
-  const isRevision =
-    eq && ['Sent', 'Seen', 'Wants a change', 'Needs approval'].includes(eq.status);
-
-  // Search people for "Who"
-  useEffect(() => {
-    const q = whoQuery.trim();
-    if (q.length < 2) {
-      setWhoResults([]);
-      return;
-    }
-    let cancelled = false;
-    const t = setTimeout(async () => {
-      const res = await get<{ rows: any[] }>('leads.people', { q, page: 1 });
-      if (!cancelled && res.ok) setWhoResults((res.data?.rows ?? []).slice(0, 6));
-    }, 200);
-    return () => {
-      cancelled = true;
-      clearTimeout(t);
-    };
-  }, [whoQuery]);
-
-  // Warn before unload if dirty
-  useEffect(() => {
-    if (!dirty) return;
-    const onBefore = (e: BeforeUnloadEvent) => {
-      e.preventDefault();
-      e.returnValue = '';
-    };
-    window.addEventListener('beforeunload', onBefore);
-    return () => window.removeEventListener('beforeunload', onBefore);
-  }, [dirty]);
-
-  // Totals preview
-  const preview = useMemo(() => {
-    const onceRaw = lines
-      .filter((l) => l.billing !== 'Monthly')
-      .reduce((s, l) => s + l.unit_price * l.qty, 0);
-    const monthly = lines
-      .filter((l) => l.billing === 'Monthly')
-      .reduce((s, l) => s + l.unit_price * l.qty, 0);
-    const discountAmt = Math.round((onceRaw * discountPct) / 100);
-    const afterDiscount = Math.max(0, onceRaw - discountAmt);
-    const gstAmt = Math.round((afterDiscount * Number(rules.gst ?? 18)) / 100);
-    const total = afterDiscount + gstAmt;
-    return { onceRaw, discountAmt, afterDiscount, gstAmt, total, monthly };
-  }, [lines, discountPct, rules.gst]);
-
-  const partsSum = parts.reduce((s, p) => s + (Number(p.share) || 0), 0);
-  const needsOwnerApproval = discountPct > Number(rules.free ?? 10);
-  const needsReason = needsOwnerApproval && !discountReason.trim();
-
-  function addCatalogItem(p: any) {
-    setDirty(true);
-    setLines((prev) => {
-      const existing = prev.find((l) => l.price_item_id === p.id);
-      if (existing) {
-        return prev.map((l) =>
-          l.price_item_id === p.id ? { ...l, qty: l.qty + 1 } : l
-        );
-      }
-      return [
-        ...prev,
-        {
-          key: p.id,
-          price_item_id: p.id,
-          name: p.name,
-          billing: p.billing,
-          qty: 1,
-          unit_price: Number(p.price),
-        },
-      ];
-    });
-  }
-
-  function changeQty(key: string, delta: number) {
-    setDirty(true);
-    setLines((prev) =>
-      prev
-        .map((l) => (l.key === key ? { ...l, qty: l.qty + delta } : l))
-        .filter((l) => l.qty > 0)
-    );
-  }
-
-  function addCustomItem(e: React.FormEvent) {
-    e.preventDefault();
-    const price = Number(customPrice);
-    if (!customName.trim() || !Number.isFinite(price) || price < 0) return;
-    setDirty(true);
-    setLines((prev) => [
-      ...prev,
-      {
-        key: `custom-${newId()}`,
-        price_item_id: null,
-        name: customName.trim(),
-        billing: customBilling,
-        qty: 1,
-        unit_price: price,
-      },
-    ]);
-    setCustomName('');
-    setCustomPrice('');
-  }
-
-  const autoSaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  async function saveNow(): Promise<any | null> {
-    if ((!person?.id && !client?.id) || lines.length === 0 || !title.trim()) {
-      return null;
-    }
-    if (Math.round(partsSum) !== 100 || needsReason) {
-      return null;
-    }
-    const payload: ActionInput<'quote.save'> = {
-      ...(quoteId ? { id: quoteId, version: quoteVersion } : {}),
-      title: title.trim(),
-      ...(person?.id ? { person_id: person.id } : {}),
-      ...(client?.id ? { client_id: client.id } : {}),
-      notes: notes.trim() || null,
-      discount_pct: discountPct,
-      discount_reason: discountReason.trim() || null,
-      items: lines.map((l) => ({
-        ...(l.price_item_id ? { price_item_id: l.price_item_id } : {}),
-        name: l.name,
-        qty: l.qty,
-        ...(isOwner ? { unit_price: l.unit_price, billing: l.billing } : {}),
-      })),
-      parts: parts.map((p) => ({
-        name: p.name.trim() || 'Part',
-        share: Number(p.share),
-        gate: p.gate,
-      })),
-    };
-
-    const res = await run('quote.save', payload);
-    if (res.ok && res.data) {
-      const saved = res.data;
-      setQuoteId(saved.id);
-      setQuoteVersion(Number(saved.version ?? 1));
-      setServerTotals({
-        total: Number(saved.total),
-        monthly: Number(saved.monthly ?? 0),
-        status: saved.status,
-        number: saved.number,
-      });
-      setDirty(false);
-      setSaveLabel('Saved just now');
-      if (typeof window !== 'undefined' && !window.location.search.includes(saved.id)) {
-        window.history.replaceState(null, '', `${BASE}/quotes/new/?id=${saved.id}`);
-      }
-      return saved;
-    }
-    setSaveLabel('Not saved');
-    return null;
-  }
-
-  // Auto-save 2s after last change
-  useEffect(() => {
-    if (!dirty) return;
-    if (autoSaveTimer.current) clearTimeout(autoSaveTimer.current);
-    autoSaveTimer.current = setTimeout(() => {
-      void saveNow();
-    }, 2000);
-    return () => {
-      if (autoSaveTimer.current) clearTimeout(autoSaveTimer.current);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dirty, title, notes, discountPct, discountReason, lines, parts, person, client]);
-
-  async function goToSend() {
-    const saved = await saveNow();
-    if (!saved) {
-      show('Check recipient, items and payment parts first', 'err');
-      return;
-    }
-    setStep('send');
-  }
 
   async function sendQuote(mode: 'email_wa' | 'email' | 'copy') {
     if (!quoteId || !(await saveDoc())) return;
     const res = await run('quote.send', {
       id: quoteId,
-      version: quoteVersion,
+      version: version.current,
       email: mode !== 'copy',
       subject: subject.trim(),
       body: body.trim(),
+      valid_until: until || null,
     });
     if (!res.ok) {
       if (res.code === 'NO_EMAIL') {
         setMissingEmail(true);
       } else if (res.code === 'NEEDS_APPROVAL') {
-        show('Needs Ritesh’s approval for this discount', 'err');
+        show('This discount needs the owner’s yes first', 'err');
       }
       return;
     }
@@ -373,7 +115,7 @@ export default function QuoteNewClient({
       await navigator.clipboard?.writeText(url).catch(() => {});
       show('Link copied');
     } else if (mode === 'email_wa' && url) {
-      const digits = (person?.phone || client?.phone || '').replace(/[^\d]/g, '');
+      const digits = phoneDigits;
       show('Email sent');
       if (digits) {
         window.open(
@@ -392,36 +134,97 @@ export default function QuoteNewClient({
 
   async function saveQuickEmail(e: React.FormEvent) {
     e.preventDefault();
-    if (!person?.id || !quickEmail.trim()) return;
-    const res = await run('person.edit', {
+    if ((!person?.id && !client?.id) || !quickEmail.trim()) return;
+    const res = !person?.id ? await run('client.edit', { id: client.id, set: { email: quickEmail.trim() } }) : await run('person.edit', {
       id: person.id,
-      version: Number(person.version ?? 1),
+      ...(person.version ? { version: Number(person.version) } : {}),
       set: {
         email: quickEmail.trim(),
       },
     });
     if (res.ok) {
-      setPerson({ ...person, email: quickEmail.trim() });
+      if (person?.id) setPerson({ ...person, email: quickEmail.trim() }); else setClient({ ...client, email: quickEmail.trim() });
       setMissingEmail(false);
       show('Email saved');
     }
   }
 
-  // Group prices by service
-  const groupedPrices = useMemo(() => {
-    const map = new Map<string, any[]>();
-    const words = itemQ.trim().toLowerCase().split(/\s+/).filter(Boolean);
-    for (const p of prices) {
-      const hay = `${p.name} ${p.service} ${p.description ?? ''} ${p.billing}`.toLowerCase();
-      if (!words.every((w) => hay.includes(w))) continue;
-      const g = p.service || 'Other';
-      if (!map.has(g)) map.set(g, []);
-      map.get(g)!.push(p);
-    }
-    return Array.from(map.entries());
-  }, [prices, itemQ]);
 
-  const phoneDigits = (person?.phone || '').replace(/[^\d]/g, '');
+  useEffect(() => {
+    if (!dirty) return;
+    const stop = (e: BeforeUnloadEvent) => { e.preventDefault(); e.returnValue = ''; };
+    window.addEventListener('beforeunload', stop);
+    return () => window.removeEventListener('beforeunload', stop);
+  }, [dirty]);
+
+  const pct = Math.max(0, Math.min(100, Number(discountPct) || 0));
+  // The same steps the server uses, so the numbers on the screen are the numbers in the quote.
+  const sum = useMemo(() => {
+    const once = lines.filter((l) => l.billing !== 'Monthly').reduce((s, l) => s + l.unit_price * l.qty, 0);
+    const monthly = lines.filter((l) => l.billing === 'Monthly').reduce((s, l) => s + l.unit_price * l.qty, 0);
+    const discount = Math.round((once * pct) / 100);
+    const gst = Math.round(((once - discount) * Number(rules.gst ?? 0)) / 100);
+    return { once, monthly, discount, gst, total: once - discount + gst };
+  }, [lines, pct, rules.gst]);
+  const partsSum = parts.reduce((s, p) => s + (Number(p.share) || 0), 0);
+  const needsYes = pct > Number(rules.free ?? 10);
+  const missing = [
+    !chosen && 'choose who it is for',
+    !title.trim() && 'write a title',
+    !lines.length && 'add an item',
+    lines.some((l) => !l.name.trim() || l.qty < 1) && 'finish the item names and numbers',
+    pct > Number(rules.max ?? 30) && `the largest discount is ${rules.max}%`,
+    needsYes && !discountReason.trim() && 'write why this discount',
+    sum.total > 0 && (Math.abs(partsSum - 100) > 0.001 || parts.some((p) => !(Number(p.share) > 0))) && 'payment parts must add up to 100%',
+  ].filter(Boolean) as string[];
+
+  function setLinesTouch(next: QuoteLine[]) {
+    setLines(next); touch();
+    if (!title.trim() && next.length) { const p = prices.find((x) => x.id === next[0].price_item_id); setTitle(p?.service ?? next[0].name); }
+    const once = next.filter((l) => l.billing !== 'Monthly');
+    if (!partsTouched.current && once.length) setParts(once.every((l) => l.billing === 'Setup') ? PRESETS['All at start']() : PRESETS['25 / 50 / 25']());
+  }
+  function addItem(p: any) {
+    const has = lines.find((l) => l.price_item_id === p.id);
+    setLinesTouch(has ? lines.map((l) => (l === has ? { ...l, qty: l.qty + 1 } : l)) : [...lines, { key: p.id, price_item_id: p.id, name: p.name, billing: p.billing, qty: 1, unit_price: Number(p.price) }]);
+  }
+
+  async function saveNow(): Promise<any | null> {
+    if (missing.length || busy.current) return null;
+    busy.current = true; const at = rev;
+    const payload: ActionInput<'quote.save'> = {
+      ...(quoteId ? { id: quoteId, version: version.current } : {}),
+      title: title.trim(), person_id: person?.id ?? null, client_id: client?.id ?? null, notes: notes.trim() || null,
+      discount_pct: pct, discount_reason: needsYes ? discountReason.trim() : discountReason.trim() || null,
+      items: lines.map((l) => ({ price_item_id: l.price_item_id, name: l.name.trim(), qty: l.qty, ...(isOwner ? { unit_price: l.unit_price, billing: l.billing } : {}) })),
+      parts: sum.total > 0 ? parts.map((p) => ({ name: p.name.trim() || 'Payment', share: Number(p.share), gate: p.gate })) : [],
+    };
+    const res = await run('quote.save', payload);
+    busy.current = false;
+    if (!res.ok || !res.data) return null;
+    const d = res.data;
+    version.current = Number(d.version ?? 1); setNumber(d.number); setStatus(d.status); setSavedRev(at); setSentVersion(null);
+    if (quoteId !== d.id) { setQuoteId(d.id); window.history.replaceState(null, '', `${BASE}/quotes/new/?id=${d.id}`); }
+    return d;
+  }
+
+  // A draft saves itself 1.5 seconds after the last change. A quote the client already has never does.
+  useEffect(() => {
+    if (!dirty || sentVersion !== null || step === 'send') return;
+    const t = setTimeout(() => void saveNow(), 1500);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rev, savedRev, sentVersion, missing.length, step]);
+
+  async function next() {
+    if (missing.length) { show(`First: ${missing[0]}`, 'err'); return; }
+    if ((dirty || !quoteId || sentVersion !== null) && !(await saveNow())) return;
+    setStep('send'); window.scrollTo({ top: 0 });
+  }
+
+  const label = saving ? 'Saving...' : sentVersion !== null ? (dirty ? 'Changes are not saved yet' : '') : missing.length && (dirty || !quoteId) ? `To save, ${missing[0]}` : dirty ? 'Saving soon...' : quoteId ? 'All changes are saved' : '';
+  const phoneRaw = String(person?.phone || client?.phone || '').replace(/[^\d]/g, '');
+  const phoneDigits = phoneRaw.length === 10 ? `91${phoneRaw}` : phoneRaw;
 
   return (
     <div>
@@ -429,46 +232,19 @@ export default function QuoteNewClient({
 
       <div className="fx sb" style={{ marginBottom: 14 }}>
         <div>
-          <Link href={`${BASE}/quotes/`} className="mu sm">
-            ← Quotes
-          </Link>
-          <h1 style={{ marginTop: 4 }}>
-            {step === 'send'
-              ? 'Send to client'
-              : quoteId
-                ? `Edit ${serverTotals?.number || 'quote'}`
-                : 'New quote'}
-          </h1>
-          {saveLabel ? <p className="mu sm">{saveLabel}</p> : null}
+          <Link href={eq ? `${BASE}/quotes/${eq.id}/` : `${BASE}/quotes/`} className="mu sm">← {eq ? 'Back to the quote' : 'Quotes'}</Link>
+          <h1 style={{ marginTop: 4 }}>{step === 'send' ? 'Send to client' : number ? `Edit ${number}` : 'New quote'}</h1>
+          <p className="mu sm" role="status" style={{ minHeight: 18 }}>{label}</p>
         </div>
         <div className="fx">
-          {step === 'send' ? (
-            <button
-              type="button"
-              className="btn"
-              onClick={() => setStep('build')}
-            >
-              Back to items
-            </button>
-          ) : (
-            <button
-              type="button"
-              className="btn bk"
-              disabled={saving || lines.length === 0 || (!person && !client)}
-              onClick={goToSend}
-            >
-              {saving ? 'Saving...' : 'Next: send quote'}
-            </button>
-          )}
+          {step === 'send' ? <button type="button" className="btn" onClick={() => setStep('build')}>Back to items</button> : <button type="button" className="btn bk" disabled={saving} onClick={() => void next()}>{sentVersion !== null ? `Save as version ${sentVersion + 1} and send` : 'Next: send quote'}</button>}
         </div>
       </div>
 
-      {isRevision ? (
-        <div
-          className="card"
-          style={{ background: '#FFE9BF', marginBottom: 12, padding: '10px 14px' }}
-        >
-          <strong>This makes version {(eq?.revision ?? 1) + 1}.</strong> The old link stops working once sent.
+      {sentVersion !== null ? (
+        <div className="card fx sb" style={{ background: '#FFE9BF', marginBottom: 12, padding: '10px 14px' }}>
+          <span><strong>The client has version {sentVersion}.</strong> Nothing changes for them while you edit. When you save, version {sentVersion + 1} is made and the old link stops.</span>
+          <button type="button" className="btn" disabled={saving || !dirty || missing.length > 0} onClick={() => void saveNow().then((x) => { if (x) show(`Version ${x.revision} is saved as a draft`); })}>Only save</button>
         </div>
       ) : null}
 
@@ -476,382 +252,54 @@ export default function QuoteNewClient({
         <div className="a" style={{ alignItems: 'flex-start' }}>
           <div className="col" style={{ gap: 12 }}>
             <section className="card col" style={{ gap: 12 }}>
-              <h2>Who & what</h2>
-              {person || client ? (
+              <h2>For whom</h2>
+              {chosen ? (
                 <div className="fx sb" style={{ background: '#F6F7F8', padding: '10px 12px', borderRadius: 8 }}>
-                  <div>
-                    <p style={{ fontWeight: 600 }}>
-                      {person ? person.name : client.business}
-                    </p>
-                    <p className="mu sm">
-                      {person?.company || person?.email || client?.email || 'No email'}
-                    </p>
-                  </div>
-                  {!quoteId ? (
-                    <button
-                      type="button"
-                      className="btn"
-                      onClick={() => {
-                        setPerson(null);
-                        setClient(null);
-                      }}
-                    >
-                      Change
-                    </button>
-                  ) : null}
+                  <div><p style={{ fontWeight: 600 }}>{person ? person.name : client.business}</p><p className="mu sm">{[person?.company || (person && client?.business), person?.email || client?.email || 'No email yet'].filter(Boolean).join(' · ')}</p></div>
+                  {status !== 'Accepted' ? <button type="button" className="btn" onClick={() => { setPerson(null); setClient(null); setWho(''); }}>Change</button> : null}
                 </div>
               ) : (
-                <div className="fld">
-                  <label htmlFor="q-who">Search a person</label>
-                  <input
-                    id="q-who"
-                    className="inp"
-                    placeholder="Type a name or company..."
-                    value={whoQuery}
-                    onChange={(e) => setWhoQuery(e.target.value)}
-                  />
-                  {whoResults.length > 0 ? (
-                    <div className="card" style={{ padding: 6 }}>
-                      {whoResults.map((r) => (
-                        <button
-                          key={r.id}
-                          type="button"
-                          className="pop-item"
-                          onClick={() => {
-                            setPerson(r);
-                            setWhoQuery('');
-                            setWhoResults([]);
-                            setDirty(true);
-                          }}
-                        >
-                          <span>
-                            <strong>{r.name}</strong>{' '}
-                            <span className="mu sm">{r.company}</span>
-                          </span>
-                          <span className="mu sm">{r.email || 'No email'}</span>
-                        </button>
-                      ))}
-                    </div>
-                  ) : null}
+                <div className="col" style={{ gap: 6 }}>
+                  <SearchBox label="Find a lead or client" placeholder="Name, company, phone..." value={who} onChange={setWho} style={{ width: '100%' }} />
+                  <div className="card" style={{ padding: 6 }}>
+                    {(found?.clients ?? []).map((c: any) => <button key={c.id} type="button" className="pop-item" onClick={() => { setClient(c); setPerson(null); touch(); }}><span style={{ fontWeight: 600 }}>{c.business}</span><span className="mu sm">{c.person} · client</span></button>)}
+                    {(found?.people ?? []).map((p: any) => <button key={p.id} type="button" className="pop-item" onClick={() => { setPerson(p); setClient(null); touch(); }}><span style={{ fontWeight: 600 }}>{p.name}</span><span className="mu sm">{p.company || p.email || 'lead'}</span></button>)}
+                    {found && !(found.people?.length || found.clients?.length) ? <p className="mu sm" style={{ padding: 8 }}>Nobody found. <Link href={`${BASE}/leads/people/?add=1`} style={{ fontWeight: 600 }}>Add the lead first</Link></p> : null}
+                  </div>
                 </div>
               )}
-
-              <div className="fld">
-                <label htmlFor="q-title">Title</label>
-                <input
-                  id="q-title"
-                  className="inp"
-                  value={title}
-                  onChange={(e) => {
-                    setTitle(e.target.value);
-                    setDirty(true);
-                  }}
-                />
-              </div>
-
-              <div className="fld">
-                <label htmlFor="q-notes">What do they need?</label>
-                <textarea
-                  id="q-notes"
-                  className="txa"
-                  value={notes}
-                  onChange={(e) => {
-                    setNotes(e.target.value);
-                    setDirty(true);
-                  }}
-                />
-              </div>
+              <div className="fld"><label htmlFor="q-title">Title (the client reads it)</label><input id="q-title" className="inp" placeholder="Shopify store" value={title} onChange={(e) => { setTitle(e.target.value); touch(); }} /></div>
+              <div className="fld"><label htmlFor="q-notes">What do they need? (only for us)</label><textarea id="q-notes" className="txa" value={notes} onChange={(e) => { setNotes(e.target.value); touch(); }} /></div>
             </section>
 
-            <section className="card col" style={{ gap: 12 }}>
-              <div className="fx sb">
-                <h2>Items</h2>
-                <SearchBox label="Search items" placeholder="Search store, ads, app..." value={itemQ} onChange={setItemQ} />
-              </div>
-              <div className="col pick" style={{ gap: 12 }}>
-              {groupedPrices.length === 0 ? <p className="mu sm">No item with these words.</p> : null}
-              {groupedPrices.map(([svc, items]) => (
-                <div key={svc}>
-                  <p className="mu sm" style={{ fontWeight: 600, marginBottom: 6 }}>
-                    {svc}
-                  </p>
-                  <div className="col" style={{ gap: 4 }}>
-                    {items.map((p) => {
-                      const inQuote = lines.find((l) => l.price_item_id === p.id);
-                      return (
-                        <div key={p.id} className="li">
-                          <div className="grow">
-                            <p style={{ fontWeight: 500 }}>{p.name}</p>
-                            <p className="mu sm">
-                              {formatMoney(p.price)} · {p.billing}
-                            </p>
-                          </div>
-                          {inQuote ? (
-                            <div className="fx nw" style={{ gap: 6 }}>
-                              <button
-                                type="button"
-                                className="btn ic"
-                                aria-label={`Decrease ${p.name}`}
-                                onClick={() => changeQty(inQuote.key, -1)}
-                              >
-                                −
-                              </button>
-                              <span className="n" style={{ fontWeight: 600 }}>
-                                {inQuote.qty}
-                              </span>
-                              <button
-                                type="button"
-                                className="btn ic"
-                                aria-label={`Increase ${p.name}`}
-                                onClick={() => changeQty(inQuote.key, 1)}
-                              >
-                                +
-                              </button>
-                            </div>
-                          ) : (
-                            <button
-                              type="button"
-                              className="btn"
-                              onClick={() => addCatalogItem(p)}
-                            >
-                              + Add
-                            </button>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              ))}
-              </div>
-
-              {isOwner ? (
-                <form
-                  onSubmit={addCustomItem}
-                  className="card"
-                  style={{ background: '#F6F7F8', padding: 12 }}
-                >
-                  <p style={{ fontWeight: 600, marginBottom: 8 }}>
-                    Add your own item
-                  </p>
-                  <div className="fx" style={{ gap: 8 }}>
-                    <input
-                      className="inp grow"
-                      placeholder="Item name"
-                      value={customName}
-                      onChange={(e) => setCustomName(e.target.value)}
-                    />
-                    <input
-                      type="number"
-                      className="inp"
-                      style={{ width: 110 }}
-                      placeholder="Price"
-                      value={customPrice}
-                      onChange={(e) => setCustomPrice(e.target.value)}
-                    />
-                    <Select
-                      className="sel"
-                      style={{ width: 110 }}
-                      value={customBilling}
-                      onChange={(e) => setCustomBilling(e.target.value as any)}
-                    >
-                      <option value="One-time">One-time</option>
-                      <option value="Setup">Setup</option>
-                      <option value="Monthly">Monthly</option>
-                    </Select>
-                    <button type="submit" className="btn bk">
-                      Add
-                    </button>
-                  </div>
-                </form>
-              ) : null}
-            </section>
-
-            <section className="card col" style={{ gap: 12 }}>
-              <div className="fx sb">
-                <h2>Payment parts</h2>
-                <div className="fx" style={{ gap: 6 }}>
-                  {Object.keys(PRESETS).map((k) => (
-                    <button
-                      key={k}
-                      type="button"
-                      className="btn"
-                      onClick={() => {
-                        setParts(PRESETS[k]);
-                        setDirty(true);
-                      }}
-                    >
-                      {k}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {parts.map((pt, idx) => (
-                <div key={idx} className="fx" style={{ gap: 8 }}>
-                  <input
-                    className="inp grow"
-                    aria-label={`Part ${idx + 1} name`}
-                    value={pt.name}
-                    onChange={(e) => {
-                      setParts((prev) =>
-                        prev.map((x, i) =>
-                          i === idx ? { ...x, name: e.target.value } : x
-                        )
-                      );
-                      setDirty(true);
-                    }}
-                  />
-                  <input
-                    type="number"
-                    className="inp"
-                    style={{ width: 80 }}
-                    aria-label={`Part ${idx + 1} share`}
-                    value={pt.share}
-                    onChange={(e) => {
-                      const val = Number(e.target.value);
-                      setParts((prev) =>
-                        prev.map((x, i) =>
-                          i === idx ? { ...x, share: val } : x
-                        )
-                      );
-                      setDirty(true);
-                    }}
-                  />
-                  <Select
-                    className="sel"
-                    style={{ width: 110 }}
-                    aria-label={`Part ${idx + 1} gate`}
-                    value={pt.gate}
-                    onChange={(e) => {
-                      setParts((prev) =>
-                        prev.map((x, i) =>
-                          i === idx ? { ...x, gate: e.target.value as any } : x
-                        )
-                      );
-                      setDirty(true);
-                    }}
-                  >
-                    <option value="None">No gate</option>
-                    <option value="Start">Start</option>
-                    <option value="Build">Build</option>
-                    <option value="Support">Support</option>
-                  </Select>
-                </div>
-              ))}
-              {Math.round(partsSum) !== 100 ? (
-                <p className="sm" style={{ color: '#8A1C10', fontWeight: 600 }}>
-                  The parts add up to {partsSum}% (must be 100%).
-                </p>
-              ) : null}
-            </section>
+            <ItemPicker prices={prices} lines={lines} onAdd={addItem} />
           </div>
 
-          <aside className="card col" style={{ gap: 12, position: 'sticky', top: 14 }}>
-            <h2>Summary</h2>
-            {lines.length === 0 ? (
-              <p className="mu sm">Add items from the left to build the quote.</p>
-            ) : (
-              <div className="col" style={{ gap: 6 }}>
-                {lines.map((l) => (
-                  <div key={l.key} className="fx sb sm">
-                    <span className="grow">
-                      {l.qty} × {l.name}
-                    </span>
-                    <span className="n" style={{ fontWeight: 600 }}>
-                      {formatMoney(l.unit_price * l.qty)}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            )}
+          <div className="col" style={{ gap: 12 }}>
+            <LineEditor lines={lines} prices={prices} isOwner={isOwner} onChange={setLinesTouch} />
 
-            <div className="fld" style={{ paddingTop: 10, borderTop: '1px solid #ECEEF1' }}>
-              <label htmlFor="q-disc">
-                Discount % (max {rules.max}%, free up to {rules.free}%)
-              </label>
-              <input
-                id="q-disc"
-                type="number"
-                min={0}
-                max={Number(rules.max ?? 30)}
-                className="inp"
-                value={discountPct}
-                onChange={(e) => {
-                  setDiscountPct(Math.max(0, Math.min(Number(rules.max ?? 30), Number(e.target.value) || 0)));
-                  setDirty(true);
-                }}
-              />
-            </div>
+            <section className="card col" style={{ gap: 10 }}>
+              <div className="fx sb"><label htmlFor="q-disc"><strong>Discount</strong> <span className="mu sm">on one-time work, up to {rules.max}%</span></label><div className="fx nw" style={{ gap: 6 }}><input id="q-disc" type="number" min={0} max={Number(rules.max ?? 30)} className="inp n" style={{ width: 74, textAlign: 'right' }} value={discountPct} onChange={(e) => { setDiscountPct(e.target.value); touch(); }} /><span>%</span></div></div>
+              {needsYes ? <div className="fld"><label htmlFor="q-reason">Why this discount?</label><input id="q-reason" className="inp" value={discountReason} onChange={(e) => { setDiscountReason(e.target.value); touch(); }} />{!isOwner ? <p className="sm" style={{ color: '#6B4200' }}>More than {rules.free}% needs the owner’s yes before you can send it.</p> : null}</div> : null}
+              <div className="col" style={{ gap: 6, paddingTop: 10, borderTop: '1px solid #ECEEF1' }}>
+                <div className="fx sb sm"><span className="mu">One-time work</span><span className="n">{formatMoney(sum.once)}</span></div>
+                {sum.discount > 0 ? <div className="fx sb sm"><span className="mu">Discount ({pct}%)</span><span className="n">-{formatMoney(sum.discount)}</span></div> : null}
+                {Number(rules.gst) > 0 ? <div className="fx sb sm"><span className="mu">GST ({rules.gst}%)</span><span className="n">{formatMoney(sum.gst)}</span></div> : null}
+                <div className="fx sb" style={{ fontSize: 18, fontWeight: 600 }}><span>Total once</span><span className="n" data-total>{formatMoney(sum.total)}</span></div>
+                {sum.monthly > 0 ? <div className="fx sb" style={{ fontWeight: 600 }}><span>Each month</span><span className="n">{formatMoney(sum.monthly)}</span></div> : null}
+              </div>
+            </section>
 
-            {needsOwnerApproval ? (
-              <div className="fld">
-                <label htmlFor="q-reason">Reason for discount</label>
-                <input
-                  id="q-reason"
-                  className="inp"
-                  placeholder="Why give this discount?"
-                  value={discountReason}
-                  onChange={(e) => {
-                    setDiscountReason(e.target.value);
-                    setDirty(true);
-                  }}
-                />
-                {!isOwner ? (
-                  <p className="sm" style={{ color: '#6B4200' }}>
-                    This needs Ritesh’s yes before sending.
-                  </p>
-                ) : null}
-              </div>
-            ) : null}
+            {sum.total > 0 ? <PartsEditor parts={parts} total={sum.total} onChange={(p) => { partsTouched.current = true; setParts(p); touch(); }} /> : null}
 
-            <div className="col" style={{ gap: 6, paddingTop: 10, borderTop: '1px solid #ECEEF1' }}>
-              <div className="fx sb sm">
-                <span className="mu">Subtotal</span>
-                <span className="n">{formatMoney(preview.onceRaw)}</span>
-              </div>
-              {preview.discountAmt > 0 ? (
-                <div className="fx sb sm">
-                  <span className="mu">Discount ({discountPct}%)</span>
-                  <span className="n">-{formatMoney(preview.discountAmt)}</span>
-                </div>
-              ) : null}
-              <div className="fx sb sm">
-                <span className="mu">GST ({rules.gst}%)</span>
-                <span className="n">{formatMoney(preview.gstAmt)}</span>
-              </div>
-              <div className="fx sb" style={{ fontSize: 18, fontWeight: 600 }}>
-                <span>Total once</span>
-                <span className="n">
-                  {formatMoney(serverTotals ? serverTotals.total : preview.total)}
-                </span>
-              </div>
-              {preview.monthly > 0 ? (
-                <div className="fx sb sm">
-                  <span className="mu">Monthly</span>
-                  <span className="n" style={{ fontWeight: 600 }}>
-                    {formatMoney(serverTotals ? serverTotals.monthly : preview.monthly)}/mo
-                  </span>
-                </div>
-              ) : null}
-            </div>
-
-            <button
-              type="button"
-              className="btn bk"
-              style={{ width: '100%', minHeight: 38 }}
-              disabled={saving || lines.length === 0 || (!person && !client) || Math.round(partsSum) !== 100 || needsReason}
-              onClick={goToSend}
-            >
-              {saving ? 'Saving...' : 'Next: send quote'}
-            </button>
-          </aside>
+            <button type="button" className="btn bk" style={{ width: '100%', minHeight: 40 }} disabled={saving} onClick={() => void next()}>{sentVersion !== null ? `Save as version ${sentVersion + 1} and send` : 'Next: send quote'}</button>
+          </div>
         </div>
       ) : (
         <section className="card col" style={{ gap: 14, maxWidth: 640 }}>
           <h2>Send to {person?.name || client?.business}</h2>
 
-          {missingEmail && person ? (
+          {missingEmail || !(person?.email || client?.email) ? (
             <form onSubmit={saveQuickEmail} className="card fx" style={{ gap: 8, background: '#FFE9BF' }}>
               <input
                 type="email"
@@ -887,6 +335,8 @@ export default function QuoteNewClient({
           {kind === 'Proposal' || withAgreement ? <div className="fld"><label htmlFor="qs-days">Working days to finish</label><input id="qs-days" className="inp" type="number" min={1} max={365} style={{ width: 120 }} placeholder="30" value={days} onChange={(e) => setDays(e.target.value)} /></div> : null}
           <div><button type="button" className="btn" disabled={saving} onClick={() => void openPaper()}>See what the client gets</button></div>
 
+          <div className="fld"><label htmlFor="qs-until">The quote is valid until</label><input id="qs-until" className="inp" type="date" style={{ width: 170 }} min={localDay()} value={until} onChange={(e) => setUntil(e.target.value)} /></div>
+
           <div className="fld">
             <label htmlFor="qs-sub">Subject</label>
             <input
@@ -909,15 +359,8 @@ export default function QuoteNewClient({
           </div>
 
           <div className="fx" style={{ gap: 8 }}>
-            {needsOwnerApproval && !isOwner ? (
-              <button
-                type="button"
-                className="btn bk"
-                disabled={saving}
-                onClick={() => sendQuote('email')}
-              >
-                Ask Ritesh
-              </button>
+            {status === 'Needs approval' ? (
+              <p className="sm" style={{ color: '#6B4200' }}>This discount waits for the owner’s yes. He has an email about it. You can send the quote after that.</p>
             ) : (
               <>
                 {phoneDigits ? (

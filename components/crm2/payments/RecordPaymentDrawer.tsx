@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { act, newId } from '@/lib/crm2/client';
 import {
+  localDay,
   Day,
   Drawer,
   ErrorBanner,
@@ -39,7 +40,7 @@ export function RecordPaymentDrawer({
 
   const [amount, setAmount] = useState('');
   const [receivedOn, setReceivedOn] = useState(() =>
-    new Date().toISOString().slice(0, 10)
+    localDay()
   );
   const [method, setMethod] = useState<
     'UPI' | 'Bank transfer' | 'Card' | 'Cash' | 'Other'

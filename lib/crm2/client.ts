@@ -17,7 +17,7 @@ export const get = <T = any>(name: string, params: Record<string, string | numbe
   const u = new URLSearchParams({ name }); for (const [k, v] of Object.entries(params)) if (v !== undefined && v !== null && v !== '') u.set(k, String(v));
   return send<T>('/api/crm2/get/?' + u);
 };
-export const portalAct = (action: 'design' | 'sent' | 'ask' | 'answer' | 'paid', input: unknown, id = newId()) => post<any>('/api/client2/do/', { action, input, id });
+export const portalAct = (action: 'design' | 'work' | 'sent' | 'ask' | 'answer' | 'paid', input: unknown, id = newId()) => post<any>('/api/client2/do/', { action, input, id });
 export const quoteAct = (action: 'accept' | 'change' | 'proposal' | 'sign', token: string, input: unknown) => post<any>('/api/q2/', { action, token, input });
 export const askCode = (email: string) => post<{ text: string }>('/api/client2/code/', { email });
 export const enterCode = (email: string, code: string) => post<null>('/api/client2/login/', { email, code });

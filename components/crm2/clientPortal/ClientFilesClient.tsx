@@ -7,7 +7,7 @@ import { useClientPortal } from './ClientFrame';
 
 export default function ClientFilesClient({ agreements }: { agreements: { number: string; title: string; at: string }[] }) {
   const { home } = useClientPortal();
-  const driveUrl = home?.client?.drive_url;
+  const driveUrl = home?.client?.drive_url || (home?.projects ?? []).find((p: any) => p.drive_url)?.drive_url;
 
   return (
     <div className="col" style={{ gap: 14 }}>

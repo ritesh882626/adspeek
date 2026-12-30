@@ -18,6 +18,7 @@ export default function ClientHomeClient() {
   const payments: any[] = home?.payments ?? [];
   const [projIdx, setProjIdx] = useState(0);
   const [askText, setAskText] = useState('');
+  const [workText, setWorkText] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<any>(null);
 
@@ -68,6 +69,14 @@ export default function ClientHomeClient() {
     }
     show(ok ? 'Approved' : 'Declined');
     router.refresh();
+  }
+
+  async function answerWork(ok: boolean) {
+    setBusy(true); setErr(null);
+    const res = await portalAct('work', { id: project.id, ok, comment: ok ? null : workText.trim() });
+    setBusy(false);
+    if (!res.ok) { setErr(res); return; }
+    setWorkText(''); show(ok ? 'Thank you. We launch it next' : 'Sent. We work on it'); router.refresh();
   }
 
   return (
@@ -125,6 +134,19 @@ export default function ClientHomeClient() {
             </div>
           </section>
 
+          {project.stage === 'Approve' ? (
+            <section className="card col" style={{ gap: 12, borderColor: '#2540FF' }}>
+              <div className="fx sb"><h2>{project.store_ok_at ? 'You said yes. We launch it next' : 'Your work is ready. Please check it'}</h2>{project.preview_url ? <a className="btn bk" href={project.preview_url} target="_blank" rel="noreferrer">Open it</a> : null}</div>
+              {project.store_ok_at ? null : me.main_approver ? (
+                <>
+                  <p className="mu">Look at it on your phone and on a computer. Try to buy something or send the form.</p>
+                  <textarea className="txa" aria-label="What should we change" placeholder="Is something not right? Write it here" value={workText} onChange={(e) => setWorkText(e.target.value)} />
+                  <div className="fx" style={{ gap: 8 }}><button type="button" className="btn bk" disabled={busy || !!workText.trim()} onClick={() => void answerWork(true)}>Yes, it is good</button><button type="button" className="btn" disabled={busy || !workText.trim()} onClick={() => void answerWork(false)}>Send changes</button></div>
+                </>
+              ) : <p className="mu">Only the main contact can say yes here.</p>}
+            </section>
+          ) : null}
+
           {project.note ? (
             <section className="card blk" style={{ padding: 18 }}>
               <p className="mu sm" style={{ marginBottom: 4 }}>
@@ -136,7 +158,7 @@ export default function ClientHomeClient() {
 
           <div className="a" style={{ marginBottom: 0 }}>
             <section className="card">
-              <h2 style={{ marginBottom: 10 }}>We need this from you</h2>
+              <div className="fx sb" style={{ marginBottom: 10 }}><h2>We need this from you</h2>{project.drive_url || home?.client?.drive_url ? <a className="btn" href={project.drive_url || home.client.drive_url} target="_blank" rel="noreferrer">Open your folder</a> : null}</div>
               {(project.needed ?? []).length === 0 ? (
                 <p className="mu sm">Nothing needed from you right now.</p>
               ) : (

@@ -1,410 +1,109 @@
 'use client';
 
 import { useState } from 'react';
-import { act, newId } from '@/lib/crm2/client';
+import Link from 'next/link';
+import { newId } from '@/lib/crm2/client';
+import { BASE } from '@/lib/crm2/env';
 import { SOURCES } from '../constants';
-import {
-  Drawer,
-  ErrorBanner,
-  Select,
-  formatMoney,
-  useToast,
-} from '../ui';
+import { Drawer, ErrorBanner, Select, formatMoney, localDay, useSave } from '../ui';
 
-interface OldPaymentRow {
-  key: string;
-  actionId: string;
-  date: string;
-  amount: string;
-  method: 'UPI' | 'Bank transfer' | 'Card' | 'Cash' | 'Other';
-  invoice: 'has' | 'later' | 'now';
-  invoice_number: string;
+interface Pay { key: string; amount: string; on: string; method: 'UPI' | 'Bank transfer' | 'Card' | 'Cash' | 'Other'; invoice: string }
+const WORK = { Closed: 'Finished', Support: 'Live, in free support', Build: 'Still running' } as const;
+const SERVICES = ['Shopify store', 'Website', 'Web & mobile apps', 'Meta Ads', 'Automations'] as const;
+
+/** Work from before the portal, finished or still running, paid or not. With `client`, it is added to that client. */
+export function OlderClientDrawer({ open, onClose, onDone, client }: { open: boolean; onClose: () => void; onDone: () => void; client?: { id: string; business: string } }) {
+  return open ? <Inner onClose={onClose} onDone={onDone} client={client} /> : null;
 }
 
-export function OlderClientDrawer({
-  open,
-  onClose,
-  onDone,
-}: {
-  open: boolean;
-  onClose: () => void;
-  onDone: () => void;
-}) {
-  const { show } = useToast();
-  const [step, setStep] = useState<1 | 2 | 3>(1);
+function Inner({ onClose, onDone, client }: { onClose: () => void; onDone: () => void; client?: { id: string; business: string } }) {
+  const { run, saving, error, clearError } = useSave();
+  const [c, setC] = useState({ business: '', person: '', email: '', phone: '', city: '', source: 'Someone told us' });
+  const [w, setW] = useState({ work: 'Shopify store', service: 'Shopify store' as string, stage: 'Closed' as keyof typeof WORK, started_on: '', finished_on: '', price: '', rest_on: '' });
+  const [all, setAll] = useState(true);
+  const row = (): Pay => ({ key: newId(), amount: '', on: '', method: 'UPI', invoice: '' });
+  const [pays, setPays] = useState<Pay[]>([row()]);
+  const [sure, setSure] = useState(false);
+  const [done, setDone] = useState<any>(null);
 
-  // Step 1: Client
-  const [business, setBusiness] = useState('');
-  const [person, setPerson] = useState('');
-  const [email, setEmail] = useState('');
-  const [phone, setPhone] = useState('');
-  const [city, setCity] = useState('');
-  const [since, setSince] = useState('');
-  const [source, setSource] = useState<(typeof SOURCES)[number]>('Someone told us');
+  const price = Number(w.price) || 0;
+  // "Everything is paid" with one row: the row takes the full price.
+  const rows = all && pays.length === 1 ? [{ ...pays[0], amount: w.price }] : pays.filter((p) => p.amount);
+  const got = rows.reduce((s, p) => s + (Number(p.amount) || 0), 0);
+  const wrong = !client && (!c.business.trim() || !c.person.trim()) ? 'write the business and the person' : !w.work.trim() ? 'write the work' : !price ? 'write the full price' : rows.some((p) => !p.on) ? 'choose the date of each payment' : got > price ? 'the payments are more than the price' : all && got !== price ? `the payments are ${formatMoney(price - got)} less than the price` : '';
+  const setP = (k: string, x: Partial<Pay>) => setPays((l) => l.map((p) => (p.key === k ? { ...p, ...x } : p)));
 
-  // Step 2: Work
-  const [workName, setWorkName] = useState('');
-  const [workAmount, setWorkAmount] = useState('');
-
-  // Step 3: Payments
-  const [payments, setPayments] = useState<OldPaymentRow[]>([]);
-  const [busy, setBusy] = useState(false);
-  const [err, setErr] = useState<any>(null);
-
-  // Fixed idempotency IDs & saved IDs for resume on retry
-  const [clientActionId] = useState(() => newId());
-  const [dueActionId] = useState(() => newId());
-  const [savedClientId, setSavedClientId] = useState<string | null>(null);
-  const [savedDueId, setSavedDueId] = useState<string | null>(null);
-  const [savedPayKeys, setSavedPayKeys] = useState<string[]>([]);
-
-  const totalWork = Number(workAmount) || 0;
-  const totalPaid = payments.reduce((s, p) => s + (Number(p.amount) || 0), 0);
-  const overpaid = totalWork > 0 && totalPaid > totalWork;
-
-  function addPaymentRow() {
-    setPayments((prev) => [
-      ...prev,
-      {
-        key: newId(),
-        actionId: newId(),
-        date: new Date().toISOString().slice(0, 10),
-        amount: '',
-        method: 'Bank transfer',
-        invoice: 'has',
-        invoice_number: '',
-      },
-    ]);
+  async function save(e: React.FormEvent) {
+    e.preventDefault(); if (wrong) return;
+    const r = await run('client.oldWork', {
+      ...(client ? { client_id: client.id } : { client: { business: c.business.trim(), person: c.person.trim(), email: c.email.trim() || null, phone: c.phone.trim() || null, city: c.city.trim() || null, source: c.source as any, since: w.started_on || w.finished_on || null, sure } }),
+      work: w.work.trim(), service: (w.service || null) as any, stage: w.stage, started_on: w.started_on || null, finished_on: w.stage === 'Build' ? null : w.finished_on || null, price, rest_on: got < price ? w.rest_on || null : null,
+      payments: rows.map((p) => ({ amount: Number(p.amount), on: p.on, method: p.method, invoice: p.invoice.trim() || null })),
+    });
+    if (r.ok) { setDone(r.data); onDone(); }
   }
 
-  async function saveAll() {
-    if (busy || overpaid) return;
-    setBusy(true);
-    setErr(null);
-
-    let cid = savedClientId;
-    if (!cid) {
-      const r1 = await act(
-        'client.add',
-        {
-          business: business.trim(),
-          person: person.trim(),
-          email: email.trim() || null,
-          phone: phone.trim() || null,
-          city: city.trim() || null,
-          since: since || null,
-          source,
-          status: 'Past',
-          sure: true,
-        },
-        clientActionId
-      );
-      if (!r1.ok) {
-        setErr(r1);
-        setBusy(false);
-        return;
-      }
-      cid = r1.data?.id;
-      setSavedClientId(cid);
-    }
-
-    let did = savedDueId;
-    if (!did && workName.trim() && totalWork > 0 && cid) {
-      const r2 = await act(
-        'due.add',
-        {
-          client_id: cid,
-          name: workName.trim(),
-          amount: totalWork,
-          due_on: since || null,
-        },
-        dueActionId
-      );
-      if (!r2.ok) {
-        setErr(r2);
-        setBusy(false);
-        return;
-      }
-      did = r2.data?.id;
-      setSavedDueId(did);
-    }
-
-    for (const p of payments) {
-      if (savedPayKeys.includes(p.key)) continue;
-      const amt = Number(p.amount);
-      if (!amt || amt <= 0 || !cid) continue;
-      const r3 = await act(
-        'payment.record',
-        {
-          client_id: cid,
-          amount: amt,
-          received_on: p.date,
-          method: p.method,
-          invoice: p.invoice,
-          invoice_number: p.invoice === 'has' ? p.invoice_number.trim() || null : null,
-          send: p.invoice === 'now',
-          sure: true,
-          parts: did ? [{ due_id: did, amount: amt }] : [],
-        },
-        p.actionId
-      );
-      if (!r3.ok) {
-        setErr(r3);
-        setBusy(false);
-        return;
-      }
-      setSavedPayKeys((prev) => [...prev, p.key]);
-    }
-
-    setBusy(false);
-    show('Older client saved');
-    onDone();
-    onClose();
-  }
-
+  if (done) return (
+    <Drawer open onClose={onClose} title="Saved" footer={<><button type="button" className="btn" onClick={onClose}>Close</button><Link className="btn bk" href={`${BASE}/clients/${done.client_id}/`} onClick={onClose}>Open the client</Link></>}>
+      <p>The client, the work and {rows.length === 1 ? 'the payment' : `${rows.length} payments`} are saved.</p>
+      <div className="card">
+        <div className="li"><span className="grow mu">Price</span><span className="n">{formatMoney(price)}</span></div>
+        <div className="li"><span className="grow mu">Paid</span><span className="n">{formatMoney(got)}</span></div>
+        <div className="li"><span className="grow mu">Still to collect</span><strong className="n">{formatMoney(Number(done.left))}</strong></div>
+      </div>
+      <p className="mu sm">The money counts in the month it was paid. No email was sent to the client.</p>
+    </Drawer>
+  );
   return (
-    <Drawer
-      open={open}
-      onClose={onClose}
-      title="Add an older client"
-      subtitle={`Step ${step} of 3 · Nothing is sent to the client unless you choose`}
-    >
-      <ErrorBanner error={err} onDismiss={() => setErr(null)} />
-
-      {step === 1 ? (
-        <div className="col" style={{ gap: 12 }}>
-          <div className="fld">
-            <label htmlFor="oc-biz">Business name</label>
-            <input
-              id="oc-biz"
-              className="inp"
-              value={business}
-              onChange={(e) => setBusiness(e.target.value)}
-            />
-          </div>
-          <div className="fld">
-            <label htmlFor="oc-per">Contact person</label>
-            <input
-              id="oc-per"
-              className="inp"
-              value={person}
-              onChange={(e) => setPerson(e.target.value)}
-            />
-          </div>
-          <div className="a b" style={{ marginBottom: 0 }}>
-            <div className="fld">
-              <label htmlFor="oc-em">Email</label>
-              <input
-                id="oc-em"
-                type="email"
-                className="inp"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-              />
+    <Drawer open onClose={onClose} title={client ? `Add earlier work for ${client.business}` : 'Add an older client'} subtitle="Nothing is sent to the client"
+      footer={<><span className="mu sm grow" role="status">{wrong ? `To save, ${wrong}` : got < price ? `${formatMoney(price - got)} is still to collect` : 'Everything is paid'}</span><button type="submit" form="c2-old" className="btn bk" disabled={saving || !!wrong}>{saving ? 'Saving...' : 'Save'}</button></>}>
+      <ErrorBanner error={error} onDismiss={clearError} />
+      {error?.code === 'ALREADY_THERE' ? <label className="fx sm" style={{ gap: 8 }}><input type="checkbox" checked={sure} onChange={(e) => setSure(e.target.checked)} /><span>It is a different client. Save it anyway</span></label> : null}
+      <form id="c2-old" onSubmit={save} className="col" style={{ gap: 14 }}>
+        {!client ? (
+          <section className="col" style={{ gap: 10 }}>
+            <h2>Client</h2>
+            <div className="g2">
+              <div className="fld"><label htmlFor="oc-biz">Business name</label><input id="oc-biz" className="inp" value={c.business} onChange={(e) => setC({ ...c, business: e.target.value })} /></div>
+              <div className="fld"><label htmlFor="oc-per">Contact person</label><input id="oc-per" className="inp" value={c.person} onChange={(e) => setC({ ...c, person: e.target.value })} /></div>
+              <div className="fld"><label htmlFor="oc-em">Email</label><input id="oc-em" type="email" className="inp" value={c.email} onChange={(e) => setC({ ...c, email: e.target.value })} /></div>
+              <div className="fld"><label htmlFor="oc-ph">Phone</label><input id="oc-ph" type="tel" className="inp" value={c.phone} onChange={(e) => setC({ ...c, phone: e.target.value })} /></div>
+              <div className="fld"><label htmlFor="oc-city">City</label><input id="oc-city" className="inp" value={c.city} onChange={(e) => setC({ ...c, city: e.target.value })} /></div>
+              <div className="fld"><label htmlFor="oc-src">How they found us</label><Select id="oc-src" value={c.source} onChange={(e) => setC({ ...c, source: e.target.value })}>{SOURCES.map((s) => <option key={s} value={s}>{s}</option>)}</Select></div>
             </div>
-            <div className="fld">
-              <label htmlFor="oc-ph">Phone</label>
-              <input
-                id="oc-ph"
-                className="inp"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-              />
-            </div>
+          </section>
+        ) : null}
+        <section className="col" style={{ gap: 10 }}>
+          <h2>Work</h2>
+          <div className="g2">
+            <div className="fld"><label htmlFor="oc-svc">Service</label><Select id="oc-svc" value={w.service} onChange={(e) => setW({ ...w, service: e.target.value, work: !w.work || w.work === w.service ? e.target.value : w.work })}>{SERVICES.map((s) => <option key={s} value={s}>{s}</option>)}<option value="">Something else</option></Select></div>
+            <div className="fld"><label htmlFor="oc-wn">What you made</label><input id="oc-wn" className="inp" value={w.work} onChange={(e) => setW({ ...w, work: e.target.value })} /></div>
           </div>
-          <div className="a b" style={{ marginBottom: 0 }}>
-            <div className="fld">
-              <label htmlFor="oc-city">City</label>
-              <input
-                id="oc-city"
-                className="inp"
-                value={city}
-                onChange={(e) => setCity(e.target.value)}
-              />
-            </div>
-            <div className="fld">
-              <label htmlFor="oc-since">Started on</label>
-              <input
-                id="oc-since"
-                type="date"
-                className="inp"
-                value={since}
-                onChange={(e) => setSince(e.target.value)}
-              />
-            </div>
+          <div className="fx" style={{ gap: 6 }} role="group" aria-label="Where the work is">{(Object.keys(WORK) as (keyof typeof WORK)[]).map((k) => <button key={k} type="button" className={`tab brd${w.stage === k ? ' on' : ''}`} aria-pressed={w.stage === k} onClick={() => setW({ ...w, stage: k })}>{WORK[k]}</button>)}</div>
+          <div className="g2">
+            <div className="fld"><label htmlFor="oc-so">Started on</label><input id="oc-so" type="date" max={localDay()} className="inp" value={w.started_on} onChange={(e) => setW({ ...w, started_on: e.target.value })} /></div>
+            {w.stage !== 'Build' ? <div className="fld"><label htmlFor="oc-fo">{w.stage === 'Closed' ? 'Finished on' : 'Went live on'}</label><input id="oc-fo" type="date" max={localDay()} className="inp" value={w.finished_on} onChange={(e) => setW({ ...w, finished_on: e.target.value })} /></div> : null}
           </div>
-          <div className="fld">
-            <label htmlFor="oc-src">Source</label>
-            <Select
-              id="oc-src"
-              className="sel"
-              value={source}
-              onChange={(e) => setSource(e.target.value as any)}
-            >
-              {SOURCES.map((s) => (
-                <option key={s} value={s}>
-                  {s}
-                </option>
-              ))}
-            </Select>
-          </div>
-          <div className="fx" style={{ justifyContent: 'flex-end' }}>
-            <button
-              type="button"
-              className="btn bk"
-              disabled={!business.trim() || !person.trim()}
-              onClick={() => setStep(2)}
-            >
-              Next
-            </button>
-          </div>
-        </div>
-      ) : null}
-
-      {step === 2 ? (
-        <div className="col" style={{ gap: 12 }}>
-          <div className="fld">
-            <label htmlFor="oc-wn">Work done</label>
-            <input
-              id="oc-wn"
-              className="inp"
-              placeholder="e.g. Shopify store build"
-              value={workName}
-              onChange={(e) => setWorkName(e.target.value)}
-            />
-          </div>
-          <div className="fld">
-            <label htmlFor="oc-wa">Total amount (₹)</label>
-            <input
-              id="oc-wa"
-              type="number"
-              className="inp"
-              value={workAmount}
-              onChange={(e) => setWorkAmount(e.target.value)}
-            />
-          </div>
-          <div className="fx sb">
-            <button type="button" className="btn" onClick={() => setStep(1)}>
-              Back
-            </button>
-            <button type="button" className="btn bk" onClick={() => setStep(3)}>
-              Next
-            </button>
-          </div>
-        </div>
-      ) : null}
-
-      {step === 3 ? (
-        <div className="col" style={{ gap: 12 }}>
-          <div className="fx sb">
-            <p className="mu sm">
-              Work total: <strong className="n">{formatMoney(totalWork)}</strong> · Paid:{' '}
-              <strong className="n">{formatMoney(totalPaid)}</strong>
-            </p>
-            <button type="button" className="btn" onClick={addPaymentRow}>
-              + Add payment
-            </button>
-          </div>
-
-          {overpaid ? (
-            <div className="errbar" role="alert">
-              <span>Payments are more than the work amount.</span>
-            </div>
-          ) : null}
-
-          {payments.map((p, idx) => (
+        </section>
+        <section className="col" style={{ gap: 10 }}>
+          <h2>Money</h2>
+          <div className="fld"><label htmlFor="oc-wa">Full price in rupees</label><input id="oc-wa" className="inp n" inputMode="numeric" value={w.price} onChange={(e) => setW({ ...w, price: e.target.value.replace(/\D/g, '') })} /></div>
+          <label className="fx" style={{ gap: 8 }}><input type="checkbox" checked={all} onChange={(e) => setAll(e.target.checked)} /><strong>Everything is paid</strong></label>
+          {pays.map((p, i) => (
             <div key={p.key} className="card col" style={{ gap: 8, padding: 12 }}>
-              <div className="a b" style={{ marginBottom: 0 }}>
-                <input
-                  type="date"
-                  className="inp"
-                  aria-label={`Payment ${idx + 1} date`}
-                  value={p.date}
-                  onChange={(e) =>
-                    setPayments((prev) =>
-                      prev.map((x) => (x.key === p.key ? { ...x, date: e.target.value } : x))
-                    )
-                  }
-                />
-                <input
-                  type="number"
-                  className="inp"
-                  placeholder="Amount"
-                  aria-label={`Payment ${idx + 1} amount`}
-                  value={p.amount}
-                  onChange={(e) =>
-                    setPayments((prev) =>
-                      prev.map((x) => (x.key === p.key ? { ...x, amount: e.target.value } : x))
-                    )
-                  }
-                />
+              <div className="fx sb nw"><strong className="sm">{pays.length === 1 && all ? 'Payment' : `Payment ${i + 1}`}</strong>{pays.length > 1 || !all ? <button type="button" className="btn ic" aria-label={`Remove payment ${i + 1}`} onClick={() => setPays((l) => l.filter((x) => x.key !== p.key))}>×</button> : null}</div>
+              <div className="g2">
+                <div className="fld"><label htmlFor={`oc-a${i}`}>Amount</label><input id={`oc-a${i}`} className="inp n" inputMode="numeric" disabled={all && pays.length === 1} value={all && pays.length === 1 ? w.price : p.amount} onChange={(e) => setP(p.key, { amount: e.target.value.replace(/\D/g, '') })} /></div>
+                <div className="fld"><label htmlFor={`oc-d${i}`}>Paid on</label><input id={`oc-d${i}`} type="date" max={localDay()} className="inp" value={p.on} onChange={(e) => setP(p.key, { on: e.target.value })} /></div>
+                <div className="fld"><label>How</label><Select aria-label={`Payment ${i + 1}, how`} value={p.method} onChange={(e) => setP(p.key, { method: e.target.value as Pay['method'] })}>{['UPI', 'Bank transfer', 'Card', 'Cash', 'Other'].map((m) => <option key={m} value={m}>{m}</option>)}</Select></div>
+                <div className="fld"><label htmlFor={`oc-i${i}`}>Old invoice number, if any</label><input id={`oc-i${i}`} className="inp" value={p.invoice} onChange={(e) => setP(p.key, { invoice: e.target.value })} /></div>
               </div>
-              <div className="a b" style={{ marginBottom: 0 }}>
-                <Select
-                  className="sel"
-                  value={p.method}
-                  onChange={(e) =>
-                    setPayments((prev) =>
-                      prev.map((x) =>
-                        x.key === p.key ? { ...x, method: e.target.value as any } : x
-                      )
-                    )
-                  }
-                >
-                  <option value="Bank transfer">Bank transfer</option>
-                  <option value="UPI">UPI</option>
-                  <option value="Card">Card</option>
-                  <option value="Cash">Cash</option>
-                  <option value="Other">Other</option>
-                </Select>
-                <Select
-                  className="sel"
-                  value={p.invoice}
-                  onChange={(e) =>
-                    setPayments((prev) =>
-                      prev.map((x) =>
-                        x.key === p.key ? { ...x, invoice: e.target.value as any } : x
-                      )
-                    )
-                  }
-                >
-                  <option value="has">Already has an invoice</option>
-                  <option value="later">Make an invoice, do not send</option>
-                  <option value="now">Make and send</option>
-                </Select>
-              </div>
-              {p.invoice === 'has' ? (
-                <input
-                  className="inp"
-                  placeholder="Invoice number (optional)"
-                  value={p.invoice_number}
-                  onChange={(e) =>
-                    setPayments((prev) =>
-                      prev.map((x) =>
-                        x.key === p.key ? { ...x, invoice_number: e.target.value } : x
-                      )
-                    )
-                  }
-                />
-              ) : null}
             </div>
           ))}
-
-          <div className="fx sb">
-            <button type="button" className="btn" onClick={() => setStep(2)}>
-              Back
-            </button>
-            <button
-              type="button"
-              className="btn bk"
-              disabled={busy || overpaid}
-              onClick={saveAll}
-            >
-              {busy ? 'Saving...' : 'Save client'}
-            </button>
-          </div>
-        </div>
-      ) : null}
+          <div><button type="button" className="btn" onClick={() => setPays((l) => [...l, row()])}>+ Paid in more parts</button></div>
+          {!all && got < price ? <div className="fld"><label htmlFor="oc-rest">The rest is due on</label><input id="oc-rest" type="date" className="inp" value={w.rest_on} onChange={(e) => setW({ ...w, rest_on: e.target.value })} /></div> : null}
+        </section>
+      </form>
     </Drawer>
   );
 }

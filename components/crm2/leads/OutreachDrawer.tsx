@@ -83,7 +83,7 @@ export function OutreachDrawer({
       body: body.trim(),
     });
     if (res.ok) {
-      const sent = Number(res.data?.sent ?? withEmail.length);
+      const sent = Number(res.data?.queued ?? withEmail.length);
       show(
         withoutEmail > 0
           ? `Sent to ${sent} people. ${withoutEmail} had no email.`

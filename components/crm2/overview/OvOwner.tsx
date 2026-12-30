@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { MeetingRow } from '../meetings/MeetingRow';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { BASE } from '@/lib/crm2/env';
@@ -258,6 +259,12 @@ export default function OvOwner({
         </section>
       </div>
 
+      {(data.meetings ?? []).length ? (
+        <section className="card" style={{ marginBottom: 12 }}>
+          <div className="fx sb" style={{ marginBottom: 6 }}><h2>Next meetings</h2><Link href={`${BASE}/meetings/`} className="mu sm">See all</Link></div>
+          {data.meetings.slice(0, 4).map((m: any) => <MeetingRow key={m.id} m={m} />)}
+        </section>
+      ) : null}
       <div className="a">
         <section className="card">
           <div className="fx sb" style={{ marginBottom: 10 }}>

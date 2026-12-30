@@ -1,5 +1,6 @@
 import { createHash } from 'crypto';
 import { z } from 'zod';
+import { websiteLead } from '@/lib/crm2/door';
 import {
   checkRateLimit,
   forwardToSheet,
@@ -213,6 +214,16 @@ export async function POST(req: Request) {
     const [meta, sheet] = await Promise.allSettled([
       sendLeadToMeta(b, ip, ua),
       forwardToSheet('lead', { ...b, ip, userAgent: ua }),
+      websiteLead({
+        name: b.name,
+        phone: b.phone,
+        email: b.email,
+        website: b.storeLink,
+        source: b.fbclid || /^(fb|ig|meta|facebook|instagram)/i.test(b.utm_source || '') ? 'Meta ads' : 'Website',
+        campaign: b.utm_campaign,
+        needs: [b.business, b.product].filter(Boolean).join(', '),
+        note: [b.sales && `Sales: ${b.sales}`, b.timeline && `Start: ${b.timeline}`, b.storeLink && `Store: ${b.storeLink}`, b.pageUrl].filter(Boolean).join('. '),
+      }),
     ]);
     return Response.json({
       ok: true,
@@ -240,7 +251,8 @@ export async function POST(req: Request) {
   const ua = (req.headers.get('user-agent') || '').slice(0, 400);
   const eventId = parsed.data.eventId || `lead_${Date.now()}`;
 
-  const [sheetResult] = await Promise.all([
+  const p = parsed.data;
+  const [sheetResult, , inPortal] = await Promise.all([
     forwardToSheet('lead', {
       ...parsed.data,
       eventId,
@@ -259,9 +271,19 @@ export async function POST(req: Request) {
       ip,
       ua
     ),
+    websiteLead({
+      name: p.name,
+      phone: p.phone,
+      email: p.email,
+      website: p.website,
+      source: p.fbclid || /^(fb|ig|meta|facebook|instagram)/i.test(p.utm_source) ? 'Meta ads' : p.gclid ? 'Google search' : 'Website',
+      campaign: p.utm_campaign,
+      needs: p.services.join(', '),
+      note: [p.goal, `Start: ${p.when}`, p.website && `Site: ${p.website}`, p.note, `Page: ${p.page}`].filter(Boolean).join('. '),
+    }),
   ]);
 
-  if (!sheetResult.ok) {
+  if (!sheetResult.ok && !inPortal) {
     return Response.json(
       { ok: false, error: sheetResult.error || 'Could not save your request.' },
       { status: 502 }

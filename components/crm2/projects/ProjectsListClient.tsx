@@ -62,6 +62,7 @@ export default function ProjectsListClient({
   const [name, setName] = useState('');
   const [leadId, setLeadId] = useState('');
   const [launchOn, setLaunchOn] = useState('');
+  const [service, setService] = useState('Shopify store');
 
   useEffect(() => {
     const t = setTimeout(() => setDebouncedQ(q), 200);
@@ -123,6 +124,7 @@ export default function ProjectsListClient({
       name: name.trim(),
       lead_id: leadId || null,
       launch_on: launchOn || null,
+      service: (service || null) as any,
     });
     if (res.ok) {
       setAddOpen(false);
@@ -364,6 +366,7 @@ export default function ProjectsListClient({
               ))}
             </Select>
           </div>
+          <div className="fld"><label htmlFor="np-svc">Service</label><Select id="np-svc" value={service} onChange={(e) => { if (!name || name === service) setName(e.target.value); setService(e.target.value); }}>{['Shopify store', 'Website', 'Web & mobile apps', 'Meta Ads', 'Automations'].map((x) => <option key={x} value={x}>{x}</option>)}<option value="">Something else</option></Select><p className="mu sm">{service ? 'The content list, launch list and first tasks of this service are added for you.' : 'You add the lists and tasks yourself.'}</p></div>
           <div className="fld">
             <label htmlFor="np-name">Work</label>
             <input
@@ -384,7 +387,7 @@ export default function ProjectsListClient({
               onChange={(e) => setLeadId(e.target.value)}
             >
               <option value="">Unassigned</option>
-              {team.map((m) => (
+              {team.filter((m) => (m.roles ?? []).some((x: string) => x === 'project_lead' || x === 'super_admin')).map((m) => (
                 <option key={m.id} value={m.id}>
                   {m.name}
                 </option>

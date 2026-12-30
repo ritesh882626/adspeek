@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic';
 export default async function QuoteNewPage({
   searchParams,
 }: {
-  searchParams: Promise<{ person?: string; client?: string; id?: string }>;
+  searchParams: Promise<{ person?: string; client?: string; id?: string; copy?: string }>;
 }) {
   const sp = await searchParams;
   const token = await teamToken();
@@ -18,9 +18,9 @@ export default async function QuoteNewPage({
         ...(sp.person ? { person: sp.person } : {}),
         ...(sp.client ? { client: sp.client } : {}),
       }),
-      existing: sp.id ? await runRead(q, me, 'quotes.one', { id: sp.id }) : null,
+      existing: sp.id || sp.copy ? await runRead(q, me, 'quotes.one', { id: sp.id || sp.copy }) : null,
     }));
-    return <QuoteNewClient initialForm={form} existingQuote={existing} />;
+    return <QuoteNewClient key={sp.id || sp.copy || 'new'} initialForm={form} existingQuote={existing} copy={!sp.id && !!sp.copy} />;
   } catch (e: any) {
     if (e?.code === 'NOT_ALLOWED') return <NoAccess />;
     throw e;

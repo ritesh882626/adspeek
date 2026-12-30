@@ -2,6 +2,7 @@
 
 import { LogDrawer, dayPlus } from '../leads/FollowUp';
 import { useState } from 'react';
+import { MeetingRow } from '../meetings/MeetingRow';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { BASE } from '@/lib/crm2/env';
@@ -88,6 +89,12 @@ export default function OvSales({
         </div>
       </div>
 
+      {(data.meetings ?? []).length ? (
+        <section className="card" style={{ marginBottom: 12 }}>
+          <div className="fx sb" style={{ marginBottom: 6 }}><h2>Next meetings</h2><Link href={`${BASE}/meetings/`} className="mu sm">See all</Link></div>
+          {data.meetings.slice(0, 4).map((m: any) => <MeetingRow key={m.id} m={m} />)}
+        </section>
+      ) : null}
       <div className="k4">
         <section className="card blk">
           <div className="fx sb nw" style={{ alignItems: 'flex-start' }}>
@@ -111,9 +118,9 @@ export default function OvSales({
           </div>
           <p className="big n">{meetings.length}</p>
           <p className="mu sm" style={{ marginTop: 3 }}>
-            {meetings[0]?.next_on ? (
+            {meetings[0] ? (
               <>
-                Next: {meetings[0].name} (<Day value={meetings[0].next_on} />)
+                Next: {meetings[0].business || meetings[0].person} (<Day value={meetings[0].day} />)
               </>
             ) : (
               'None scheduled'

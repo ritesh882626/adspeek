@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { BASE } from '@/lib/crm2/env';
 import { SOURCES } from '../constants';
 import {
+  localDay,
   Day,
   Drawer,
   Empty,
@@ -43,7 +44,7 @@ export default function ExpensesClient({ initial }: { initial: any }) {
   const [formCat, setFormCat] = useState('Tools & software');
   const [formDetails, setFormDetails] = useState('');
   const [formAmount, setFormAmount] = useState('');
-  const [formDate, setFormDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [formDate, setFormDate] = useState(() => localDay());
   const [formMethod, setFormMethod] = useState('UPI');
   const [formProject, setFormProject] = useState('');
   const [formSource, setFormSource] = useState<(typeof SOURCES)[number]>('Meta ads');
@@ -70,7 +71,7 @@ export default function ExpensesClient({ initial }: { initial: any }) {
     setFormCat('Tools & software');
     setFormDetails('');
     setFormAmount('');
-    setFormDate(new Date().toISOString().slice(0, 10));
+    setFormDate(localDay());
     setFormMethod('UPI');
     setFormProject('');
     setFormSource('Meta ads');

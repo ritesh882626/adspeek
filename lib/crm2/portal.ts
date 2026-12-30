@@ -12,6 +12,7 @@ export const portalHome = (q: Q) => one(q, 'select crm.portal_home() r', []);
 export async function portalDo(q: Q, action: string, req: string, input: unknown) {
   switch (action) {
     case 'design': { const i = parse(z.object({ id, ok: z.boolean(), comment: z.string().trim().max(4000).nullish() }), input); return one(q, 'select crm.portal_design($1::text::uuid,$2::text::boolean,$3::text) r', [i.id, i.ok, i.comment]); }
+    case 'work': { const i = parse(z.object({ id, ok: z.boolean(), comment: z.string().trim().max(4000).nullish() }), input); return one(q, 'select crm.portal_work($1::text::uuid,$2::text::boolean,$3::text) r', [i.id, i.ok, i.comment]); }
     case 'sent': { const i = parse(z.object({ id }), input); await q('select crm.portal_sent($1::text::uuid)', [i.id]); return { ok: true }; }
     case 'ask': { const i = parse(z.object({ project_id: id, body: z.string().trim().min(1, 'Write the change first').max(2000) }), input); return one(q, 'select crm.portal_ask($1::text::uuid,$2::text::uuid,$3::text) r', [parse(id, req), i.project_id, i.body]); }
     case 'answer': { const i = parse(z.object({ id, ok: z.boolean() }), input); return one(q, 'select crm.portal_ask_answer($1::text::uuid,$2::text::boolean) r', [i.id, i.ok]); }

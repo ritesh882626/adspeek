@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { websiteLead } from '@/lib/crm2/door';
 import {
   checkRateLimit,
   forwardToSheet,
@@ -66,13 +67,13 @@ export async function POST(req: Request) {
     return Response.json({ ok: false, error: errMsg }, { status: 400 });
   }
 
-  const result = await forwardToSheet('contact', {
-    ...parsed.data,
-    timestamp: new Date().toISOString(),
-    ip,
-  });
+  const p = parsed.data;
+  const [result, inPortal] = await Promise.all([
+    forwardToSheet('contact', { ...p, timestamp: new Date().toISOString(), ip }),
+    websiteLead({ name: p.name, phone: p.phone, email: p.email, source: 'Website', campaign: p.utm_campaign, needs: p.topic, note: p.message }),
+  ]);
 
-  if (!result.ok) {
+  if (!result.ok && !inPortal) {
     return Response.json(
       { ok: false, error: result.error || 'Could not send message.' },
       { status: 502 }

@@ -6,6 +6,9 @@ import { BASE } from '@/lib/crm2/env';
 import { SOURCES, STAGES } from '../constants';
 import { formatDay } from '../ui/Day';
 import { useCrm2Me } from '../Frame';
+import { SendEmail } from '../mail/SendEmail';
+import { MeetingsBox } from '../meetings/MeetingsBox';
+import { EditPerson } from './EditPerson';
 import { LastContact, LogDrawer, NextContact, useLead } from './FollowUp';
 import {
   Day,
@@ -43,12 +46,10 @@ export function PersonDrawer({
   personId,
   onClose,
   onChanged,
-  onOpenEmail,
 }: {
   personId: string | null;
   onClose: () => void;
   onChanged: () => void;
-  onOpenEmail?: (person: any) => void;
 }) {
   const { me } = useCrm2Me();
   const { show } = useToast();
@@ -74,11 +75,14 @@ export function PersonDrawer({
 
   const lead = useLead(async () => { await refresh(); onChanged(); });
   const [logHow, setLogHow] = useState<'Call' | 'WhatsApp' | null>(null);
-  const person = data?.person;
+  const person = data?.person?.id === personId ? data?.person : undefined;
   const notes: any[] = data?.notes ?? [];
   const quotes: any[] = data?.quotes ?? [];
   const history: any[] = data?.history ?? [];
 
+  const [editAll, setEditAll] = useState(false);
+  const [write, setWrite] = useState(false);
+  const canEdit = me.access.leads.edit !== 'none';
   const canEmail = me.roles[0] !== 'researcher' && me.access.leads.edit !== 'none';
   const canQuote = me.access.quotes.see !== 'none';
   const phoneDigits = person?.phone ? String(person.phone).replace(/[^\d]/g, '') : '';
@@ -209,16 +213,8 @@ export function PersonDrawer({
 
           <div className="fx" style={{ gap: 8 }}>
             <Stage value={person.stage} />
-            {canEmail && onOpenEmail ? (
-              <button
-                type="button"
-                className="btn"
-                disabled={!person.email || person.do_not_contact}
-                onClick={() => onOpenEmail(person)}
-              >
-                Email
-              </button>
-            ) : null}
+            {canEdit ? <button type="button" className="btn lm" onClick={() => setEditAll(true)}>Edit</button> : null}
+            {canEmail ? <button type="button" className="btn" disabled={!person.email || person.do_not_contact} onClick={() => setWrite(true)}>{person.email ? 'Email' : 'No email yet'}</button> : null}
             {phoneDigits ? (
               <>
                 <a
@@ -244,10 +240,12 @@ export function PersonDrawer({
                 href={`${BASE}/quotes/new/?person=${person.id}`}
                 className="btn bk"
               >
-                Send quote
+                Make a quote
               </Link>
             ) : null}
           </div>
+
+          {data?.client ? <Link href={`${BASE}/clients/${data.client.id}/`} className="card fx sb" style={{ background: '#DDF3E4' }}><span><strong>This lead is a client now.</strong> Projects, payments and papers are on the client page.</span><span className="btn">Open client</span></Link> : null}
 
           <section className="card fu">
             <div><p className="mu sm">Last contact</p><LastContact p={person} /></div>
@@ -281,6 +279,8 @@ export function PersonDrawer({
               </div>
             ) : null}
           </section>
+
+          <MeetingsBox rows={data?.meetings ?? []} about={{ person_id: person.id, name: person.name, email: person.email }} can={canEdit} onChanged={() => { void refresh(); onChanged(); }} />
 
           <form onSubmit={addNote} className="card col" style={{ gap: 10 }}>
             <div className="fx sb">
@@ -379,6 +379,8 @@ export function PersonDrawer({
         </>
       ) : null}
     </Drawer>
+    <EditPerson person={editAll ? person : null} onClose={() => setEditAll(false)} onSaved={async () => { await refresh(); onChanged(); }} />
+    <SendEmail to={write && person ? { person: person.id } : null} onClose={() => setWrite(false)} onSent={() => { void refresh(); onChanged(); }} />
     <LogDrawer person={logHow ? person : null} how={logHow ?? undefined} onClose={() => setLogHow(null)} onSaved={async () => { await refresh(); onChanged(); }} />
     </>
   );

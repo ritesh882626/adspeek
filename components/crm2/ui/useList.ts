@@ -30,12 +30,19 @@ export function useList<T>(
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [name, key]);
 
+  const seen = useRef<string | null>(null);
+  const wants = initial === undefined;
+  const off = initial === null; // null means: nothing to ask now, for example a closed panel
+  const question = `${name}:${key}`;
   useEffect(() => {
-    if (initial === undefined) {
-      void load();
-    }
+    const before = seen.current;
+    seen.current = question;
+    if (off) return;
+    // The first answer can come with the page. Every later change of the question asks again, also when
+    // the filters are cleared. A panel that opens (it had an empty answer before) asks too.
+    if (wants || (before !== null && before !== question)) void load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [load]);
+  }, [question, wants, off]);
 
   return { data, loading, error, refresh: load, setData };
 }

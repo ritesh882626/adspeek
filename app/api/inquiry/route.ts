@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import fs from 'fs';
 import path from 'path';
+import { websiteLead } from '@/lib/crm2/door';
 
 export const dynamic = 'force-dynamic';
 
@@ -66,6 +67,9 @@ export async function POST(req: NextRequest) {
         console.error('Error forwarding to Google Sheet Webhook:', webhookErr);
       }
     }
+
+    // 3. Into the portal, for the person who calls new leads
+    await websiteLead({ name: leadEntry.name, email: leadEntry.email, phone: leadEntry.phone, company: leadEntry.brandOrCompany, city: leadEntry.city, country: leadEntry.country, source: 'Website', needs: leadEntry.service, budget: leadEntry.budget, note: [leadEntry.productsCount && `Products: ${leadEntry.productsCount}`, leadEntry.timeline && `Start: ${leadEntry.timeline}`, leadEntry.sourceUrl].filter(Boolean).join('. ') });
 
     return NextResponse.json({
       success: true,
