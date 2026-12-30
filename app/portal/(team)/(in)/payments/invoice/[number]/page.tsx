@@ -6,38 +6,12 @@ import InvoicePrintClient from '@/components/crm2/payments/InvoicePrintClient';
 
 export const dynamic = 'force-dynamic';
 
-export default async function TeamInvoicePage({
-  params,
-}: {
-  params: Promise<{ number: string }>;
-}) {
-  const { number } = await params;
-  const decoded = decodeURIComponent(number);
+export default async function TeamInvoicePage({ params }: { params: Promise<{ number: string }> }) {
+  const number = decodeURIComponent((await params).number);
   const token = await teamToken();
   try {
-    const { receipt, client } = await asTeam(token, async (q, me) => {
-      const list = (await runRead(q, me, 'payments.received', {
-        page: 1,
-        q: decoded,
-      })) as any;
-      const match =
-        (list?.rows ?? []).find((r: any) => r.invoice === decoded) ??
-        list?.rows?.[0] ??
-        null;
-      const cl = match?.client_id
-        ? ((await runRead(q, me, 'clients.one', { id: match.client_id })) as any)
-            ?.client
-        : null;
-      return { receipt: match, client: cl };
-    });
-    return (
-      <InvoicePrintClient
-        invoiceNumber={decoded}
-        receipt={receipt}
-        client={client}
-        backHref={`${BASE}/payments/received/`}
-      />
-    );
+    const paper = await asTeam(token, (q, me) => runRead(q, me, 'invoice.paper', { number }));
+    return <InvoicePrintClient invoiceNumber={number} paper={paper} backHref={`${BASE}/payments/received/`} />;
   } catch (e: any) {
     if (e?.code === 'NOT_ALLOWED') return <NoAccess />;
     throw e;

@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { actions, type ActionInput, type ActionName, runAction } from './actions';
 import { __setDbForTests, openLocal } from './db';
 import { toCrmError } from './errors';
-import { openQuote, portalDo, portalHome, quoteDo } from './portal';
+import { invoiceDoc, openQuote, portalDo, portalHome, quoteDo } from './portal';
 import { reads, runRead } from './reads';
 import { asClient, asNobody, asTeam, codeHash, makeToken, openClientSession, openTeamSession } from './session';
 
@@ -151,4 +151,47 @@ describe('settings', () => {
     await act('owner', 'team.remove', { id, give_to: await idOf("select id::text from crm.members where name='Asha Mehta'") }); expect(await openTeamSession('riya@adspeek.example')).toBeNull();
   });
   it('every action checks its input', () => { for (const a of Object.values(actions)) expect(a.input.safeParse({}).success).toBe(false); });
+});
+
+describe('papers: proposal, agreement, invoice', () => {
+  const open = (t: string) => asNobody((x) => openQuote(x, t)) as Promise<any>;
+  const say = (t: string, a: string, i: unknown) => asNobody((x) => quoteDo(x, a, t, i)) as Promise<any>;
+  const me = { name: 'Emily Carter', email: 'Emily@harbourpine.example' };
+  let token = '', qid = '', number = '';
+  it('a proposal with an agreement cannot be accepted without signing', async () => {
+    const person = (await get('sales', 'leads.people', { q: 'Emily' })).rows[0].id; const price = (await get('sales', 'quotes.form')).prices.filter((p: any) => p.billing === 'One-time').slice(0, 2);
+    const q: any = await act('sales', 'quote.save', { title: 'Papers store', person_id: person, items: price.map((p: any) => ({ price_item_id: p.id, qty: 1 })) }); qid = q.id; number = q.number;
+    await act('sales', 'quote.doc', { id: qid, kind: 'Proposal', agreement: true, asked: 'A new store', days: 30 });
+    expect(await code(act('lead', 'quote.doc', { id: qid, kind: 'Quotation', agreement: false }))).toBe('NOT_ALLOWED'); expect(await code(get('lead', 'quotes.paper', { id: qid }))).toBe('NOT_ALLOWED');
+    const s: any = await act('sales', 'quote.send', { id: qid, subject: 'Hi', body: 'See [link]' }); token = s.link.split('/portal/quote/')[1].replace('/', '');
+    expect(await code(say(token, 'accept', { name: 'Emily Carter', agreed: true }))).toBe('SIGN');
+    const p = (await open(token)).paper; expect(p.doc.asked).toBe('A new store'); expect(p.agreement.clauses.length).toBe(23); expect(p.agreement.days).toBe(30); expect(p.pay.amount).toBe(Number(p.parts[0].amount)); expect(p.pay.path.length).toBeGreaterThan(500);
+    expect(await code(say(token, 'sign', { ...me, agreed: true, print: p.print }))).toBe('WAIT'); expect(await code(say(token, 'proposal', { name: 'E', email: 'x' }))).toBe('WRONG_INPUT');
+  });
+  it('accept, then sign: the project opens only now, one time', async () => {
+    await say(token, 'proposal', me); expect((await say(token, 'proposal', me)).again).toBe(true);
+    expect((await d.root(`select count(*)::int as n from crm.projects where quote_id='${qid}'`))[0].n).toBe(0);
+    const p = (await open(token)).paper; expect(p.doc.ok_by).toBe('Emily Carter');
+    expect(await code(say(token, 'sign', { ...me, agreed: false, print: p.print }))).toBe('WRONG_INPUT'); expect(await code(say(token, 'sign', { ...me, agreed: true, print: 'a'.repeat(64) }))).toBe('CHANGED');
+    const r = await say(token, 'sign', { ...me, agreed: true, print: p.print }); expect(r.number).toBe('AGR-' + number); expect(r.project_id).toBeTruthy(); expect((await say(token, 'sign', { ...me, agreed: true, print: p.print })).again).toBe(true);
+    const x = await open(token); expect(x.state).toBe('accepted'); expect(x.paper.signed.name).toBe('Emily Carter'); expect(x.paper.signed.email).toBe('emily@harbourpine.example');
+    expect(x.paper.pay.amount).toBe(Number(x.paper.parts[0].amount)); const due = (await d.root(`select id::text, client_id::text as c, amount from crm.dues where quote_id='${qid}' and gate='Start'`))[0] as any; await act('accounts', 'payment.record', { client_id: due.c, amount: Number(due.amount), received_on: new Date().toISOString().slice(0, 10), method: 'UPI', invoice: 'later', parts: [{ due_id: due.id, amount: Number(due.amount) }] }); expect((await open(token)).paper.pay).toBeNull();
+    const { fingerprint } = await import('./documents'); expect(fingerprint(x.paper.agreement)).toBe(x.paper.signed.fingerprint);
+    expect((await d.root(`select count(*)::int as n from crm.projects where quote_id='${qid}'`))[0].n).toBe(1); expect((await d.root("select count(*)::int as n from crm.outbox where kind='Agreement' and to_email='emily@harbourpine.example'"))[0].n).toBe(1);
+    expect((await d.root(`select count(*)::int as n from crm.outbox where kind='Team' and subject like 'Proposal accepted%${number}'`))[0].n).toBeGreaterThan(0);
+  });
+  it('a signed agreement can never change', async () => {
+    await expect(d.root(`update crm.agreements set signed_name='x' where quote_id='${qid}'`)).rejects.toThrow(/cannot be changed/); await expect(d.root(`delete from crm.agreements where quote_id='${qid}'`)).rejects.toThrow(/cannot be changed/);
+    expect(await code(act('owner', 'quote.doc', { id: qid, kind: 'Quotation', agreement: false }))).toBe('LOCKED'); expect((await get('sales', 'quotes.one', { id: qid })).agreement.signed_name).toBe('Emily Carter');
+  });
+  it('an old quote without papers still opens as a quotation', async () => { const old = await idOf("select id::text from crm.quotes where status='Accepted' and id not in (select quote_id from crm.quote_docs) limit 1"); const p = await get('owner', 'quotes.paper', { id: old }); expect(p.doc).toBeNull(); expect(p.agreement).toBeUndefined(); });
+  it('invoice: right numbers, and only for the right people', async () => {
+    const inv = (await d.root("select i.number, i.client_id::text as c from crm.invoices i join crm.clients c on c.id=i.client_id where c.business='Kairo Home' order by i.number limit 1"))[0] as any;
+    const p = await get('owner', 'invoice.paper', { number: inv.number }); expect(p.lines.reduce((n: number, l: any) => n + Number(l.amount), 0) + Number(p.advance)).toBe(Number(p.amount)); expect(Number(p.paid)).toBeLessThanOrEqual(Number(p.price));
+    expect(await code(get('lead', 'invoice.paper', { number: inv.number }))).toBe('NOT_ALLOWED'); expect(await code(asNobody((x) => invoiceDoc(x, inv.number)))).toBe('NOT_ALLOWED');
+  });
+  it('UPI code has the exact amount; a wrong UPI ID is refused', async () => {
+    const { upiLink } = await import('./documents'); expect(upiLink('a.b@bank', 'Ada Shop', 5875, 'ADS1')).toBe('upi://pay?pa=a.b@bank&pn=Ada%20Shop&am=5875.00&cu=INR&tn=ADS1');
+    expect(await code(act('owner', 'setting.save', { key: 'upi_id', value: 'not a upi' }))).toBe('WRONG_INPUT'); expect(await code(act('sales', 'setting.save', { key: 'upi_id', value: 'xy@bank' }))).toBe('NOT_ALLOWED');
+  });
 });

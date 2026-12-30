@@ -1,10 +1,12 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { quoteAct } from '@/lib/crm2/client';
 import { CLIENT_BASE } from '@/lib/crm2/env';
-import { Day, formatMoney } from '../ui';
+import { formatMoney } from '../ui';
+import { AgreementPaper, ProposalPaper, Qr, QuotationPaper, SaveButton } from '../docs/Papers';
 
 export default function PublicQuoteClient({
   token,
@@ -13,9 +15,15 @@ export default function PublicQuoteClient({
   token: string;
   initial: any;
 }) {
-  const [data, setData] = useState<any>(initial);
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
+  const router = useRouter();
+  const data = initial;
+  const d = data?.paper;
+  const [name, setName] = useState<string>(d?.doc?.ok_by || '');
+  const [email, setEmail] = useState<string>(d?.doc?.ok_email || d?.to?.email || '');
+  const okd = !!d?.doc?.ok_at, needsSign = !!d?.doc?.agreement, signed = d?.signed;
+  const [view, setView] = useState<'main' | 'agreement'>(okd && needsSign ? 'agreement' : 'main');
+  const top = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (okd && needsSign) setView('agreement'); }, [okd, needsSign]);
   const [agreed, setAgreed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -87,225 +95,90 @@ export default function PublicQuoteClient({
     );
   }
 
-  async function accept(e: React.FormEvent) {
-    e.preventDefault();
-    if (busy || !name.trim() || !agreed) return;
-    setBusy(true);
-    setErr(null);
-    const res = await quoteAct('accept', token, {
-      name: name.trim(),
-      email: email.trim() || '',
-      agreed: true,
-    });
+  async function go(action: 'accept' | 'proposal' | 'sign' | 'change', input: any) {
+    if (busy) return false;
+    setBusy(true); setErr(null);
+    const res = await quoteAct(action, token, input);
     setBusy(false);
-    if (!res.ok) {
-      setErr(res.text || 'Could not accept right now.');
-      return;
-    }
-    setData({ ...data, state: 'accepted' });
+    if (!res.ok) { setErr(res.text || 'This did not work. Try again.'); return false; }
+    return true;
   }
+  const up = () => { router.refresh(); top.current?.scrollIntoView(); };
+  async function accept(e: React.FormEvent) { e.preventDefault(); if (await go('accept', { name, email, agreed })) up(); }
+  async function okProposal(e: React.FormEvent) { e.preventDefault(); if (await go('proposal', { name, email })) { setAgreed(false); up(); } }
+  async function sign(e: React.FormEvent) { e.preventDefault(); if (await go('sign', { name, email, agreed, print: d.print })) up(); }
+  async function askChange(e: React.FormEvent) { e.preventDefault(); if (changeText.trim() && await go('change', { text: changeText.trim() })) { setChangeSent(true); setChangeText(''); } }
 
-  async function askChange(e: React.FormEvent) {
-    e.preventDefault();
-    if (busy || !changeText.trim()) return;
-    setBusy(true);
-    setErr(null);
-    const res = await quoteAct('change', token, { text: changeText.trim() });
-    setBusy(false);
-    if (!res.ok) {
-      setErr(res.text || 'Could not send change.');
-      return;
-    }
-    setChangeSent(true);
-    setChangeText('');
-  }
-
-  const items: any[] = data.items ?? [];
-  const parts: any[] = data.parts ?? [];
+  if (!d) return null;
+  const kind = d.doc?.kind === 'Proposal' ? 'Proposal' : 'Quotation', word = kind.toLowerCase();
+  const open = data.state === 'open';
+  const onAgreement = view === 'agreement' && needsSign;
+  const person = (
+    <div className="fx" style={{ gap: 10, alignItems: 'flex-start' }}>
+      <div className="fld grow" style={{ minWidth: 200 }}><label htmlFor="pq-name">Your full name</label><input id="pq-name" className="inp" required autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} /></div>
+      <div className="fld grow" style={{ minWidth: 200 }}><label htmlFor="pq-email">Email</label><input id="pq-email" type="email" className="inp" required={needsSign} autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} /></div>
+    </div>
+  );
+  const error = err ? <div className="errbar" role="alert"><span>{err}</span></div> : null;
 
   return (
-    <main style={{ maxWidth: 720, margin: '0 auto', padding: '28px 16px 48px' }}>
-      <div className="fx sb" style={{ marginBottom: 20 }}>
-        <span className="logo" style={{ padding: 0 }}>
-          adspeek
-        </span>
-        <span className="mu sm">
-          {data.number}
-          {data.revision > 1 ? ` v${data.revision}` : ''} · Valid until{' '}
-          <Day value={data.valid_until} variant="long" />
-        </span>
+    <main style={{ background: '#F5F6F8', minHeight: '100vh', padding: '18px 14px 60px' }} className="pq">
+      <div ref={top} className="pp-bar noprint">
+        <div className="fx sb">
+          <span className="logo" style={{ padding: 0 }}>adspeek</span>
+          <SaveButton name={onAgreement ? `Agreement ${d.agreement.number}` : `${kind} ${d.number}`} />
+        </div>
+        {needsSign ? (
+          <div className="tabs" style={{ marginTop: 14 }} role="group" aria-label="Papers">
+            <button type="button" className={`tab${!onAgreement ? ' on' : ''}`} aria-pressed={!onAgreement} onClick={() => setView('main')}>1. {kind}{okd ? ' ✓' : ''}</button>
+            <button type="button" className={`tab${onAgreement ? ' on' : ''}`} aria-pressed={onAgreement} onClick={() => setView('agreement')}>2. Agreement{signed ? ' ✓' : ''}</button>
+          </div>
+        ) : null}
+        {data.state === 'accepted' ? (
+          <div className="card blk" style={{ marginTop: 14, padding: 18 }} role="status">
+            <h2 style={{ marginBottom: 4 }}>{signed ? 'Signed. Thank you!' : 'Accepted. Thank you!'}</h2>
+{d.pay ? <div className="fx" style={{ gap: 16, margin: '12px 0' }}><Qr pay={d.pay} /><div><p className="mu">Pay with any UPI app: {d.pay.label}</p><p className="n" style={{ fontSize: 24, fontWeight: 650 }}>{formatMoney(d.pay.amount)}</p><p className="mu" style={{ overflowWrap: 'anywhere' }}>UPI: {d.pay.upi}</p></div></div> : null}
+            <p className="mu" style={{ marginBottom: 12 }}>Sign in with your email to see payments, files and updates.</p>
+            <Link href={`${CLIENT_BASE}/login/`} className="btn lm">Open my client page</Link>
+          </div>
+        ) : okd && !signed ? (
+          <p className="card" style={{ marginTop: 14 }} role="status"><strong>{kind} accepted.</strong> One step is left: read the agreement and sign it below.</p>
+        ) : null}
       </div>
 
-      <h1 style={{ marginBottom: 14 }}>{data.title}</h1>
+      {onAgreement ? <AgreementPaper a={d.agreement} signed={signed} /> : kind === 'Proposal' ? <ProposalPaper d={d} /> : <QuotationPaper d={d} />}
 
-      {data.state === 'accepted' ? (
-        <div className="card blk" style={{ padding: 22, marginBottom: 16 }}>
-          <h2 style={{ fontSize: 18, marginBottom: 6 }}>Accepted. Thank you</h2>
-          <p className="mu" style={{ marginBottom: 14 }}>
-            Your project is ready. Sign in with your email to see payments, files and updates.
-          </p>
-          <Link href={`${CLIENT_BASE}/login/`} className="btn lm">
-            Open client page
-          </Link>
-        </div>
-      ) : null}
-
-      <section className="card" style={{ marginBottom: 12 }}>
-        <h2 style={{ marginBottom: 10 }}>What is included</h2>
-        {items.map((it, i) => (
-          <div key={i} className="li">
-            <div className="grow">
-              <p style={{ fontWeight: 500 }}>{it.name}</p>
-              <p className="mu sm">
-                {it.billing}
-                {it.qty > 1 ? ` · Qty ${it.qty}` : ''}
-              </p>
-            </div>
-            <span className="n" style={{ fontWeight: 600 }}>
-              {formatMoney(it.amount)}
-            </span>
-          </div>
-        ))}
-
-        <div
-          className="col"
-          style={{
-            gap: 6,
-            marginTop: 12,
-            paddingTop: 12,
-            borderTop: '1px solid #ECEEF1',
-          }}
-        >
-          {Number(data.discount_pct ?? 0) > 0 ? (
-            <div className="fx sb sm">
-              <span className="mu">Discount ({data.discount_pct}%)</span>
-              <span className="n">
-                -{formatMoney(Number(data.list_once) - Number(data.once))}
-              </span>
-            </div>
-          ) : null}
-          {Number(data.gst ?? 0) > 0 ? (
-            <div className="fx sb sm">
-              <span className="mu">GST ({data.gst_pct}%)</span>
-              <span className="n">{formatMoney(data.gst)}</span>
-            </div>
-          ) : null}
-          <div className="fx sb" style={{ fontSize: 18, fontWeight: 600 }}>
-            <span>Total to pay once</span>
-            <span className="n">{formatMoney(data.total)}</span>
-          </div>
-          {Number(data.monthly ?? 0) > 0 ? (
-            <div className="fx sb sm">
-              <span className="mu">Monthly plan</span>
-              <span className="n" style={{ fontWeight: 600 }}>
-                {formatMoney(data.monthly)}/month
-              </span>
-            </div>
-          ) : null}
-        </div>
-      </section>
-
-      {parts.length > 0 ? (
-        <section className="card" style={{ marginBottom: 12 }}>
-          <h2 style={{ marginBottom: 8 }}>Payment parts</h2>
-          {parts.map((p, i) => (
-            <div key={i} className="li">
-              <span className="grow">
-                <strong>{p.name}</strong> ({p.share}%)
-              </span>
-              <span className="n" style={{ fontWeight: 600 }}>
-                {formatMoney(p.amount)}
-              </span>
-            </div>
-          ))}
-        </section>
-      ) : null}
-
-      <section className="card" style={{ marginBottom: 12 }}>
-        <h2 style={{ marginBottom: 8 }}>What happens next</h2>
-        <ol style={{ margin: 0, paddingLeft: 18, lineHeight: 1.7 }}>
-          <li>You pay the first part to start the project.</li>
-          <li>You send photos, brand notes and text in your client page.</li>
-          <li>We design, build and launch with your approval.</li>
-        </ol>
-      </section>
-
-      {data.state === 'open' ? (
-        <>
-          <form onSubmit={accept} className="card col" style={{ gap: 12, marginBottom: 12 }}>
-            <h2>Accept this quote</h2>
-            {err ? (
-              <div className="errbar" role="alert">
-                <span>{err}</span>
-              </div>
-            ) : null}
-            <div className="a b" style={{ marginBottom: 0 }}>
-              <div className="fld">
-                <label htmlFor="pq-name">Your full name</label>
-                <input
-                  id="pq-name"
-                  className="inp"
-                  required
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                />
-              </div>
-              <div className="fld">
-                <label htmlFor="pq-email">Email (optional)</label>
-                <input
-                  id="pq-email"
-                  type="email"
-                  className="inp"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                />
-              </div>
-            </div>
-            <label className="fx" style={{ gap: 8, cursor: 'pointer', flexWrap: 'nowrap', alignItems: 'flex-start' }}>
-              <input
-                type="checkbox"
-                checked={agreed}
-                onChange={(e) => setAgreed(e.target.checked)}
-              />
-              <span>I accept this quote and the first payment starts the work</span>
-            </label>
-            <button
-              type="submit"
-              className="btn bk"
-              style={{ minHeight: 40 }}
-              disabled={busy || !name.trim() || !agreed}
-            >
-              {busy ? 'Accepting...' : 'Accept'}
-            </button>
-          </form>
-
-          <form onSubmit={askChange} className="card col" style={{ gap: 10 }}>
+      {open ? (
+        <div className="pp-bar noprint col" style={{ gap: 12, marginTop: 16 }}>
+          {onAgreement ? (
+            okd ? (
+              <form onSubmit={sign} className="card col" style={{ gap: 14, padding: 18 }}>
+                <h2>Sign the agreement</h2>{error}{person}
+                <label className="fx nw" style={{ gap: 9, alignItems: 'flex-start' }}><input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} style={{ marginTop: 3 }} /><span>I have read this agreement and I agree to it. My typed name is my signature.</span></label>
+                <button type="submit" className="btn bk" style={{ minHeight: 42 }} disabled={busy || !agreed || name.trim().length < 2 || !email.trim()}>{busy ? 'Signing...' : 'Sign the agreement'}</button>
+              </form>
+            ) : <p className="card">You can read the agreement now. To sign it, accept the {word} first. <button type="button" className="btn" onClick={() => { setView('main'); top.current?.scrollIntoView(); }}>Open the {word}</button></p>
+          ) : needsSign ? (
+            okd ? <button type="button" className="btn bk" style={{ minHeight: 42 }} onClick={() => { setView('agreement'); top.current?.scrollIntoView(); }}>Read and sign the agreement</button> : (
+              <form onSubmit={okProposal} className="card col" style={{ gap: 14, padding: 18 }}>
+                <h2>Accept this {word}</h2>{error}{person}
+                <button type="submit" className="btn bk" style={{ minHeight: 42 }} disabled={busy || name.trim().length < 2 || !email.trim()}>{busy ? 'Saving...' : 'Accept and read the agreement'}</button>
+              </form>
+            )
+          ) : (
+            <form onSubmit={accept} className="card col" style={{ gap: 14, padding: 18 }}>
+              <h2>Accept this {word}</h2>{error}{person}
+              <label className="fx nw" style={{ gap: 9, alignItems: 'flex-start' }}><input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} style={{ marginTop: 3 }} /><span>I accept this {word} and its terms. The first payment starts the work.</span></label>
+              <button type="submit" className="btn bk" style={{ minHeight: 42 }} disabled={busy || !agreed || name.trim().length < 2}>{busy ? 'Accepting...' : 'Accept'}</button>
+            </form>
+          )}
+          <form onSubmit={askChange} className="card col" style={{ gap: 10, padding: 18 }}>
             <h2>Ask for a change</h2>
-            {changeSent ? (
-              <p style={{ fontWeight: 600, color: '#14532D' }}>
-                Sent to the adspeek team. We will update the quote and reply soon.
-              </p>
-            ) : (
-              <>
-                <textarea
-                  className="txa"
-                  placeholder="Write what you would like changed..."
-                  value={changeText}
-                  onChange={(e) => setChangeText(e.target.value)}
-                />
-                <div className="fx" style={{ justifyContent: 'flex-end' }}>
-                  <button
-                    type="submit"
-                    className="btn"
-                    disabled={busy || !changeText.trim()}
-                  >
-                    Send request
-                  </button>
-                </div>
-              </>
-            )}
+            {changeSent ? <p className="mu" role="status">Sent. We will change it and write to you soon.</p> : <>
+              <textarea className="txa" aria-label="What to change" placeholder="Write what you would like changed..." value={changeText} onChange={(e) => setChangeText(e.target.value)} />
+              <div><button type="submit" className="btn" disabled={busy || !changeText.trim()}>Send request</button></div></>}
           </form>
-        </>
+        </div>
       ) : null}
     </main>
   );

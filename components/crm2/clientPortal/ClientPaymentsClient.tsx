@@ -6,9 +6,10 @@ import { useRouter } from 'next/navigation';
 import { portalAct } from '@/lib/crm2/client';
 import { CLIENT_BASE } from '@/lib/crm2/env';
 import { Day, Empty, ErrorBanner, Stage, formatMoney, useToast } from '../ui';
+import { Qr } from '../docs/Papers';
 import { useClientPortal } from './ClientFrame';
 
-export default function ClientPaymentsClient() {
+export default function ClientPaymentsClient({ pay }: { pay: { id: string; pay: any } | null }) {
   const router = useRouter();
   const { home } = useClientPortal();
   const { show } = useToast();
@@ -50,8 +51,19 @@ export default function ClientPaymentsClient() {
 
       <div>
         <h1>Payments</h1>
-        <p className="mu sm">Pay as written in our email.</p>
+        <p className="mu sm">{pay?.pay ? 'Scan the code, pay, then press “I have paid”.' : 'Pay as written in our email.'}</p>
       </div>
+
+      {pay?.pay && payments.some((p) => p.id === pay.id && !p.said_paid && !done(p)) ? (
+        <section className="card fx" style={{ gap: 18 }}>
+          <Qr pay={pay.pay} />
+          <div>
+            <p className="mu sm">Pay now: {pay.pay.label}</p>
+            <p className="n" style={{ fontSize: 22, fontWeight: 650 }}>{formatMoney(pay.pay.amount)}</p>
+            <p className="sm" style={{ overflowWrap: 'anywhere' }}>UPI: {pay.pay.upi}</p>
+          </div>
+        </section>
+      ) : null}
 
       <section className="card">
         <h2 style={{ marginBottom: 10 }}>Payment schedule</h2>

@@ -63,8 +63,8 @@ export default function ClientFrame({
   return (
     <ToastProvider>
       <Ctx.Provider value={state}>
-        <div style={{ maxWidth: 920, margin: '0 auto', padding: '16px 16px 88px' }}>
-          <header className="fx sb" style={{ marginBottom: 20 }}>
+        <div className="cl-wrap">
+          <header className="fx sb noprint" style={{ marginBottom: 20 }}>
             <div className="fx" style={{ gap: 16 }}>
               <Link href={`${CLIENT_BASE}/`} className="logo" style={{ padding: 0 }}>
                 adspeek

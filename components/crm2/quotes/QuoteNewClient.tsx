@@ -147,6 +147,28 @@ export default function QuoteNewClient({
   // Step 2 send state
   const [subject, setSubject] = useState<string>(template.subject || 'Your quote');
   const [body, setBody] = useState<string>(template.body || 'Here is your quote: [link]');
+  const lastDoc = existingQuote?.doc;
+  const [kind, setKind] = useState<'Quotation' | 'Proposal'>(lastDoc?.kind ?? 'Quotation');
+  const [withAgreement, setWithAgreement] = useState<boolean>(lastDoc?.agreement ?? false);
+  const [asked, setAsked] = useState<string>(lastDoc?.asked ?? '');
+  const [deliver, setDeliver] = useState<string>(lastDoc?.deliver ?? '');
+  const [days, setDays] = useState<string>(lastDoc?.days ? String(lastDoc.days) : '');
+  function pickKind(k: 'Quotation' | 'Proposal') {
+    const words = (x: string) => (x === 'Proposal' ? initialForm?.proposal : template) ?? template;
+    // Change the message only while nobody has edited it.
+    if (subject === words(kind).subject) setSubject(words(k).subject);
+    if (body === words(kind).body) setBody(words(k).body);
+    setKind(k); if (k === 'Proposal' && kind !== 'Proposal') setWithAgreement(true);
+  }
+  async function saveDoc() {
+    if (!quoteId) return false;
+    const r = await run('quote.doc', { id: quoteId, kind, agreement: withAgreement, asked: kind === 'Proposal' ? asked : null, deliver: kind === 'Proposal' ? deliver : null, days: (kind === 'Proposal' || withAgreement) && days ? Number(days) : null });
+    return r.ok;
+  }
+  async function openPaper() {
+    const w = window.open('', '_blank');
+    if (await saveDoc()) { const u = `${BASE}/quotes/${quoteId}/paper/`; if (w) w.location.href = u; else router.push(u); } else w?.close();
+  }
   const [missingEmail, setMissingEmail] = useState(false);
   const [quickEmail, setQuickEmail] = useState('');
   const [sentLink, setSentLink] = useState<string | null>(null);
@@ -329,7 +351,7 @@ export default function QuoteNewClient({
   }
 
   async function sendQuote(mode: 'email_wa' | 'email' | 'copy') {
-    if (!quoteId) return;
+    if (!quoteId || !(await saveDoc())) return;
     const res = await run('quote.send', {
       id: quoteId,
       version: quoteVersion,
@@ -356,14 +378,14 @@ export default function QuoteNewClient({
       if (digits) {
         window.open(
           `https://wa.me/${digits}?text=${encodeURIComponent(
-            `Hi ${person?.name || ''}, here is your adspeek quote: ${url}`
+            `Hi ${person?.name || ''}, here is your adspeek ${kind.toLowerCase()}: ${url}`
           )}`,
           '_blank',
           'noopener,noreferrer'
         );
       }
     } else {
-      show('Quote sent');
+      show(`${kind} sent`);
     }
     router.push(`${BASE}/quotes/${quoteId}/`);
   }
@@ -412,7 +434,7 @@ export default function QuoteNewClient({
           </Link>
           <h1 style={{ marginTop: 4 }}>
             {step === 'send'
-              ? 'Send quote'
+              ? 'Send to client'
               : quoteId
                 ? `Edit ${serverTotals?.number || 'quote'}`
                 : 'New quote'}
@@ -844,6 +866,26 @@ export default function QuoteNewClient({
               </button>
             </form>
           ) : null}
+
+          <div className="fld">
+            <span className="lbl">What do you send?</span>
+            <div className="tabs" role="group" aria-label="What do you send?">
+              {(['Quotation', 'Proposal'] as const).map((k) => <button key={k} type="button" className={`tab${kind === k ? ' on' : ''}`} aria-pressed={kind === k} onClick={() => pickKind(k)}>{k}</button>)}
+            </div>
+            <p className="mu sm">{kind === 'Proposal' ? 'Several pages: the project, how it works, work and price.' : 'One page with items, price, payments and terms.'}</p>
+          </div>
+          {kind === 'Proposal' ? (
+            <>
+              <div className="fld"><label htmlFor="qs-ask">What they asked for (the client reads this)</label><textarea id="qs-ask" className="txa" placeholder="A new Shopify store for our jewellery brand, ready before Diwali" value={asked} onChange={(e) => setAsked(e.target.value)} /></div>
+              <div className="fld"><label htmlFor="qs-del">What we will deliver (empty = list of items)</label><textarea id="qs-del" className="txa" value={deliver} onChange={(e) => setDeliver(e.target.value)} /></div>
+            </>
+          ) : null}
+          <label className="fx nw" style={{ gap: 9, alignItems: 'flex-start' }}>
+            <input type="checkbox" checked={withAgreement} onChange={(e) => setWithAgreement(e.target.checked)} style={{ marginTop: 3 }} />
+            <span><strong>Client also signs the agreement</strong><br /><span className="mu sm">The project opens only after they sign.</span></span>
+          </label>
+          {kind === 'Proposal' || withAgreement ? <div className="fld"><label htmlFor="qs-days">Working days to finish</label><input id="qs-days" className="inp" type="number" min={1} max={365} style={{ width: 120 }} placeholder="30" value={days} onChange={(e) => setDays(e.target.value)} /></div> : null}
+          <div><button type="button" className="btn" disabled={saving} onClick={() => void openPaper()}>See what the client gets</button></div>
 
           <div className="fld">
             <label htmlFor="qs-sub">Subject</label>

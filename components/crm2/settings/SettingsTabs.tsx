@@ -8,6 +8,7 @@ const TABS = [
   { label: 'Team', href: `${BASE}/settings/team/` },
   { label: 'Access', href: `${BASE}/settings/access/` },
   { label: 'Prices', href: `${BASE}/settings/prices/` },
+  { label: 'Papers', href: `${BASE}/settings/papers/` },
   { label: 'Emails', href: `${BASE}/settings/emails/` },
   { label: 'History', href: `${BASE}/settings/history/` },
   { label: 'Deleted', href: `${BASE}/settings/deleted/` },

@@ -35,6 +35,10 @@ export default function QuoteOneClient({
   const versions: any[] = data?.versions ?? [];
   const history: any[] = data?.history ?? [];
   const link: string | null = data?.link ?? null;
+  const doc = data?.doc ?? null;
+  const signed = data?.agreement ?? null;
+  const kind = doc?.kind ?? 'Quotation';
+  const steps: [string, any][] = [['Sent', q?.sent_at], ['Opened', q?.seen_at], ['Accepted', doc?.agreement && doc?.own ? doc.ok_at : q?.accepted_at], ...(doc?.agreement ? ([['Signed', signed?.signed_at]] as [string, any][]) : [])];
 
   const [lostOpen, setLostOpen] = useState(false);
   const [lostReason, setLostReason] = useState('');
@@ -133,7 +137,7 @@ export default function QuoteOneClient({
           {link && phoneDigits ? (
             <a
               href={`https://wa.me/${phoneDigits}?text=${encodeURIComponent(
-                `Hi ${q.person || ''}, here is your adspeek quote: ${link}`
+                `Hi ${q.person || ''}, here is your adspeek ${kind.toLowerCase()}: ${link}`
               )}`}
               target="_blank"
               rel="noreferrer"
@@ -263,6 +267,16 @@ export default function QuoteOneClient({
         </section>
 
         <div className="col" style={{ gap: 12 }}>
+          <section className="card">
+            <div className="fx sb" style={{ marginBottom: 8 }}><h2>Papers</h2><Stage value={doc?.agreement ? `${kind} and agreement` : kind} /></div>
+            {steps.map(([k, at]) => <div key={k} className="li"><span className="grow" style={{ fontWeight: at ? 600 : 400 }}>{at ? '✓ ' : ''}{k}</span>{at ? <Day value={at} variant="long" /> : <span className="mu sm">Not yet</span>}</div>)}
+            {signed ? <p className="mu sm" style={{ marginTop: 8 }}>Signed by {signed.signed_name}, {signed.signed_email}</p> : null}
+            <div className="fx" style={{ gap: 8, marginTop: 12 }}>
+              <Link href={`${BASE}/quotes/${q.id}/paper/`} className="btn">Open {kind.toLowerCase()}</Link>
+              {doc?.agreement ? <Link href={`${BASE}/quotes/${q.id}/paper/?see=agreement`} className="btn">Open agreement</Link> : null}
+            </div>
+          </section>
+
           <section className="card">
             <h2 style={{ marginBottom: 8 }}>Payment schedule</h2>
             {parts.map((p) => (
