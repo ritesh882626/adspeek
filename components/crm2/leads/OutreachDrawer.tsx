@@ -87,12 +87,15 @@ export function OutreachDrawer({
     }
   }
 
+  const todaySent =
+    typeof data?.today === 'number' ? data.today : (data?.today as any)?.sent ?? 0;
+
   return (
     <Drawer
       open={open}
       onClose={onClose}
       title="Send email"
-      subtitle={`${data?.today ?? 0} emails sent today`}
+      subtitle={`${todaySent} emails sent today`}
       footer={
         <>
           <button type="button" className="btn" onClick={onClose}>
