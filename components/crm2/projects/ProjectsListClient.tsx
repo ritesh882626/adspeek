@@ -209,7 +209,7 @@ export default function ProjectsListClient({
                 <section
                   key={st}
                   className={`card${mobileStage !== st ? ' d' : ''}`}
-                  style={{ padding: 10, background: '#F6F7F8' }}
+                  style={{ padding: 10 }}
                   onDragOver={(e) => e.preventDefault()}
                   onDrop={() => {
                     const p = rows.find((r) => r.id === dragId);
@@ -227,9 +227,9 @@ export default function ProjectsListClient({
                         key={p.id}
                         draggable
                         onDragStart={() => setDragId(p.id)}
-                        className="card"
+                        className="card wht"
                         style={{
-                          padding: 12,
+                          padding: 14,
                           opacity: p.paused ? 0.68 : 1,
                           position: 'relative',
                         }}
@@ -248,7 +248,7 @@ export default function ProjectsListClient({
                           <button
                             type="button"
                             className="btn"
-                            style={{ minHeight: 24, padding: '0 8px', fontSize: 12 }}
+                            style={{ minHeight: 32, padding: '0 12px', fontSize: 13, background: '#EAEBEC' }}
                             onClick={() =>
                               setMoveId((v) => (v === p.id ? null : p.id))
                             }

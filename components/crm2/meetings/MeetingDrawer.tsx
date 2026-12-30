@@ -46,7 +46,7 @@ function Inner({ onClose, onSaved, meeting, about }: { onClose: () => void; onSa
         <div className="fld">
           <label>With</label>
           {who ? (
-            <div className="fx sb" style={{ background: '#F6F7F8', padding: '9px 12px', borderRadius: 8 }}>
+            <div className="fx sb" style={{ background: '#F3F3F2', padding: '12px 16px', borderRadius: 16 }}>
               <div><p style={{ fontWeight: 600 }}>{who.name || 'Chosen'}</p><p className="mu sm">{who.email || 'No email'}</p></div>
               {!meeting && !about ? <button type="button" className="btn" onClick={() => setWho(null)}>Change</button> : null}
             </div>

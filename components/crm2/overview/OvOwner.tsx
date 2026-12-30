@@ -174,11 +174,9 @@ export default function OvOwner({
 
       <div className="fx sb" style={{ marginBottom: 14 }}>
         <div>
-          <p className="mu" style={{ marginBottom: 2 }}>
-            {greeting(userName)}
-          </p>
           <h1>
-            You kept <Money amount={keptNow} /> in {curMonthName}
+            {greeting(userName)}.{' '}
+            <span className="soft">You kept <Money amount={keptNow} /> in {curMonthName}.</span>
           </h1>
         </div>
         <div className="fx d">
@@ -194,7 +192,7 @@ export default function OvOwner({
         </div>
       </div>
 
-      <div className="k4">
+      <div className="k4 bento">
         <section className="card blk">
           <div className="fx sb nw" style={{ alignItems: 'flex-start' }}>
             <p style={{ fontWeight: 500 }}>Left after costs</p>

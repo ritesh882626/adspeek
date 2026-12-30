@@ -616,7 +616,7 @@ export default function PeopleClient({
       <div className="lp-row" style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
           <aside
             className="card d lp-list"
-            style={{ width: 224, flex: 'none', padding: 14 }}
+            style={{ width: 206, flex: 'none', padding: 14 }}
           >
             {renderFilterBody()}
           </aside>

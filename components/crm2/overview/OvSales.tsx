@@ -70,13 +70,11 @@ export default function OvSales({
 
       <div className="fx sb" style={{ marginBottom: 14 }}>
         <div>
-          <p className="mu" style={{ marginBottom: 2 }}>
-            Good day, {first}
-          </p>
           <h1>
-            {todayList.length > 0
+            Good day, {first}.{' '}
+            <span className="soft">{todayList.length > 0
               ? `${todayList.length} ${todayList.length === 1 ? 'person' : 'people'} to contact today`
-              : 'Everyone is contacted'}
+              : 'Everyone is contacted'}</span>
           </h1>
         </div>
         <div className="fx d">
@@ -95,7 +93,7 @@ export default function OvSales({
           {data.meetings.slice(0, 4).map((m: any) => <MeetingRow key={m.id} m={m} />)}
         </section>
       ) : null}
-      <div className="k4">
+      <div className="k4 bento">
         <section className="card blk">
           <div className="fx sb nw" style={{ alignItems: 'flex-start' }}>
             <p style={{ fontWeight: 500 }}>New, not called yet</p>
@@ -255,8 +253,8 @@ export default function OvSales({
           <p
             style={{
               marginTop: 18,
-              background: '#F1F2F4',
-              borderRadius: 8,
+              background: '#FFFFFF',
+              borderRadius: 16,
               padding: '9px 11px',
             }}
           >

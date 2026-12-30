@@ -200,7 +200,7 @@ export function OutreachDrawer({
         </div>
 
         {first && (subject || body) ? (
-          <section className="card" style={{ background: '#F6F7F8' }}>
+          <section className="card">
             <p className="mu sm" style={{ marginBottom: 4 }}>
               Preview for {first.name}
             </p>

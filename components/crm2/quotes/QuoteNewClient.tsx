@@ -254,7 +254,7 @@ export default function QuoteNewClient({ initialForm, existingQuote, copy }: { i
             <section className="card col" style={{ gap: 12 }}>
               <h2>For whom</h2>
               {chosen ? (
-                <div className="fx sb" style={{ background: '#F6F7F8', padding: '10px 12px', borderRadius: 8 }}>
+                <div className="fx sb wht" style={{ background: '#FFFFFF', padding: '12px 16px', borderRadius: 16 }}>
                   <div><p style={{ fontWeight: 600 }}>{person ? person.name : client.business}</p><p className="mu sm">{[person?.company || (person && client?.business), person?.email || client?.email || 'No email yet'].filter(Boolean).join(' · ')}</p></div>
                   {status !== 'Accepted' ? <button type="button" className="btn" onClick={() => { setPerson(null); setClient(null); setWho(''); }}>Change</button> : null}
                 </div>

@@ -37,13 +37,11 @@ export default function OvFind({
     <div>
       <div className="fx sb" style={{ marginBottom: 14 }}>
         <div>
-          <p className="mu" style={{ marginBottom: 2 }}>
-            Good day, {first}
-          </p>
           <h1>
-            {remaining > 0
+            Good day, {first}.{' '}
+            <span className="soft">{remaining > 0
               ? `${remaining} more ${remaining === 1 ? 'company' : 'companies'} to reach today’s goal`
-              : 'Today’s goal is reached'}
+              : 'Today’s goal is reached'}</span>
           </h1>
         </div>
         <div className="fx d">
@@ -73,7 +71,7 @@ export default function OvFind({
             </div>
             <span
               className="tile d"
-              style={{ width: 44, height: 44, borderRadius: 11 }}
+              style={{ width: 44, height: 44, borderRadius: 19 }}
             >
               <IconCompany size={24} />
             </span>
@@ -136,7 +134,7 @@ export default function OvFind({
         </section>
       </div>
 
-      <div className="k4 k3">
+      <div className="k4 k3 bento">
         <section className="card wide">
           <div className="fx sb nw" style={{ alignItems: 'flex-start' }}>
             <p style={{ fontWeight: 500 }}>Ready to contact</p>

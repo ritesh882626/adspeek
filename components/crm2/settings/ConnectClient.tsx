@@ -40,7 +40,7 @@ export default function ConnectClient({ initial }: { initial: any }) {
             <div className="fx" style={{ gap: 6 }}><button type="button" className="btn bk" disabled={saving} onClick={() => void make()}>{data?.on ? 'Make a new key' : 'Turn on and make a key'}</button>{data?.on ? <button type="button" className="btn" disabled={saving} onClick={() => void off()}>Turn off</button> : null}</div>
             <details><summary className="mu sm" style={{ cursor: 'pointer' }}>For the person who sets it up</summary>
               <p className="mu sm" style={{ margin: '8px 0' }}>POST with JSON. Header <code>x-lead-key</code> holds the key. An email or a phone is needed, the rest can be empty.</p>
-              <pre className="sm" style={{ background: '#F6F7F8', padding: 12, borderRadius: 8, overflowX: 'auto' }}>{'{\n  "name": "", "email": "", "phone": "",\n  "company": "", "website": "", "city": "", "country": "",\n  "source": "Meta ads", "campaign": "",\n  "needs": "", "budget": "", "note": ""\n}'}</pre></details>
+              <pre className="sm" style={{ background: '#FFFFFF', padding: 16, borderRadius: 16, overflowX: 'auto' }}>{'{\n  "name": "", "email": "", "phone": "",\n  "company": "", "website": "", "city": "", "country": "",\n  "source": "Meta ads", "campaign": "",\n  "needs": "", "budget": "", "note": ""\n}'}</pre></details>
           </section>
         </div>
         <section className="card">

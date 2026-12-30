@@ -5,27 +5,34 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { BASE } from '@/lib/crm2/env';
 import {
   Avatar,
-  Drawer,
   Empty,
   ErrorBanner,
   Loading,
   Pager,
+  RowMenu,
   SearchBox,
   Select,
   SourceLogo,
   Stage,
   Table,
   useList,
+  useToast,
 } from '../ui';
+import { IconCompany, IconLeads, IconPhone } from '../icons';
 import { CompanyFilter, HAS, NO_FILTER, filterCount, type CoFilter } from './CompanyFilter';
 import { LeadsTabs } from './LeadsTabs';
+
+const Cross = () => <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" /></svg>;
+const Copy = () => <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 9h10v10H9zM5 15V5h10" /></svg>;
+const Out = () => <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14 5h5v5M19 5l-8 8M10 6H6v12h12v-4" /></svg>;
+const site = (w: string) => (/^https?:\/\//i.test(w) ? w : `https://${w}`);
 
 export default function CompaniesClient({ initial }: { initial: any }) {
   const router = useRouter();
   const sp = useSearchParams();
   const [f, setF] = useState<CoFilter>(() => { const l = (k: string) => (sp.get(k) || '').split('|').filter(Boolean); const v = sp.get('view'); return { industry: l('industry'), country: v === 'india' ? ['India'] : v === 'ukus' ? ['United Kingdom', 'United States'] : l('country'), source: l('source'), has: v === 'phone' ? ['phone'] : l('has'), stage: l('stage'), people: v === 'empty' ? 'none' : (l('people')[0] as any) || '' }; });
   const [sort, setSort] = useState<'old' | 'new' | 'name' | 'name_desc'>((sp.get('sort') as any) || 'old');
-  const [sheet, setSheet] = useState(false);
+  const { show } = useToast();
   const { data: facets } = useList<any>('leads.companyFacets');
   const change = (x: CoFilter) => { setF(x); setPage(1); };
   const count = filterCount(f);
@@ -82,16 +89,16 @@ export default function CompaniesClient({ initial }: { initial: any }) {
         <LeadsTabs />
         <div className="fx">
           <SearchBox label="Search companies" placeholder="Search company, city..." value={q} onChange={setQ} />
-          <Select className="sel" style={{ width: 140 }} aria-label="Sort companies" value={sort} onChange={(e) => { setSort(e.target.value as any); setPage(1); }}><option value="old">Oldest first</option><option value="new">Newest first</option><option value="name">Name, A to Z</option><option value="name_desc">Name, Z to A</option></Select>
-          <button type="button" className={`btn${count ? ' lm' : ''}`} onClick={() => setSheet(true)}>Filters{count ? <span className="ct">{count}</span> : null}</button>
+          <Select className="sel" style={{ width: 168 }} aria-label="Sort companies" value={sort} onChange={(e) => { setSort(e.target.value as any); setPage(1); }}><option value="old">Oldest first</option><option value="new">Newest first</option><option value="name">Name, A to Z</option><option value="name_desc">Name, Z to A</option></Select>
+          <CompanyFilter f={f} facets={facets} total={total} onChange={change} />
         </div>
       </div>
 
       {count ? (
         <div className="fx" style={{ gap: 6, marginBottom: 12 }}>
-          {(['industry', 'country', 'source', 'has', 'stage'] as const).flatMap((k) => f[k].map((v) => <span key={k + v} className="chip" style={{ gap: 6 }}>{k === 'has' ? `Has ${HAS[v].toLowerCase()}` : v}<button type="button" className="chx" aria-label={`Remove ${v}`} onClick={() => change({ ...f, [k]: f[k].filter((x) => x !== v) })}>×</button></span>))}
-          {f.people ? <span className="chip" style={{ gap: 6 }}>{f.people === 'none' ? 'Nobody yet' : 'Has a person'}<button type="button" className="chx" aria-label="Remove people filter" onClick={() => change({ ...f, people: '' })}>×</button></span> : null}
-          <button type="button" className="btn slim" onClick={() => change(NO_FILTER)}>Clear all</button>
+          {(['industry', 'country', 'source', 'has', 'stage'] as const).flatMap((k) => f[k].map((v) => <button key={k + v} type="button" className="chipx" aria-label={`Remove ${v}`} onClick={() => change({ ...f, [k]: f[k].filter((x) => x !== v) })}>{k === 'has' ? `Has ${HAS[v].toLowerCase()}` : v}<Cross /></button>))}
+          {f.people ? <button type="button" className="chipx" aria-label="Remove people filter" onClick={() => change({ ...f, people: '' })}>{f.people === 'none' ? 'Nobody yet' : 'Has a person'}<Cross /></button> : null}
+          <button type="button" className="btn slim" style={{ background: 'none', textDecoration: 'underline' }} onClick={() => change(NO_FILTER)}>Clear all</button>
         </div>
       ) : null}
 
@@ -162,6 +169,26 @@ export default function CompaniesClient({ initial }: { initial: any }) {
                 hideOnMobile: true,
                 render: (r) => <SourceLogo source={r.source} />,
               },
+              {
+                key: 'more',
+                label: '',
+                align: 'right',
+                width: '56px',
+                render: (r) => (
+                  <RowMenu
+                    name={r.name}
+                    actions={[
+                      { label: 'Open the company', icon: <IconCompany size={19} />, go: () => router.push(`${BASE}/leads/companies/${r.id}/`) },
+                      ...(r.phone ? [
+                        { label: 'Call', icon: <IconPhone size={19} />, go: () => { window.location.href = `tel:${r.phone}`; }, line: true },
+                        { label: 'Copy the phone number', icon: <Copy />, go: () => { navigator.clipboard?.writeText(r.phone).then(() => show('Phone number copied'), () => show('Copying did not work', 'err')); } },
+                      ] : []),
+                      ...(r.website ? [{ label: 'Open the website', icon: <Out />, go: () => { window.open(site(r.website), '_blank', 'noopener'); }, line: !r.phone }] : []),
+                      ...(Number(r.people) ? [{ label: 'See the people', icon: <IconLeads size={19} />, go: () => router.push(`${BASE}/leads/people/?q=${encodeURIComponent(r.name)}`), line: true }] : []),
+                    ]}
+                  />
+                ),
+              },
             ]}
           />
         )}
@@ -169,9 +196,6 @@ export default function CompaniesClient({ initial }: { initial: any }) {
 
       <Pager page={page} total={total} onPage={setPage} />
 
-      <Drawer open={sheet} onClose={() => setSheet(false)} title="Filter companies" subtitle={`${total.toLocaleString('en-IN')} found`} footer={<><button type="button" className="btn" disabled={!count} onClick={() => change(NO_FILTER)}>Clear all</button><button type="button" className="btn bk" onClick={() => setSheet(false)}>Show {total.toLocaleString('en-IN')} companies</button></>}>
-        {facets ? <CompanyFilter f={f} facets={facets} onChange={change} /> : <Loading rows={6} />}
-      </Drawer>
     </div>
   );
 }

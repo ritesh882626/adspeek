@@ -69,13 +69,11 @@ export default function OvDev({
 
       <div className="fx sb" style={{ marginBottom: 14 }}>
         <div>
-          <p className="mu" style={{ marginBottom: 2 }}>
-            Good day, {first}
-          </p>
           <h1>
-            {openTasks.length > 0
+            Good day, {first}.{' '}
+            <span className="soft">{openTasks.length > 0
               ? `${openTasks.length} ${openTasks.length === 1 ? 'task' : 'tasks'} open`
-              : 'Today is done'}
+              : 'Today is done'}</span>
           </h1>
         </div>
       </div>
@@ -101,7 +99,7 @@ export default function OvDev({
             </div>
             <span
               className="tile d"
-              style={{ width: 44, height: 44, borderRadius: 11 }}
+              style={{ width: 44, height: 44, borderRadius: 19 }}
             >
               <IconBuild size={24} />
             </span>

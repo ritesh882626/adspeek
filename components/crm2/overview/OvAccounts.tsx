@@ -90,13 +90,11 @@ export default function OvAccounts({
 
       <div className="fx sb" style={{ marginBottom: 14 }}>
         <div>
-          <p className="mu" style={{ marginBottom: 2 }}>
-            Good day, {first}
-          </p>
           <h1>
-            {visibleClaims.length > 0
+            Good day, {first}.{' '}
+            <span className="soft">{visibleClaims.length > 0
               ? `${visibleClaims.length} ${visibleClaims.length === 1 ? 'payment' : 'payments'} to check in the bank`
-              : 'All payments are checked'}
+              : 'All payments are checked'}</span>
           </h1>
         </div>
         <div className="fx d">
@@ -109,7 +107,7 @@ export default function OvAccounts({
         </div>
       </div>
 
-      <div className="k4">
+      <div className="k4 bento">
         <section className="card blk">
           <div className="fx sb nw" style={{ alignItems: 'flex-start' }}>
             <p style={{ fontWeight: 500 }}>Clients say they paid</p>
@@ -277,8 +275,8 @@ export default function OvAccounts({
               className="n"
               style={{
                 marginTop: 14,
-                background: '#F1F2F4',
-                borderRadius: 8,
+                background: '#FFFFFF',
+                borderRadius: 16,
                 padding: '8px 11px',
               }}
               aria-live="polite"

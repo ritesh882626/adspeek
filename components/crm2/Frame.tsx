@@ -338,7 +338,7 @@ function navWithout(me: Me, counts: MeCounts): NavItem[] {
 function SideCard({ role }: { role: Role }) {
   if (role === 'sales') {
     return (
-      <section className="card blk" style={{ marginTop: 'auto', padding: 13 }}>
+      <section className="card blk" style={{ marginTop: 'auto', padding: 18 }}>
         <span className="tile" style={{ marginBottom: 9 }}>
           <IconQuotes />
         </span>
@@ -354,7 +354,7 @@ function SideCard({ role }: { role: Role }) {
   }
   if (role === 'researcher') {
     return (
-      <section className="card blk" style={{ marginTop: 'auto', padding: 13 }}>
+      <section className="card blk" style={{ marginTop: 'auto', padding: 18 }}>
         <span className="tile" style={{ marginBottom: 9 }}>
           <IconLeads />
         </span>
@@ -370,7 +370,7 @@ function SideCard({ role }: { role: Role }) {
   }
   if (role === 'maker') {
     return (
-      <section className="card blk" style={{ marginTop: 'auto', padding: 13 }}>
+      <section className="card blk" style={{ marginTop: 'auto', padding: 18 }}>
         <span className="tile" style={{ marginBottom: 9 }}>
           <IconFolder />
         </span>
@@ -386,7 +386,7 @@ function SideCard({ role }: { role: Role }) {
   }
   if (role === 'accounts') {
     return (
-      <section className="card blk" style={{ marginTop: 'auto', padding: 13 }}>
+      <section className="card blk" style={{ marginTop: 'auto', padding: 18 }}>
         <span className="tile" style={{ marginBottom: 9 }}>
           <IconReports />
         </span>
@@ -401,7 +401,7 @@ function SideCard({ role }: { role: Role }) {
     );
   }
   return (
-    <section className="card blk" style={{ marginTop: 'auto', padding: 13 }}>
+    <section className="card blk" style={{ marginTop: 'auto', padding: 18 }}>
       <span className="tile" style={{ marginBottom: 9 }}>
         <IconMessage />
       </span>
@@ -521,7 +521,7 @@ export default function Frame({
             </Link>
             <nav
               className="col"
-              style={{ gap: 3, marginBottom: 24 }}
+              style={{ gap: 3, marginBottom: 20 }}
               aria-label="Main menu"
             >
               {navItems.map((item) => {
@@ -550,9 +550,9 @@ export default function Frame({
                 className="m"
                 style={{
                   fontFamily: "var(--font-ui, 'Inter Tight', Inter, sans-serif)",
-                  fontWeight: 600,
-                  fontSize: 19,
-                  letterSpacing: '-0.03em',
+                  fontWeight: 700,
+                  fontSize: 23,
+                  letterSpacing: '-0.045em',
                 }}
               >
                 adspeek
@@ -622,7 +622,7 @@ export default function Frame({
                     color: '#121318',
                   }}
                 >
-                  <Avatar name={state.me.name} dark size={32} />
+                  <Avatar name={state.me.name} dark size={42} />
                   <div className="d">
                     <p style={{ fontWeight: 600 }}>{state.me.name}</p>
                     <p className="mu sm">{roleLabel(primaryRole)}</p>

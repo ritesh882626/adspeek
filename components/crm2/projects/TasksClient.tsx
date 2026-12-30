@@ -192,7 +192,7 @@ export default function TasksClient({ initial }: { initial: any[] }) {
             </div>
 
             {taskOne.details ? (
-              <section className="card" style={{ background: '#F6F7F8' }}>
+              <section className="card">
                 <p style={{ whiteSpace: 'pre-wrap' }}>{taskOne.details}</p>
               </section>
             ) : null}

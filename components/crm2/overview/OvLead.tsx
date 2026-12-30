@@ -68,13 +68,11 @@ export default function OvLead({
 
       <div className="fx sb" style={{ marginBottom: 14 }}>
         <div>
-          <p className="mu" style={{ marginBottom: 2 }}>
-            Good day, {first}
-          </p>
           <h1>
-            {nextLaunch
+            Good day, {first}.{' '}
+            <span className="soft">{nextLaunch
               ? `Next launch: ${nextLaunch.business}, in ${nextLaunch.days_left} days`
-              : `${projects.length} active ${projects.length === 1 ? 'project' : 'projects'}`}
+              : `${projects.length} active ${projects.length === 1 ? 'project' : 'projects'}`}</span>
           </h1>
         </div>
         <div className="fx d">
@@ -90,7 +88,7 @@ export default function OvLead({
           {data.meetings.slice(0, 4).map((m: any) => <MeetingRow key={m.id} m={m} />)}
         </section>
       ) : null}
-      <div className="k4">
+      <div className="k4 bento">
         <section className="card blk">
           <div className="fx sb nw" style={{ alignItems: 'flex-start' }}>
             <p style={{ fontWeight: 500 }}>For you to check</p>
@@ -192,8 +190,8 @@ export default function OvLead({
                         alignItems: 'center',
                         width: '100%',
                         border: 0,
-                        background: active ? '#F1F2F4' : 'transparent',
-                        borderRadius: 8,
+                        background: active ? '#FFFFFF' : 'transparent',
+                        borderRadius: 16,
                         padding: '6px 0',
                         minHeight: 42,
                         cursor: 'pointer',
@@ -236,11 +234,11 @@ export default function OvLead({
 
             {selected ? (
               <div
-                className="fx sb"
+                className="wht fx sb"
                 style={{
                   marginTop: 14,
-                  background: '#F1F2F4',
-                  borderRadius: 8,
+                  background: '#FFFFFF',
+                  borderRadius: 16,
                   padding: '9px 11px',
                 }}
               >

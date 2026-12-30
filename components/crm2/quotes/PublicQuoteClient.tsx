@@ -122,7 +122,7 @@ export default function PublicQuoteClient({
   const error = err ? <div className="errbar" role="alert"><span>{err}</span></div> : null;
 
   return (
-    <main style={{ background: '#F5F6F8', minHeight: '100vh', padding: '18px 14px 60px' }} className="pq">
+    <main style={{ background: '#F4F4F3', minHeight: '100vh', padding: '18px 14px 60px' }} className="pq">
       <div ref={top} className="pp-bar noprint">
         <div className="fx sb">
           <span className="logo" style={{ padding: 0 }}>adspeek</span>

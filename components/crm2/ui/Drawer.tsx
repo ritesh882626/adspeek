@@ -41,7 +41,7 @@ export function Drawer({
       <div className="drw">
         <div className="drw-hd">
           <div style={{ minWidth: 0 }}>
-            <h2 style={{ fontSize: 16 }}>{title}</h2>
+            <h2 style={{ fontSize: 22 }}>{title}</h2>
             {subtitle ? <p className="mu sm">{subtitle}</p> : null}
           </div>
           <button

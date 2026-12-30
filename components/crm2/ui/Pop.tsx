@@ -12,6 +12,7 @@ export function Pop({
   width,
   align = 'left',
   label,
+  tall = 360,
 }: {
   anchor: RefObject<HTMLElement | null>;
   open: boolean;
@@ -20,6 +21,8 @@ export function Pop({
   width?: number;
   align?: 'left' | 'right';
   label?: string;
+  /** The most height it may use. */
+  tall?: number;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const [at, setAt] = useState<{ left: number; top?: number; bottom?: number; width: number; max: number } | null>(null);
@@ -37,7 +40,7 @@ export function Pop({
       const above = a.top - 12;
       const up = below < 220 && above > below;
       const left = Math.min(Math.max(8, align === 'right' ? a.right - w : a.left), window.innerWidth - w - 8);
-      setAt({ left, width: w, max: Math.min(360, up ? above : below), ...(up ? { bottom: window.innerHeight - a.top + 5 } : { top: a.bottom + 5 }) });
+      setAt({ left, width: w, max: Math.min(tall, up ? above : below), ...(up ? { bottom: window.innerHeight - a.top + 5 } : { top: a.bottom + 5 }) });
     };
     place();
     const onScroll = (e: Event) => {
@@ -49,7 +52,7 @@ export function Pop({
       window.removeEventListener('resize', place);
       window.removeEventListener('scroll', onScroll, true);
     };
-  }, [open, anchor, width, align]);
+  }, [open, anchor, width, align, tall]);
 
   useEffect(() => {
     if (!open) return;
