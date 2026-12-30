@@ -2,7 +2,15 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { act, newId } from '@/lib/crm2/client';
-import { Day, Drawer, ErrorBanner, formatMoney, useList, useToast } from '../ui';
+import {
+  Day,
+  Drawer,
+  ErrorBanner,
+  Select,
+  formatMoney,
+  useList,
+  useToast,
+} from '../ui';
 
 export function RecordPaymentDrawer({
   open,
@@ -191,7 +199,7 @@ export function RecordPaymentDrawer({
       <div className="col" style={{ gap: 12 }}>
         <div className="fld">
           <label htmlFor="rp-client">Client</label>
-          <select
+          <Select
             id="rp-client"
             className="sel"
             value={clientId}
@@ -207,7 +215,7 @@ export function RecordPaymentDrawer({
                 {c.business}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
 
         {advances.length > 0 && dues.length > 0 ? (
@@ -257,7 +265,7 @@ export function RecordPaymentDrawer({
         <div className="a b" style={{ marginBottom: 0 }}>
           <div className="fld">
             <label htmlFor="rp-how">How they paid</label>
-            <select
+            <Select
               id="rp-how"
               className="sel"
               value={method}
@@ -268,7 +276,7 @@ export function RecordPaymentDrawer({
               <option value="Card">Card</option>
               <option value="Cash">Cash</option>
               <option value="Other">Other</option>
-            </select>
+            </Select>
           </div>
           <div className="fld">
             <label htmlFor="rp-ref">Reference</label>
@@ -321,7 +329,7 @@ export function RecordPaymentDrawer({
 
         <div className="fld">
           <label htmlFor="rp-inv">Invoice</label>
-          <select
+          <Select
             id="rp-inv"
             className="sel"
             value={invoice}
@@ -332,7 +340,7 @@ export function RecordPaymentDrawer({
             </option>
             <option value="later">Make it later</option>
             <option value="has">Already has an invoice</option>
-          </select>
+          </Select>
         </div>
 
         {invoice === 'has' ? (

@@ -78,7 +78,9 @@ export default function FindClient({ initial }: { initial: any }) {
     const res = await run('company.edit', {
       id: target.id,
       version: Number(target.version),
-      no_one_found: true,
+      set: {
+        no_one_found: true,
+      },
     });
     if (res.ok) {
       show(`Marked ${target.name} as no one found`);

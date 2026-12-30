@@ -28,6 +28,8 @@ export default function LeadsSummaryClient({ initial }: { initial: any }) {
   const d = data ?? initial;
   const totals = d?.totals ?? {};
   const stages: any[] = d?.stages ?? [];
+  const lost: any[] = d?.lost ?? [];
+  const maxLost = Math.max(1, ...lost.map((x) => Number(x.n)));
   const sources: any[] = d?.sources ?? [];
   const fix = d?.fix ?? {};
   const weeks: any[] = d?.weeks ?? [];
@@ -268,6 +270,17 @@ export default function LeadsSummaryClient({ initial }: { initial: any }) {
                     </div>
                   ))}
                 </div>
+              </section>
+
+              <section className="card">
+                <h2 style={{ marginBottom: 10 }}>Why leads are lost</h2>
+                {lost.length === 0 ? <p className="mu sm">No lost leads yet.</p> : null}
+                {lost.map((c) => (
+                  <div key={c.reason} style={{ padding: '4px 0' }}>
+                    <div className="fx sb sm" style={{ marginBottom: 4 }}><span>{c.reason}</span><span className="n" style={{ fontWeight: 600 }}>{c.n}</span></div>
+                    <div className="track"><span style={{ width: `${Math.round((Number(c.n) / maxLost) * 100)}%`, background: '#2540FF' }} /></div>
+                  </div>
+                ))}
               </section>
 
               <section className="card">

@@ -6,11 +6,13 @@ import { BASE } from '@/lib/crm2/env';
 import { SOURCES, STAGES } from '../constants';
 import { formatDay } from '../ui/Day';
 import { useCrm2Me } from '../Frame';
+import { LastContact, LogDrawer, NextContact, useLead } from './FollowUp';
 import {
   Day,
   Drawer,
   ErrorBanner,
   Loading,
+  Select,
   Stage,
   formatMoney,
   useDraft,
@@ -19,16 +21,18 @@ import {
   useToast,
 } from '../ui';
 
+const say = (x: unknown) => (x === null || x === undefined || x === '' ? 'empty' : x === true ? 'yes' : x === false ? 'no' : /^\d{4}-\d\d-\d\d$/.test(String(x)) ? formatDay(String(x), 'full') : String(x));
 function formatHistory(h: any): string {
   const ch = h.changes;
   if (!ch || typeof ch !== 'object') return `${h.action || 'Updated'}`;
   const parts: string[] = [];
   for (const [k, v] of Object.entries(ch)) {
-    if (v && typeof v === 'object' && ('from' in v || 'to' in v)) {
-      const val = v as { from?: unknown; to?: unknown };
+    if (Array.isArray(v) || (v && typeof v === 'object' && ('from' in v || 'to' in v))) {
+      if (['company_id', 'owner_id', 'upload_id'].includes(k)) { parts.push(k === 'owner_id' ? 'Given to someone else' : 'Company changed'); continue; }
+      const val = (Array.isArray(v) ? { from: v[0], to: v[1] } : v) as { from?: unknown; to?: unknown };
       const label = k.replace(/_/g, ' ');
       parts.push(
-        `${label[0].toUpperCase()}${label.slice(1)} changed from ${val.from ?? 'empty'} to ${val.to ?? 'empty'}`
+        `${label[0].toUpperCase()}${label.slice(1)} changed from ${say(val.from)} to ${say(val.to)}`
       );
     }
   }
@@ -68,6 +72,8 @@ export function PersonDrawer({
     clearError();
   }, [personId, clearError]);
 
+  const lead = useLead(async () => { await refresh(); onChanged(); });
+  const [logHow, setLogHow] = useState<'Call' | 'WhatsApp' | null>(null);
   const person = data?.person;
   const notes: any[] = data?.notes ?? [];
   const quotes: any[] = data?.quotes ?? [];
@@ -82,7 +88,9 @@ export function PersonDrawer({
     const res = await run('person.edit', {
       id: person.id,
       version: Number(person.version),
-      [field]: value === '' ? null : value,
+      set: {
+        [field]: value === '' ? null : value,
+      },
     });
     if (res.ok) {
       setEditField(null);
@@ -124,25 +132,12 @@ export function PersonDrawer({
         <span className="mu sm" style={{ width: 96, flex: 'none' }}>
           {label}
         </span>
-        {isEditing ? (
-          type === 'select' && options ? (
-            <select
-              className="sel"
-              autoFocus
-              value={draftVal}
-              onChange={(e) => void saveField(field, e.target.value)}
-              onBlur={() => setEditField(null)}
-              onKeyDown={(e) => {
-                if (e.key === 'Escape') setEditField(null);
-              }}
-            >
-              {options.map((o) => (
-                <option key={o} value={o}>
-                  {o}
-                </option>
-              ))}
-            </select>
-          ) : (
+        {type === 'select' && options ? (
+          <div className="grow"><Select value={val ?? ''} aria-label={label} onChange={(e) => (field === 'stage' ? void lead.stage(person, e.target.value) : void saveField(field, e.target.value))}>
+            {options.map((o) => <option key={o} value={o}>{o}</option>)}
+          </Select></div>
+        ) : isEditing ? (
+          (
             <input
               type={type}
               className="inp"
@@ -193,13 +188,14 @@ export function PersonDrawer({
   }
 
   return (
+    <>
     <Drawer
       open={!!personId}
       onClose={onClose}
       title={person ? person.name : 'Person'}
       subtitle={person ? [person.job, person.company].filter(Boolean).join(' · ') : undefined}
     >
-      <ErrorBanner error={error || loadErr} onDismiss={clearError} />
+      <ErrorBanner error={error || lead.error || loadErr} onDismiss={() => { clearError(); lead.clearError(); }} />
 
       {loading && !person ? (
         <Loading rows={4} />
@@ -226,6 +222,7 @@ export function PersonDrawer({
             {phoneDigits ? (
               <>
                 <a
+                  onClick={() => setTimeout(() => setLogHow('WhatsApp'), 400)}
                   href={`https://wa.me/${phoneDigits}`}
                   target="_blank"
                   rel="noreferrer"
@@ -233,7 +230,7 @@ export function PersonDrawer({
                 >
                   WhatsApp
                 </a>
-                <a href={`tel:${person.phone}`} className="btn">
+                <a href={`tel:${person.phone}`} className="btn" onClick={() => setTimeout(() => setLogHow('Call'), 400)}>
                   Call
                 </a>
               </>
@@ -252,6 +249,12 @@ export function PersonDrawer({
             ) : null}
           </div>
 
+          <section className="card fu">
+            <div><p className="mu sm">Last contact</p><LastContact p={person} /></div>
+            <div><p className="mu sm">{person.stage === 'Lost' ? 'Why lost' : 'Follow up'}</p><NextContact p={person} onSet={(x) => void lead.next(person, x)} onReason={() => void lead.reason(person)} />{person.next_step && person.stage !== 'Lost' ? <p className="mu sm">{person.next_step}</p> : null}</div>
+            <button type="button" className="btn bk" onClick={() => setLogHow('Call')}>Log a contact</button>
+          </section>
+
           <section className="card" style={{ padding: '8px 14px' }}>
             {renderEditable('name', 'Name', person.name)}
             {renderEditable('job', 'Job', person.job)}
@@ -263,7 +266,6 @@ export function PersonDrawer({
             {renderEditable('needs', 'Needs', person.needs)}
             {renderEditable('budget', 'Budget', person.budget)}
             {renderEditable('next_step', 'Next step', person.next_step)}
-            {renderEditable('next_on', 'When', person.next_on, 'date')}
             {person.company_id ? (
               <div className="li" style={{ justifyContent: 'space-between' }}>
                 <span className="mu sm" style={{ width: 96 }}>
@@ -282,8 +284,8 @@ export function PersonDrawer({
 
           <form onSubmit={addNote} className="card col" style={{ gap: 10 }}>
             <div className="fx sb">
-              <h2>Add a note</h2>
-              <select
+              <h2>Write a note</h2>
+              <Select
                 className="sel"
                 style={{ width: 'auto', minHeight: 28 }}
                 value={noteKind}
@@ -295,7 +297,7 @@ export function PersonDrawer({
                 <option value="Email">Email</option>
                 <option value="WhatsApp">WhatsApp</option>
                 <option value="Meeting">Meeting</option>
-              </select>
+              </Select>
             </div>
             <textarea
               className="txa"
@@ -341,9 +343,9 @@ export function PersonDrawer({
           ) : null}
 
           <section className="card">
-            <h2 style={{ marginBottom: 8 }}>Notes</h2>
+            <h2 style={{ marginBottom: 8 }}>Calls, messages and notes</h2>
             {notes.length === 0 ? (
-              <p className="mu sm">No notes yet.</p>
+              <p className="mu sm">Nothing yet. Press Log a contact after your first call.</p>
             ) : (
               notes.map((n) => (
                 <div key={n.id} className="li" style={{ alignItems: 'flex-start' }}>
@@ -377,5 +379,7 @@ export function PersonDrawer({
         </>
       ) : null}
     </Drawer>
+    <LogDrawer person={logHow ? person : null} how={logHow ?? undefined} onClose={() => setLogHow(null)} onSaved={async () => { await refresh(); onChanged(); }} />
+    </>
   );
 }

@@ -11,9 +11,11 @@ import {
   ErrorBanner,
   Loading,
   Pager,
+  SearchBox,
   Stage,
   Table,
   formatMoney,
+  useAsk,
   useList,
   useSave,
   useToast,
@@ -23,6 +25,7 @@ import { PaymentsTabs } from './PaymentsTabs';
 export default function PaymentsReceivedClient({ initial }: { initial: any }) {
   const { me } = useCrm2Me();
   const { show } = useToast();
+  const ask = useAsk();
   const { run, saving, error, clearError } = useSave();
 
   const [view, setView] = useState<'all' | 'noinvoice'>('all');
@@ -97,9 +100,7 @@ export default function PaymentsReceivedClient({ initial }: { initial: any }) {
   }
 
   async function cancelPayment(r: any) {
-    const reason = window.prompt(
-      'Why cancel this payment? The part will open again and the invoice will be cancelled.'
-    );
+    const reason = await ask({ title: 'Why cancel this payment?', hint: 'The part becomes open again and its invoice is cancelled.', label: 'Write the reason', ok: 'Cancel this payment' });
     if (!reason || !reason.trim()) return;
     const res = await run('payment.cancel', { id: r.id, reason: reason.trim() });
     if (res.ok) {
@@ -163,15 +164,7 @@ export default function PaymentsReceivedClient({ initial }: { initial: any }) {
               No invoice sent
             </button>
           </div>
-          <input
-            type="search"
-            className="inp"
-            style={{ width: 220 }}
-            aria-label="Search received payments"
-            placeholder="Search client, ref, invoice..."
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-          />
+          <SearchBox label="Search received payments" placeholder="Search client, ref, invoice..." value={q} onChange={setQ} />
         </div>
       </div>
 

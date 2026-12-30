@@ -3,7 +3,13 @@
 import { useState } from 'react';
 import { act, newId } from '@/lib/crm2/client';
 import { SOURCES } from '../constants';
-import { Drawer, ErrorBanner, formatMoney, useToast } from '../ui';
+import {
+  Drawer,
+  ErrorBanner,
+  Select,
+  formatMoney,
+  useToast,
+} from '../ui';
 
 interface OldPaymentRow {
   key: string;
@@ -229,7 +235,7 @@ export function OlderClientDrawer({
           </div>
           <div className="fld">
             <label htmlFor="oc-src">Source</label>
-            <select
+            <Select
               id="oc-src"
               className="sel"
               value={source}
@@ -240,7 +246,7 @@ export function OlderClientDrawer({
                   {s}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
           <div className="fx" style={{ justifyContent: 'flex-end' }}>
             <button
@@ -334,7 +340,7 @@ export function OlderClientDrawer({
                 />
               </div>
               <div className="a b" style={{ marginBottom: 0 }}>
-                <select
+                <Select
                   className="sel"
                   value={p.method}
                   onChange={(e) =>
@@ -350,8 +356,8 @@ export function OlderClientDrawer({
                   <option value="Card">Card</option>
                   <option value="Cash">Cash</option>
                   <option value="Other">Other</option>
-                </select>
-                <select
+                </Select>
+                <Select
                   className="sel"
                   value={p.invoice}
                   onChange={(e) =>
@@ -365,7 +371,7 @@ export function OlderClientDrawer({
                   <option value="has">Already has an invoice</option>
                   <option value="later">Make an invoice, do not send</option>
                   <option value="now">Make and send</option>
-                </select>
+                </Select>
               </div>
               {p.invoice === 'has' ? (
                 <input

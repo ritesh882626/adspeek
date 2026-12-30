@@ -10,9 +10,11 @@ import {
   ErrorBanner,
   Loading,
   Money,
+  SearchBox,
   Stage,
   Table,
   formatMoney,
+  useAsk,
   useList,
   useSave,
   useToast,
@@ -32,6 +34,7 @@ export default function PaymentsCollectClient({ initial }: { initial: any }) {
   const sp = useSearchParams();
   const { me } = useCrm2Me();
   const { show } = useToast();
+  const ask = useAsk();
   const { run, saving, error, clearError } = useSave();
 
   const [view, setView] = useState<(typeof VIEWS)[number]['k']>('all');
@@ -59,7 +62,7 @@ export default function PaymentsCollectClient({ initial }: { initial: any }) {
   const isOwner = me.roles[0] === 'super_admin';
 
   async function cancelDue(d: any) {
-    const reason = window.prompt('Why cancel this payment due?');
+    const reason = await ask({ title: 'Why cancel this payment?', hint: 'It will not be collected any more.', label: 'Write the reason', ok: 'Cancel this payment' });
     if (!reason || !reason.trim()) return;
     const res = await run('due.cancel', { id: d.id, reason: reason.trim() });
     if (res.ok) {
@@ -144,15 +147,7 @@ export default function PaymentsCollectClient({ initial }: { initial: any }) {
               </button>
             ))}
           </div>
-          <input
-            type="search"
-            className="inp"
-            style={{ width: 200 }}
-            aria-label="Search payments"
-            placeholder="Search client..."
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-          />
+          <SearchBox label="Search payments" placeholder="Search client..." value={q} onChange={setQ} />
         </div>
       </div>
 

@@ -3,15 +3,17 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { BASE } from '@/lib/crm2/env';
-import { PROJECT_STAGES } from '../constants';
+import { PROJECT_STAGES, TASK_STATUS, CHECK_STATUS } from '../constants';
 import { useCrm2Me } from '../Frame';
 import {
   Day,
   Drawer,
   Empty,
   ErrorBanner,
+  Select,
   Stage,
   formatMoney,
+  useAsk,
   useDraft,
   useList,
   useSave,
@@ -29,6 +31,7 @@ export default function ProjectOneClient({
 }) {
   const { me } = useCrm2Me();
   const { show } = useToast();
+  const ask = useAsk();
   const { run, saving, error, clearError } = useSave();
   const { data, refresh } = useList<any>('projects.one', { id }, initial);
 
@@ -83,14 +86,14 @@ export default function ProjectOneClient({
     (c) => c.status === 'Done' || c.status === 'Not needed'
   ).length;
 
-  async function moveTo(stage: string) {
+  async function moveTo(stage: (typeof PROJECT_STAGES)[number]) {
     setMoveOpen(false);
     if (stage === project.stage) return;
     const curIdx = PROJECT_STAGES.indexOf(project.stage);
     const nxtIdx = PROJECT_STAGES.indexOf(stage as any);
     let reason: string | null = null;
     if (nxtIdx < curIdx) {
-      const r = window.prompt('Why move back a stage?');
+      const r = await ask({ title: 'Why does this project go back a stage?', label: 'Write the reason', ok: 'Move back' });
       if (r === null) return;
       reason = r.trim() || 'Moved back';
     }
@@ -104,7 +107,7 @@ export default function ProjectOneClient({
       show(`Moved to ${stage}`);
       await refresh();
     } else if (res.code === 'WAIT' && isOwner) {
-      const why = window.prompt(`${res.text}\n\nDo it anyway? Write why:`);
+      const why = await ask({ title: 'This project has to wait', hint: `${res.text}. You can still move it. Your reason is kept in the history.`, label: 'Why move it now?', ok: 'Move anyway' });
       if (why && why.trim()) {
         const res2 = await run('project.move', {
           id: project.id,
@@ -139,18 +142,20 @@ export default function ProjectOneClient({
     }
   }
 
-  async function setTaskStatus(t: any, status: string) {
+  async function setTaskStatus(t: any, status: (typeof TASK_STATUS)[number]) {
     let note: string | null = null;
     if (status === 'Stuck') {
-      const n = window.prompt('What is blocking this task?');
+      const n = await ask({ title: 'What is blocking this task?', label: 'Write what you need', ok: 'Mark as stuck' });
       if (n === null) return;
       note = n.trim() || 'Blocked';
     }
     const res = await run('task.edit', {
       id: t.id,
       version: Number(t.version),
-      status,
-      ...(note ? { note } : {}),
+      set: {
+        status,
+        ...(note ? { note } : {}),
+      },
     });
     if (res.ok) {
       show(`Task marked ${status}`);
@@ -174,11 +179,13 @@ export default function ProjectOneClient({
     }
   }
 
-  async function updateCheck(c: any, status: string) {
+  async function updateCheck(c: any, status: (typeof CHECK_STATUS)[number]) {
     const res = await run('check.edit', {
       id: c.id,
       version: Number(c.version),
-      status,
+      set: {
+        status,
+      },
     });
     if (res.ok) {
       await refresh();
@@ -210,7 +217,7 @@ export default function ProjectOneClient({
   }
 
   async function priceAsk(a: any) {
-    const p = window.prompt('Extra price (₹, 0 means included):');
+    const p = await ask({ title: 'What is the extra price?', hint: 'In rupees. Write 0 if it is included. The client sees this price and says yes or no.', type: 'money', label: 'Price', ok: 'Send price' });
     if (p === null) return;
     const num = Number(p);
     if (!Number.isFinite(num) || num < 0) return;
@@ -226,10 +233,12 @@ export default function ProjectOneClient({
     const res = await run('project.edit', {
       id: project.id,
       version: Number(project.version),
-      launch_on: launchOn || null,
-      waiting_for: waitingFor,
-      drive_url: driveUrl.trim() || null,
-      friday_note: fridayNote.trim() || null,
+      set: {
+        launch_on: launchOn || null,
+        waiting_for: waitingFor,
+        drive_url: driveUrl.trim() || null,
+        friday_note: fridayNote.trim() || null,
+      },
     });
     if (res.ok) {
       show('Project saved');
@@ -239,25 +248,29 @@ export default function ProjectOneClient({
 
   async function togglePause() {
     if (!project.paused) {
-      const reason = window.prompt('Why pause this project?');
+      const reason = await ask({ title: 'Why pause this project?', label: 'Write the reason', ok: 'Pause project' });
       if (!reason || !reason.trim()) return;
       const res = await run('project.edit', {
-        id: project.id,
-        version: Number(project.version),
+      id: project.id,
+      version: Number(project.version),
+      set: {
         paused: true,
         pause_reason: reason.trim(),
-      });
+      },
+    });
       if (res.ok) {
         show('Project paused');
         await refresh();
       }
     } else {
       const res = await run('project.edit', {
-        id: project.id,
-        version: Number(project.version),
+      id: project.id,
+      version: Number(project.version),
+      set: {
         paused: false,
         pause_reason: null,
-      });
+      },
+    });
       if (res.ok) {
         show('Project resumed');
         await refresh();
@@ -421,7 +434,7 @@ export default function ProjectOneClient({
                     value={tTitle}
                     onChange={(e) => setTTitle(e.target.value)}
                   />
-                  <select
+                  <Select
                     className="sel"
                     style={{ width: 130 }}
                     value={tWho}
@@ -434,7 +447,7 @@ export default function ProjectOneClient({
                         {m.name}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                   <input
                     type="date"
                     className="inp"
@@ -479,19 +492,19 @@ export default function ProjectOneClient({
                         {t.before_launch ? ' · Before launch' : ''}
                       </p>
                     </div>
-                    <select
+                    <Select
                       className="sel"
                       style={{ width: 136, minHeight: 28 }}
                       aria-label={`Status for ${t.title}`}
                       value={t.status}
-                      onChange={(e) => void setTaskStatus(t, e.target.value)}
+                      onChange={(e) => void setTaskStatus(t, e.target.value as any)}
                     >
                       <option value="To do">To do</option>
                       <option value="Doing">Doing</option>
                       <option value="Ready to check">Ready to check</option>
                       <option value="Stuck">Stuck</option>
                       {isLeadOrOwner ? <option value="Done">Done</option> : null}
-                    </select>
+                    </Select>
                   </div>
                 ))
               )}
@@ -508,7 +521,7 @@ export default function ProjectOneClient({
                     value={cName}
                     onChange={(e) => setCName(e.target.value)}
                   />
-                  <select
+                  <Select
                     className="sel"
                     style={{ width: 110 }}
                     value={cStep}
@@ -516,8 +529,8 @@ export default function ProjectOneClient({
                   >
                     <option value="Content">Content</option>
                     <option value="Launch">Launch</option>
-                  </select>
-                  <select
+                  </Select>
+                  <Select
                     className="sel"
                     style={{ width: 100 }}
                     value={cOwner}
@@ -525,7 +538,7 @@ export default function ProjectOneClient({
                   >
                     <option value="Client">Client</option>
                     <option value="Us">Us</option>
-                  </select>
+                  </Select>
                   <button
                     type="submit"
                     className="btn bk"
@@ -546,17 +559,17 @@ export default function ProjectOneClient({
                       <p style={{ fontWeight: 500 }}>{c.name}</p>
                       <p className="mu sm">{c.owner}</p>
                     </div>
-                    <select
+                    <Select
                       className="sel"
                       style={{ width: 136, minHeight: 28 }}
                       value={c.status}
-                      onChange={(e) => void updateCheck(c, e.target.value)}
+                      onChange={(e) => void updateCheck(c, e.target.value as any)}
                     >
                       <option value="Waiting">Waiting</option>
                       <option value="Sent by client">Sent by client</option>
                       <option value="Done">Done</option>
                       <option value="Not needed">Not needed</option>
-                    </select>
+                    </Select>
                   </div>
                 ))}
               </div>
@@ -570,17 +583,17 @@ export default function ProjectOneClient({
                         <p style={{ fontWeight: 500 }}>{c.name}</p>
                         <p className="mu sm">{c.owner}</p>
                       </div>
-                      <select
+                      <Select
                         className="sel"
                         style={{ width: 136, minHeight: 28 }}
                         value={c.status}
-                        onChange={(e) => void updateCheck(c, e.target.value)}
+                        onChange={(e) => void updateCheck(c, e.target.value as any)}
                       >
                         <option value="Waiting">Waiting</option>
                         <option value="Sent by client">Sent by client</option>
                         <option value="Done">Done</option>
                         <option value="Not needed">Not needed</option>
-                      </select>
+                      </Select>
                     </div>
                   ))}
                 </div>
@@ -762,7 +775,7 @@ export default function ProjectOneClient({
               </div>
               <div className="fld">
                 <label htmlFor="ps-wait">Waiting for</label>
-                <select
+                <Select
                   id="ps-wait"
                   className="sel"
                   value={waitingFor}
@@ -771,7 +784,7 @@ export default function ProjectOneClient({
                   <option value="Us">Us</option>
                   <option value="Client">Client</option>
                   <option value="Nobody">Nobody</option>
-                </select>
+                </Select>
               </div>
               <div className="fld">
                 <label htmlFor="ps-drv">Drive folder (https://)</label>
@@ -800,7 +813,7 @@ export default function ProjectOneClient({
           {isOwner ? (
             <section className="card col" style={{ gap: 8 }}>
               <h2>Team</h2>
-              <select
+              <Select
                 className="sel"
                 aria-label="Project lead"
                 value={project.lead_id || ''}
@@ -821,7 +834,7 @@ export default function ProjectOneClient({
                     {m.name}
                   </option>
                 ))}
-              </select>
+              </Select>
               {members.length > 0 ? (
                 <p className="mu sm">
                   Members: {members.map((m) => m.name).join(', ')}

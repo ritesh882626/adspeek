@@ -11,6 +11,7 @@ import {
   ErrorBanner,
   Loading,
   Pager,
+  SearchBox,
   Stage,
   Table,
   formatMoney,
@@ -93,15 +94,7 @@ export default function ClientsListClient({ initial }: { initial: any }) {
               </button>
             ))}
           </div>
-          <input
-            type="search"
-            className="inp"
-            style={{ width: 220 }}
-            aria-label="Search clients"
-            placeholder="Search business, person..."
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-          />
+          <SearchBox label="Search clients" placeholder="Search business, person..." value={q} onChange={setQ} />
         </div>
       ) : null}
 

@@ -6,21 +6,26 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { SOURCES, STAGES } from '../constants';
 import { get } from '@/lib/crm2/client';
 import { BASE } from '@/lib/crm2/env';
+import type { ActionInput } from '@/lib/crm2/actions';
 import { useCrm2Me } from '../Frame';
 import {
   Avatar,
-  Day,
   Drawer,
   Empty,
   ErrorBanner,
   Loading,
   Pager,
+  SearchBox,
+  Select,
   SourceLogo,
   Stage,
+  askLost,
+  useAsk,
   useList,
   useSave,
   useToast,
 } from '../ui';
+import { LastContact, LogDrawer, NextContact, StagePick, useLead } from './FollowUp';
 import { AddPersonDrawer } from './AddPersonDrawer';
 import { BulkDrawer } from './BulkDrawer';
 import { LeadsTabs } from './LeadsTabs';
@@ -44,6 +49,7 @@ export default function PeopleClient({
   const sp = useSearchParams();
   const { me } = useCrm2Me();
   const { show } = useToast();
+  const ask = useAsk();
   const { run, saving, error, clearError } = useSave();
 
   const [q, setQ] = useState(sp.get('q') || '');
@@ -51,11 +57,11 @@ export default function PeopleClient({
   const [stage, setStage] = useState(sp.get('stage') || '');
   const [source, setSource] = useState(sp.get('source') || '');
   const [country, setCountry] = useState(sp.get('country') || '');
-  const [view, setView] = useState<'all' | 'today' | 'nocontact'>(
+  const [view, setView] = useState<'all' | 'today' | 'never' | 'nodate' | 'nocontact'>(
     (sp.get('view') as any) || 'all'
   );
   const [has, setHas] = useState<'' | 'email' | 'phone'>((sp.get('has') as any) || '');
-  const [sort, setSort] = useState<'next' | 'new' | 'name'>(
+  const [sort, setSort] = useState<'next' | 'new' | 'name' | 'quiet'>(
     (sp.get('sort') as any) || 'next'
   );
   const [page, setPage] = useState(Number(sp.get('page') || 1));
@@ -68,8 +74,7 @@ export default function PeopleClient({
 
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [emailRecipients, setEmailRecipients] = useState<OutreachRecipient[]>([]);
-  const [stageMenuId, setStageMenuId] = useState<string | null>(null);
-  const [sourceMenuId, setSourceMenuId] = useState<string | null>(null);
+  const [logFor, setLogFor] = useState<any | null>(null);
   const [undoDeleted, setUndoDeleted] = useState<{ ids: string[]; label: string } | null>(
     null
   );
@@ -81,6 +86,14 @@ export default function PeopleClient({
     }, 200);
     return () => clearTimeout(t);
   }, [q]);
+
+  // The search and the bell can open a lead or a view while this page is already open.
+  const spPerson = sp.get('person');
+  const spView = sp.get('view');
+  useEffect(() => { if (spPerson) setPersonId(spPerson); }, [spPerson]);
+  useEffect(() => { if (spView) { setView(spView as any); setPage(1); } }, [spView]);
+  const spAdd = sp.get('add') || sp.get('new');
+  useEffect(() => { if (spAdd === '1') setAddOpen(true); }, [spAdd]);
 
   const queryParams: Record<string, string | number> = {
     page,
@@ -109,10 +122,12 @@ export default function PeopleClient({
     isDefaultInitial ? initial : undefined
   );
 
+  const lead = useLead(refresh);
   const rows: any[] = data?.rows ?? [];
   const total = Number(data?.total ?? 0);
   const facets = data?.facets ?? { stage: [], source: [], country: [], has: {} };
   const isOwner = me.roles[0] === 'super_admin';
+  const canEdit = me.access.leads.edit !== 'none';
   const canEmail = me.roles[0] !== 'researcher' && me.access.leads.edit !== 'none';
 
   useEffect(() => {
@@ -139,48 +154,14 @@ export default function PeopleClient({
     setPage(1);
   }
 
-  async function quickStage(p: any, nextStage: string) {
-    setStageMenuId(null);
-    let lostReason: string | null = null;
-    if (nextStage === 'Lost') {
-      const r = window.prompt('Why was this lead lost?');
-      if (r === null) return;
-      lostReason = r.trim() || 'Lost';
-    }
-    const res = await run('person.edit', {
-      id: p.id,
-      version: Number(p.version),
-      stage: nextStage,
-      ...(lostReason ? { lost_reason: lostReason } : {}),
-    });
-    if (res.ok) {
-      show(`${p.name} moved to ${nextStage}`);
-      await refresh();
-    } else {
-      show(`${p.name} is back in ${p.stage}`, 'err');
-    }
-  }
-
-  async function quickSource(p: any, nextSource: string) {
-    setSourceMenuId(null);
-    const res = await run('person.edit', {
-      id: p.id,
-      version: Number(p.version),
-      source: nextSource,
-    });
-    if (res.ok) {
-      show(`Source changed to ${nextSource}`);
-      await refresh();
-    }
-  }
-
-  async function bulkUpdate(payload: {
-    stage?: string;
-    source?: string;
-    owner_id?: string;
-  }) {
+  async function bulkUpdate(payload: Omit<ActionInput<'people.edit'>, 'ids'>) {
     if (selectedIds.length === 0) return;
     const ids = selectedIds.slice(0, 200);
+    if (payload.stage === 'Lost') {
+      const why = await askLost(ask, ids.length === 1 ? 'this lead' : `these ${ids.length} leads`);
+      if (why === null) return;
+      payload = { ...payload, lost_reason: why };
+    }
     const res = await run('people.edit', { ids, ...payload });
     if (res.ok) {
       const ch = Number(res.data?.changed ?? ids.length);
@@ -278,7 +259,9 @@ export default function PeopleClient({
           <div className="col" style={{ gap: 4 }}>
             {[
               { k: 'all', l: 'All people' },
-              { k: 'today', l: 'Due today' },
+              { k: 'today', l: 'Contact today' },
+              { k: 'never', l: 'Not contacted yet' },
+              { k: 'nodate', l: 'No next date' },
               { k: 'nocontact', l: 'No email or phone' },
             ].map((v) => (
               <button
@@ -292,6 +275,7 @@ export default function PeopleClient({
                 }}
               >
                 <span>{v.l}</span>
+                <span className="n sm">{Number(facets.views?.[v.k] ?? 0)}</span>
               </button>
             ))}
           </div>
@@ -410,7 +394,7 @@ export default function PeopleClient({
 
   return (
     <div className="lp">
-      <ErrorBanner error={error || loadErr} onDismiss={clearError} />
+      <ErrorBanner error={error || lead.error || loadErr} onDismiss={() => { clearError(); lead.clearError(); }} />
 
       {undoDeleted ? (
         <div
@@ -456,26 +440,19 @@ export default function PeopleClient({
       <div className="fx sb" style={{ marginBottom: 14 }}>
         <LeadsTabs />
         <div className="fx">
-          <input
-            type="search"
-            className="inp"
-            style={{ width: 220 }}
-            aria-label="Search people"
-            placeholder="Search name, email, company..."
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-          />
-          <select
+          <SearchBox label="Search people" placeholder="Name, phone, company..." value={q} onChange={setQ} />
+          <Select
             className="sel"
-            style={{ width: 130 }}
+            style={{ width: 150 }}
             aria-label="Sort people"
             value={sort}
             onChange={(e) => setSort(e.target.value as any)}
           >
-            <option value="next">Next date</option>
+            <option value="next">Follow-up date</option>
+            <option value="quiet">Longest quiet</option>
             <option value="new">Newest</option>
             <option value="name">Name</option>
-          </select>
+          </Select>
           <button
             type="button"
             className="btn m"
@@ -574,13 +551,13 @@ export default function PeopleClient({
                 Email
               </button>
             ) : null}
-            <select
+            <Select
               className="sel"
               style={{ width: 130, minHeight: 30 }}
               aria-label="Bulk change stage"
               value=""
               onChange={(e) => {
-                if (e.target.value) void bulkUpdate({ stage: e.target.value });
+                if (e.target.value) void bulkUpdate({ stage: e.target.value as any });
               }}
             >
               <option value="">Change stage...</option>
@@ -589,14 +566,14 @@ export default function PeopleClient({
                   {s}
                 </option>
               ))}
-            </select>
-            <select
+            </Select>
+            <Select
               className="sel"
               style={{ width: 130, minHeight: 30 }}
               aria-label="Bulk change source"
               value=""
               onChange={(e) => {
-                if (e.target.value) void bulkUpdate({ source: e.target.value });
+                if (e.target.value) void bulkUpdate({ source: e.target.value as any });
               }}
             >
               <option value="">Change source...</option>
@@ -605,9 +582,9 @@ export default function PeopleClient({
                   {s}
                 </option>
               ))}
-            </select>
+            </Select>
             {isOwner && initialTeam.length > 0 ? (
-              <select
+              <Select
                 className="sel"
                 style={{ width: 130, minHeight: 30 }}
                 aria-label="Give to teammate"
@@ -622,7 +599,7 @@ export default function PeopleClient({
                     {m.name}
                   </option>
                 ))}
-              </select>
+              </Select>
             ) : null}
             <button
               type="button"
@@ -686,12 +663,10 @@ export default function PeopleClient({
                         Company
                       </th>
                       <th scope="col">Stage</th>
-                      <th scope="col" className="d">
-                        Source
-                      </th>
-                      <th scope="col" className="d rt">
-                        Next
-                      </th>
+                      <th scope="col" className="d">Last contact</th>
+                      <th scope="col">Follow up</th>
+                      <th scope="col" className="d">Source</th>
+                      <th scope="col" className="d rt"><span className="sr">Log a contact</span></th>
                     </tr>
                   </thead>
                   <tbody>
@@ -743,77 +718,16 @@ export default function PeopleClient({
                               <span className="mu">—</span>
                             )}
                           </td>
-                          <td
-                            style={{ position: 'relative' }}
-                            onClick={(e) => e.stopPropagation()}
-                          >
-                            <button
-                              type="button"
-                              aria-label={`Change stage for ${p.name}`}
-                              onClick={() =>
-                                setStageMenuId((v) => (v === p.id ? null : p.id))
-                              }
-                              style={{
-                                border: 0,
-                                background: 'none',
-                                padding: 0,
-                                cursor: 'pointer',
-                              }}
-                            >
-                              <Stage value={p.stage} />
-                            </button>
-                            {stageMenuId === p.id ? (
-                              <div className="pop pop-left" style={{ width: 150 }}>
-                                {STAGES.map((st) => (
-                                  <button
-                                    key={st}
-                                    type="button"
-                                    className="pop-item"
-                                    onClick={() => quickStage(p, st)}
-                                  >
-                                    <span>{st}</span>
-                                  </button>
-                                ))}
-                              </div>
-                            ) : null}
+                          <td>
+                            {canEdit ? <StagePick p={p} onPick={(x) => void lead.stage(p, x)} /> : <Stage value={p.stage} />}
                           </td>
-                          <td
-                            className="d"
-                            style={{ position: 'relative' }}
-                            onClick={(e) => e.stopPropagation()}
-                          >
-                            <button
-                              type="button"
-                              aria-label={`Change source for ${p.name}`}
-                              onClick={() =>
-                                setSourceMenuId((v) => (v === p.id ? null : p.id))
-                              }
-                              style={{
-                                border: 0,
-                                background: 'none',
-                                padding: 0,
-                                cursor: 'pointer',
-                              }}
-                            >
-                              <SourceLogo source={p.source} />
-                            </button>
-                            {sourceMenuId === p.id ? (
-                              <div className="pop pop-left" style={{ width: 170 }}>
-                                {SOURCES.map((sr) => (
-                                  <button
-                                    key={sr}
-                                    type="button"
-                                    className="pop-item"
-                                    onClick={() => quickSource(p, sr)}
-                                  >
-                                    <span>{sr}</span>
-                                  </button>
-                                ))}
-                              </div>
-                            ) : null}
+                          <td className="d"><LastContact p={p} /></td>
+                          <td>
+                            <NextContact p={p} onSet={(x) => void lead.next(p, x)} onReason={() => void lead.reason(p)} />
                           </td>
+                          <td className="d srcc"><SourceLogo source={p.source} /></td>
                           <td className="d rt">
-                            {p.next_on ? <Day value={p.next_on} /> : <span className="mu">—</span>}
+                            {canEdit ? <button type="button" className="btn slim" aria-label={`Log a contact with ${p.name}`} onClick={(e) => { e.stopPropagation(); setLogFor(p); }}>Log</button> : null}
                           </td>
                         </tr>
                       );
@@ -868,6 +782,8 @@ export default function PeopleClient({
           setEmailOpen(true);
         }}
       />
+
+      <LogDrawer person={logFor} onClose={() => setLogFor(null)} onSaved={refresh} />
 
       <AddPersonDrawer
         open={addOpen}

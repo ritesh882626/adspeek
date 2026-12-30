@@ -72,6 +72,22 @@ describe('leads', () => {
     await act('sales', 'person.edit', { id, version: v, set: { job: 'Head' } }); expect(await code(act('owner', 'person.edit', { id, version: v, set: { job: 'Boss' } }))).toBe('CHANGED');
     expect(await code(act('sales', 'person.edit', { id, set: { stage: 'Lost' } }))).toBe('REASON'); expect(await code(act('accounts', 'person.edit', { id, set: { job: 'x' } }))).toBe('GONE');
   });
+  it('search finds words in any order and a phone with spaces', async () => {
+    expect((await get('owner', 'leads.people', { q: 'pine emily' })).total).toBe(1); expect((await get('owner', 'leads.people', { q: '+91 90000 00012' })).rows[0].name).toBe('Dev Malik'); expect((await get('owner', 'leads.people', { q: '9000000012' })).total).toBe(1);
+    const a = await get('owner', 'search', { q: 'kairo' }); expect(a.clients.length).toBe(1); expect(a.projects.length).toBeGreaterThan(0); expect(a.quotes.length).toBeGreaterThan(0);
+    const m = await get('maker', 'search', { q: 'kairo' }); expect(m.quotes.length + m.invoices.length + m.people.length).toBe(0); expect(JSON.stringify(await get('lead', 'search', { q: 'kairo' }))).not.toMatch(/"amount"|"total"/);
+  });
+  it('one press after a call saves the call, the date and the stage', async () => {
+    const id = await idOf("select id::text from crm.people where name='Kavya Nair'"); const log = (x: any) => act('sales', 'person.log', { person_id: id, how: 'Call', ...x });
+    await log({ result: 'No answer', next_on: '2027-01-05', next_step: 'Call again' }); let p = await get('sales', 'leads.person', { id });
+    expect([p.person.stage, p.person.next_on, p.person.since, p.person.touches, p.person.last_touch.kind]).toEqual(['Contacted', '2027-01-05', 0, 1, 'Call']);
+    await log({ result: 'Meeting booked', next_on: '2027-01-06' }); expect((await get('sales', 'leads.person', { id })).person.stage).toBe('Meeting');
+    expect(await code(log({ result: 'Not interested' }))).toBe('REASON'); await log({ result: 'Not interested', lost_reason: 'Price too high' }); p = await get('sales', 'leads.person', { id });
+    expect([p.person.stage, p.person.lost_reason, p.person.next_on]).toEqual(['Lost', 'Price too high', null]); expect((await get('owner', 'leads.summary')).lost.some((x: any) => x.reason === 'Price too high')).toBe(true);
+    await log({ result: 'Interested', next_on: '2027-01-07' }); p = await get('sales', 'leads.person', { id }); expect([p.person.stage, p.person.lost_reason]).toEqual(['Contacted', null]);
+    expect(await code(act('maker', 'person.log', { person_id: id, how: 'Call', result: 'Talked' }))).toMatch(/NOT_ALLOWED|GONE/);
+    const v = (await get('owner', 'leads.people')).facets.views; expect(Number(v.never)).toBeGreaterThan(0); expect((await get('owner', 'leads.people', { view: 'never' })).total).toBe(Number(v.never)); expect((await get('owner', 'leads.people', { view: 'today' })).total).toBe(Number(v.today));
+  });
   it('upload and undo', async () => {
     const u = uid(); expect((await act('research', 'people.upload', { upload_id: u, file: 'a.csv', source: 'Apollo', rows: [{ name: 'Up One', email: 'up@one.example', company: 'Up Co' }, { name: '', company: '' }] })).added).toBe(1);
     expect((await act('research', 'people.undoUpload', { upload_id: u })).removed).toBe(1); expect((await get('research', 'settings.deleted')).some((x: any) => x.name === 'Up One')).toBe(true);

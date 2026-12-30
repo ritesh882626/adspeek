@@ -3,7 +3,15 @@
 import { useMemo, useState } from 'react';
 import { SOURCES } from '../constants';
 import { act, newId } from '@/lib/crm2/client';
-import { Day, Drawer, ErrorBanner, useList, useSave, useToast } from '../ui';
+import {
+  Day,
+  Drawer,
+  ErrorBanner,
+  Select,
+  useList,
+  useSave,
+  useToast,
+} from '../ui';
 
 const TARGET_FIELDS = [
   { key: '', label: 'Skip' },
@@ -326,7 +334,7 @@ export function BulkDrawer({
         <div className="col" style={{ gap: 14 }}>
           <div className="fld">
             <label htmlFor="bulk-src">Source</label>
-            <select
+            <Select
               id="bulk-src"
               className="sel"
               value={source}
@@ -337,7 +345,7 @@ export function BulkDrawer({
                   {s}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
 
           <div className="fld">
@@ -420,7 +428,7 @@ export function BulkDrawer({
                     <p style={{ fontWeight: 600 }}>{h}</p>
                     <p className="mu sm">{rawRows[0]?.[idx] || 'Empty in row 1'}</p>
                   </div>
-                  <select
+                  <Select
                     className="sel"
                     style={{ width: 150 }}
                     aria-label={`Column ${h}`}
@@ -441,7 +449,7 @@ export function BulkDrawer({
                         {tf.label}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 </div>
               </div>
             ))}

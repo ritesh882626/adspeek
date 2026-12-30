@@ -3,7 +3,13 @@
 import { useEffect, useState } from 'react';
 import { SOURCES } from '../constants';
 import { get } from '@/lib/crm2/client';
-import { Drawer, ErrorBanner, useSave, useToast } from '../ui';
+import {
+  Drawer,
+  ErrorBanner,
+  Select,
+  useSave,
+  useToast,
+} from '../ui';
 
 export function AddPersonDrawer({
   open,
@@ -251,7 +257,7 @@ export function AddPersonDrawer({
           </div>
           <div className="fld">
             <label htmlFor="ap-src">Source</label>
-            <select
+            <Select
               id="ap-src"
               className="sel"
               value={source}
@@ -262,7 +268,7 @@ export function AddPersonDrawer({
                   {s}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
         </div>
 

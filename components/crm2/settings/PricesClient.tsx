@@ -4,8 +4,11 @@ import { useMemo, useState } from 'react';
 import {
   Drawer,
   ErrorBanner,
+  SearchBox,
+  Select,
   Stage,
   formatMoney,
+  useAsk,
   useList,
   useSave,
   useToast,
@@ -14,6 +17,7 @@ import { SettingsTabs } from './SettingsTabs';
 
 export default function PricesClient({ initial }: { initial: any }) {
   const { show } = useToast();
+  const ask = useAsk();
   const { run, saving, error, clearError } = useSave();
   const { data, refresh } = useList<any>('settings.prices', {}, initial);
 
@@ -50,7 +54,9 @@ export default function PricesClient({ initial }: { initial: any }) {
     const res = await run('price.edit', {
       id: it.id,
       version: Number(it.version),
-      active: !it.active,
+      set: {
+        active: !it.active,
+      },
     });
     if (res.ok) {
       show(it.active ? 'Turned off (old quotes keep their price)' : 'Turned on');
@@ -59,14 +65,16 @@ export default function PricesClient({ initial }: { initial: any }) {
   }
 
   async function editPrice(it: any) {
-    const next = window.prompt(`New price for ${it.name} (₹):`, String(it.price));
+    const next = await ask({ title: `New price for ${it.name}`, type: 'money', start: String(it.price), label: 'Price in rupees' });
     if (next === null) return;
     const num = Number(next);
     if (!Number.isFinite(num) || num < 0) return;
     const res = await run('price.edit', {
       id: it.id,
       version: Number(it.version),
-      price: num,
+      set: {
+        price: num,
+      },
     });
     if (res.ok) {
       show('Price updated');
@@ -117,15 +125,7 @@ export default function PricesClient({ initial }: { initial: any }) {
 
       <div className="fx sb" style={{ marginBottom: 14 }}>
         <SettingsTabs />
-        <input
-          type="search"
-          className="inp"
-          style={{ width: 220 }}
-          aria-label="Search prices"
-          placeholder="Search item or service..."
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-        />
+        <SearchBox label="Search prices" placeholder="Search item or service..." value={q} onChange={setQ} />
       </div>
 
       <div className="a lp-row" style={{ alignItems: 'flex-start' }}>
@@ -297,7 +297,7 @@ export default function PricesClient({ initial }: { initial: any }) {
             </div>
             <div className="fld">
               <label htmlFor="pa-bl">Billing</label>
-              <select
+              <Select
                 id="pa-bl"
                 className="sel"
                 value={billing}
@@ -306,7 +306,7 @@ export default function PricesClient({ initial }: { initial: any }) {
                 <option value="One-time">One-time</option>
                 <option value="Setup">Setup</option>
                 <option value="Monthly">Monthly</option>
-              </select>
+              </Select>
             </div>
           </div>
         </form>

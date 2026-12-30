@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { BASE } from '@/lib/crm2/env';
+import { TASK_STATUS } from '../constants';
 import { useCrm2Me } from '../Frame';
 import {
   Day,
@@ -61,12 +62,14 @@ export default function TasksClient({ initial }: { initial: any[] }) {
     if (taskOne) setNoteVal(taskOne.note || '');
   }, [taskOne]);
 
-  async function setStatus(t: any, status: string) {
+  async function setStatus(t: any, status: (typeof TASK_STATUS)[number]) {
     const res = await run('task.edit', {
       id: t.id,
       version: Number(t.version),
-      status,
-      ...(noteVal.trim() ? { note: noteVal.trim() } : {}),
+      set: {
+        status,
+        ...(noteVal.trim() ? { note: noteVal.trim() } : {}),
+      },
     });
     if (res.ok) {
       show(`Marked ${status}`);
@@ -229,7 +232,7 @@ export default function TasksClient({ initial }: { initial: any[] }) {
             ) : null}
 
             <div className="fld">
-              <label htmlFor="tk-note">Note for Vikram</label>
+              <label htmlFor="tk-note">Note for the project lead</label>
               <textarea
                 id="tk-note"
                 className="txa"

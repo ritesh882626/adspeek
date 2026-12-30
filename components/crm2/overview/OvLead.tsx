@@ -51,7 +51,9 @@ export default function OvLead({
     const res = await run('task.edit', {
       id: t.id,
       version: Number(t.version),
-      status: nextStatus,
+      set: {
+        status: nextStatus,
+      },
     });
     if (res.ok) {
       show(nextStatus === 'Done' ? 'Task marked done' : 'Task reopened');

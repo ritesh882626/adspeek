@@ -15,7 +15,8 @@ import { usePathname, useRouter } from 'next/navigation';
 import { get, signOut } from '@/lib/crm2/client';
 import { BASE } from '@/lib/crm2/env';
 import type { Me, Role } from '@/lib/crm2/session';
-import { Avatar, ToastProvider, usePulse } from './ui';
+import { AskProvider, Avatar, ToastProvider, usePulse } from './ui';
+import { PortalSearch } from './Search';
 import {
   IconBell,
   IconClients,
@@ -30,7 +31,6 @@ import {
   IconProjects,
   IconQuotes,
   IconReports,
-  IconSearch,
   IconSettings,
 } from './icons';
 
@@ -405,13 +405,6 @@ function SideCard({ role }: { role: Role }) {
   );
 }
 
-interface SearchHit {
-  kind: 'Lead' | 'Quote' | 'Client' | 'Project';
-  title: string;
-  sub: string;
-  href: string;
-}
-
 export default function Frame({
   initial,
   children,
@@ -422,11 +415,6 @@ export default function Frame({
   const pathname = usePathname() || BASE;
   const router = useRouter();
   const [state, setState] = useState<MeState>(initial);
-  const [query, setQuery] = useState('');
-  const [hits, setHits] = useState<SearchHit[]>([]);
-  const [searching, setSearching] = useState(false);
-  const [searchOpen, setSearchOpen] = useState(false);
-  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [bellOpen, setBellOpen] = useState(false);
   const [personOpen, setPersonOpen] = useState(false);
   const moreRef = useRef<HTMLDetailsElement>(null);
@@ -436,7 +424,6 @@ export default function Frame({
   }, [initial]);
 
   useEffect(() => {
-    setSearchOpen(false);
     setBellOpen(false);
     setPersonOpen(false);
     if (moreRef.current) moreRef.current.open = false;
@@ -453,98 +440,6 @@ export default function Frame({
     void refreshMe();
     router.refresh();
   });
-
-  useEffect(() => {
-    const q = query.trim();
-    if (q.length < 2) {
-      setHits([]);
-      setSearching(false);
-      return;
-    }
-    let cancelled = false;
-    const t = setTimeout(async () => {
-      setSearching(true);
-      const a = state.me.access;
-      const tasks: Promise<void>[] = [];
-      const found: SearchHit[] = [];
-
-      if (a.leads.see !== 'none') {
-        tasks.push(
-          get<{ rows: any[] }>('leads.people', { q, page: 1 }).then((r) => {
-            if (r.ok && r.data?.rows) {
-              for (const p of r.data.rows.slice(0, 3)) {
-                found.push({
-                  kind: 'Lead',
-                  title: p.name,
-                  sub: p.company || p.stage,
-                  href: `${BASE}/leads/people/?q=${encodeURIComponent(p.name)}`,
-                });
-              }
-            }
-          })
-        );
-      }
-      if (a.quotes.see !== 'none') {
-        tasks.push(
-          get<{ rows: any[] }>('quotes.list', { q, page: 1 }).then((r) => {
-            if (r.ok && r.data?.rows) {
-              for (const qt of r.data.rows.slice(0, 3)) {
-                found.push({
-                  kind: 'Quote',
-                  title: qt.who || qt.number,
-                  sub: `${qt.number} · ${qt.status}`,
-                  href: `${BASE}/quotes/${qt.id}/`,
-                });
-              }
-            }
-          })
-        );
-      }
-      if (a.clients.see !== 'none') {
-        tasks.push(
-          get<{ rows: any[] }>('clients.list', { q, page: 1 }).then((r) => {
-            if (r.ok && r.data?.rows) {
-              for (const cl of r.data.rows.slice(0, 3)) {
-                found.push({
-                  kind: 'Client',
-                  title: cl.business,
-                  sub: cl.person || cl.email || '',
-                  href: `${BASE}/clients/${cl.id}/`,
-                });
-              }
-            }
-          })
-        );
-      }
-      if (a.projects.see !== 'none') {
-        tasks.push(
-          get<{ rows: any[] }>('projects.list', { q, page: 1 }).then((r) => {
-            if (r.ok && r.data?.rows) {
-              for (const pr of r.data.rows.slice(0, 3)) {
-                found.push({
-                  kind: 'Project',
-                  title: pr.business,
-                  sub: `${pr.name} · ${pr.stage}`,
-                  href: `${BASE}/projects/${pr.id}/`,
-                });
-              }
-            }
-          })
-        );
-      }
-
-      await Promise.all(tasks);
-      if (!cancelled) {
-        setHits(found.slice(0, 8));
-        setSearching(false);
-      }
-    }, 220);
-
-    return () => {
-      cancelled = true;
-      clearTimeout(t);
-    };
-  }, [query, state.me.access]);
 
   const navItems = useMemo(
     () => buildNav(state.me, state.counts),
@@ -571,7 +466,7 @@ export default function Frame({
     notices.push({
       label: 'Leads to contact today',
       count: Number(state.counts.leads),
-      href: `${BASE}/leads/people/`,
+      href: `${BASE}/leads/people/?view=today`,
     });
   }
   if (state.me.access.quotes.see !== 'none' && Number(state.counts.quotes) > 0) {
@@ -606,6 +501,7 @@ export default function Frame({
 
   return (
     <ToastProvider>
+      <AskProvider>
       <Crm2Ctx.Provider value={{ ...state, refreshMe }}>
         <div className="sh">
           <aside className="side">
@@ -651,64 +547,9 @@ export default function Frame({
                 adspeek
               </Link>
 
-              <div className="find d" style={{ position: 'relative' }}>
-                <IconSearch />
-                <input
-                  type="search"
-                  aria-label="Search"
-                  placeholder={placeholder}
-                  value={query}
-                  onFocus={() => setSearchOpen(true)}
-                  onChange={(e) => {
-                    setQuery(e.target.value);
-                    setSearchOpen(true);
-                  }}
-                />
-                {searchOpen && query.trim().length >= 2 ? (
-                  <div className="pop pop-left">
-                    {searching ? (
-                      <p className="mu sm" style={{ padding: '6px 10px' }}>
-                        Searching...
-                      </p>
-                    ) : hits.length === 0 ? (
-                      <p className="mu sm" style={{ padding: '6px 10px' }}>
-                        Nothing found for “{query.trim()}”
-                      </p>
-                    ) : (
-                      hits.map((h, i) => (
-                        <button
-                          key={`${h.kind}-${i}`}
-                          type="button"
-                          className="pop-item"
-                          onClick={() => {
-                            setSearchOpen(false);
-                            setQuery('');
-                            router.push(h.href);
-                          }}
-                        >
-                          <span style={{ minWidth: 0 }}>
-                            <span style={{ display: 'block', fontWeight: 600 }}>
-                              {h.title}
-                            </span>
-                            <span className="mu sm">{h.sub}</span>
-                          </span>
-                          <span className="chip">{h.kind}</span>
-                        </button>
-                      ))
-                    )}
-                  </div>
-                ) : null}
-              </div>
+              <PortalSearch access={state.me.access} hint={placeholder} />
 
               <div className="fx nw" style={{ position: 'relative' }}>
-                <button
-                  type="button"
-                  className="btn ic m"
-                  aria-label="Search"
-                  onClick={() => setMobileSearchOpen((v) => !v)}
-                >
-                  <IconSearch size={18} />
-                </button>
 
                 <div style={{ position: 'relative' }}>
                   <button
@@ -818,54 +659,6 @@ export default function Frame({
               </div>
             </div>
 
-            {mobileSearchOpen ? (
-              <div className="m" style={{ marginBottom: 14 }}>
-                <div className="find" style={{ width: '100%' }}>
-                  <IconSearch />
-                  <input
-                    type="search"
-                    aria-label="Search"
-                    placeholder={placeholder}
-                    value={query}
-                    onChange={(e) => {
-                      setQuery(e.target.value);
-                      setSearchOpen(true);
-                    }}
-                  />
-                </div>
-                {query.trim().length >= 2 ? (
-                  <div className="card" style={{ marginTop: 6, padding: 8 }}>
-                    {searching ? (
-                      <p className="mu sm">Searching...</p>
-                    ) : hits.length === 0 ? (
-                      <p className="mu sm">Nothing found for “{query.trim()}”</p>
-                    ) : (
-                      hits.map((h, i) => (
-                        <button
-                          key={`m-${h.kind}-${i}`}
-                          type="button"
-                          className="pop-item"
-                          onClick={() => {
-                            setMobileSearchOpen(false);
-                            setQuery('');
-                            router.push(h.href);
-                          }}
-                        >
-                          <span>
-                            <span style={{ display: 'block', fontWeight: 600 }}>
-                              {h.title}
-                            </span>
-                            <span className="mu sm">{h.sub}</span>
-                          </span>
-                          <span className="chip">{h.kind}</span>
-                        </button>
-                      ))
-                    )}
-                  </div>
-                ) : null}
-              </div>
-            ) : null}
-
             {children}
           </main>
 
@@ -903,6 +696,7 @@ export default function Frame({
           </nav>
         </div>
       </Crm2Ctx.Provider>
+    </AskProvider>
     </ToastProvider>
   );
 }

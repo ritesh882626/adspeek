@@ -13,6 +13,7 @@ import {
   SourceLogo,
   Stage,
   formatMoney,
+  useAsk,
   useList,
   useSave,
   useToast,
@@ -31,6 +32,7 @@ export default function CompanyDetailClient({
   const router = useRouter();
   const { me } = useCrm2Me();
   const { show } = useToast();
+  const ask = useAsk();
   const { run, saving, error, clearError } = useSave();
 
   const { data, refresh } = useList<any>('leads.company', { id }, initial);
@@ -51,7 +53,9 @@ export default function CompanyDetailClient({
     const res = await run('company.edit', {
       id: company.id,
       version: Number(company.version),
-      [field]: value.trim() || null,
+      set: {
+        [field]: value.trim() || null,
+      },
     });
     if (res.ok) {
       setEditField(null);
@@ -61,12 +65,13 @@ export default function CompanyDetailClient({
   }
 
   async function deleteCompany() {
-    const mode =
-      people.length > 0
-        ? window.confirm('Delete the people at this company too? OK = delete both, Cancel = keep people')
-          ? 'delete'
-          : 'keep'
-        : undefined;
+    let mode: 'delete' | 'keep' | undefined;
+    if (people.length > 0) {
+      const n = people.length;
+      const pick = await ask({ title: `Delete ${company.name}?`, hint: `${n} ${n === 1 ? 'person works' : 'people work'} here.`, choices: ['Keep the people', 'Delete the people too'], start: 'Keep the people', noOther: true, ok: 'Delete company' });
+      if (pick === null) return;
+      mode = pick === 'Delete the people too' ? 'delete' : 'keep';
+    } else if ((await ask({ title: `Delete ${company.name}?`, type: 'none', ok: 'Delete company' })) === null) return;
     const res = await run('row.remove', {
       table: 'companies',
       id: company.id,

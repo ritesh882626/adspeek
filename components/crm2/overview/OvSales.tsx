@@ -1,5 +1,6 @@
 'use client';
 
+import { LogDrawer, dayPlus } from '../leads/FollowUp';
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -27,6 +28,7 @@ export default function OvSales({
   const router = useRouter();
   const { show } = useToast();
   const { run, saving, error, clearError } = useSave();
+  const [logFor, setLogFor] = useState<any | null>(null);
   const [doneIds, setDoneIds] = useState<string[]>([]);
 
   const first = userName.split(' ')[0] || userName;
@@ -52,29 +54,11 @@ export default function OvSales({
   ];
   const maxFunnel = Math.max(1, ...funnelRows.map((r) => r.n));
 
-  async function markTalked(p: any) {
-    const nextStage = p.stage === 'New' || p.stage === 'Ready' ? 'Contacted' : p.stage;
-    const res = await run('person.edit', {
-      id: p.id,
-      version: Number(p.version),
-      stage: nextStage,
-    });
-    if (res.ok) {
-      setDoneIds((prev) => [...prev, p.id]);
-      show(`Marked ${p.name} as talked`);
-      router.refresh();
-    }
-  }
-
   async function markNoAnswer(p: any) {
-    const res = await run('note.add', {
-      person_id: p.id,
-      kind: 'Call',
-      body: 'No answer on call',
-    });
+    const res = await run('person.log', { person_id: p.id, how: 'Call', result: 'No answer', next_on: dayPlus(1), next_step: 'Call again' });
     if (res.ok) {
       setDoneIds((prev) => [...prev, p.id]);
-      show(`Logged no answer for ${p.name}`);
+      show(`${p.name}: no answer. Call again tomorrow`);
       router.refresh();
     }
   }
@@ -208,7 +192,7 @@ export default function OvSales({
                       type="button"
                       className="btn bk"
                       disabled={saving}
-                      onClick={() => markTalked(p)}
+                      onClick={() => setLogFor(p)}
                     >
                       Talked
                     </button>
@@ -340,6 +324,7 @@ export default function OvSales({
           </div>
         </section>
       </div>
+      <LogDrawer person={logFor} onClose={() => setLogFor(null)} onSaved={() => { if (logFor) setDoneIds((prev) => [...prev, logFor.id]); router.refresh(); }} />
     </div>
   );
 }

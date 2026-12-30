@@ -39,10 +39,12 @@ export default function OvDev({
     const res = await run('task.edit', {
       id: t.id,
       version: Number(t.version),
-      status: nextStatus,
+      set: {
+        status: nextStatus,
+      },
     });
     if (res.ok) {
-      show(nextStatus === 'Ready to check' ? 'Sent to Vikram to check' : 'Task reopened');
+      show(nextStatus === 'Ready to check' ? 'Sent to the project lead to check' : 'Task reopened');
       router.refresh();
     }
   }
@@ -51,7 +53,9 @@ export default function OvDev({
     const res = await run('task.edit', {
       id: t.id,
       version: Number(t.version),
-      status: 'Stuck',
+      set: {
+        status: 'Stuck',
+      },
     });
     if (res.ok) {
       show('Marked as stuck');
@@ -92,7 +96,7 @@ export default function OvDev({
               <p style={{ maxWidth: '46ch' }}>
                 {firstTask
                   ? firstTask.details || `For project ${firstTask.project}`
-                  : 'Tell Vikram you are free for the next one.'}
+                  : 'Tell the project lead you are free for the next one.'}
               </p>
             </div>
             <span

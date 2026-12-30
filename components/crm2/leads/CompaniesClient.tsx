@@ -9,6 +9,7 @@ import {
   ErrorBanner,
   Loading,
   Pager,
+  SearchBox,
   SourceLogo,
   Stage,
   Table,
@@ -95,15 +96,7 @@ export default function CompaniesClient({ initial }: { initial: any }) {
               </button>
             ))}
           </div>
-          <input
-            type="search"
-            className="inp"
-            style={{ width: 220 }}
-            aria-label="Search companies"
-            placeholder="Search company, city..."
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-          />
+          <SearchBox label="Search companies" placeholder="Search company, city..." value={q} onChange={setQ} />
         </div>
       </div>
 

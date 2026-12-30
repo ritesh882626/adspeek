@@ -5,8 +5,16 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { get, newId } from '@/lib/crm2/client';
 import { BASE } from '@/lib/crm2/env';
+import type { ActionInput } from '@/lib/crm2/actions';
 import { useCrm2Me } from '../Frame';
-import { ErrorBanner, formatMoney, useSave, useToast } from '../ui';
+import {
+  ErrorBanner,
+  SearchBox,
+  Select,
+  formatMoney,
+  useSave,
+  useToast,
+} from '../ui';
 
 interface QuoteLine {
   key: string;
@@ -255,7 +263,7 @@ export default function QuoteNewClient({
     if (Math.round(partsSum) !== 100 || needsReason) {
       return null;
     }
-    const payload: Record<string, unknown> = {
+    const payload: ActionInput<'quote.save'> = {
       ...(quoteId ? { id: quoteId, version: quoteVersion } : {}),
       title: title.trim(),
       ...(person?.id ? { person_id: person.id } : {}),
@@ -366,7 +374,9 @@ export default function QuoteNewClient({
     const res = await run('person.edit', {
       id: person.id,
       version: Number(person.version ?? 1),
-      email: quickEmail.trim(),
+      set: {
+        email: quickEmail.trim(),
+      },
     });
     if (res.ok) {
       setPerson({ ...person, email: quickEmail.trim() });
@@ -534,15 +544,7 @@ export default function QuoteNewClient({
             <section className="card col" style={{ gap: 12 }}>
               <div className="fx sb">
                 <h2>Items</h2>
-                <input
-                  type="search"
-                  className="inp"
-                  style={{ width: 220 }}
-                  aria-label="Search items"
-                  placeholder="Search store, ads, app..."
-                  value={itemQ}
-                  onChange={(e) => setItemQ(e.target.value)}
-                />
+                <SearchBox label="Search items" placeholder="Search store, ads, app..." value={itemQ} onChange={setItemQ} />
               </div>
               <div className="col pick" style={{ gap: 12 }}>
               {groupedPrices.length === 0 ? <p className="mu sm">No item with these words.</p> : null}
@@ -625,7 +627,7 @@ export default function QuoteNewClient({
                       value={customPrice}
                       onChange={(e) => setCustomPrice(e.target.value)}
                     />
-                    <select
+                    <Select
                       className="sel"
                       style={{ width: 110 }}
                       value={customBilling}
@@ -634,7 +636,7 @@ export default function QuoteNewClient({
                       <option value="One-time">One-time</option>
                       <option value="Setup">Setup</option>
                       <option value="Monthly">Monthly</option>
-                    </select>
+                    </Select>
                     <button type="submit" className="btn bk">
                       Add
                     </button>
@@ -694,7 +696,7 @@ export default function QuoteNewClient({
                       setDirty(true);
                     }}
                   />
-                  <select
+                  <Select
                     className="sel"
                     style={{ width: 110 }}
                     aria-label={`Part ${idx + 1} gate`}
@@ -712,7 +714,7 @@ export default function QuoteNewClient({
                     <option value="Start">Start</option>
                     <option value="Build">Build</option>
                     <option value="Support">Support</option>
-                  </select>
+                  </Select>
                 </div>
               ))}
               {Math.round(partsSum) !== 100 ? (

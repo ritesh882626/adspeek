@@ -11,6 +11,7 @@ const opt = <T extends z.ZodTypeAny>(t: T) => t.nullish().or(z.literal('').trans
 const money = z.coerce.number().int().min(0).max(999999999);
 export const STAGES = ['New', 'Ready', 'Contacted', 'Meeting', 'Quote sent', 'Won', 'Lost'] as const;
 export const SOURCES = ['Meta ads', 'Apollo', 'Google Business', 'Google search', 'LinkedIn', 'Website', 'Someone told us'] as const;
+export const RESULTS = ['Talked', 'No answer', 'Interested', 'Wants a quote', 'Meeting booked', 'Not interested', 'Wrong number'] as const;
 export const PROJECT_STAGES = ['Content', 'Design', 'Build', 'Approve', 'Launch', 'Support', 'Closed'] as const;
 export const TASK_STATUS = ['To do', 'Doing', 'Stuck', 'Ready to check', 'Done'] as const;
 
@@ -42,8 +43,18 @@ export const actions = {
   'person.edit': act(editInput({ name: must(120), job: opt(txt(120)), email: opt(z.string().trim().toLowerCase().email('This email looks wrong')), phone: opt(txt(30)), linkedin: opt(txt(300)), stage: z.enum(STAGES), source: z.enum(SOURCES), owner_id: id, needs: opt(txt(300)), budget: opt(txt(60)), next_step: opt(txt(200)), next_on: opt(day), lost_reason: opt(txt(300)), do_not_contact: z.boolean(), last_contacted_on: opt(day), company_id: opt(id) }),
     (c, i) => edit(c, 'people', { name: T, job: T, email: T, phone: T, linkedin: T, stage: T, source: T, owner_id: U, needs: T, budget: T, next_step: T, next_on: D, lost_reason: T, do_not_contact: B, last_contacted_on: D, company_id: U }, i)),
   'people.edit': act(z.object({ ids: z.array(id).min(1).max(200), stage: z.enum(STAGES).optional(), source: z.enum(SOURCES).optional(), owner_id: id.optional(), lost_reason: opt(txt(300)) }), async ({ q }, i) => {
+    if (i.stage === 'Lost' && !i.lost_reason) throw new CrmError('REASON', 'Choose why these leads are lost');
     const r = await q('update crm.people set stage=coalesce($2::text,stage), source=coalesce($3::text,source), owner_id=coalesce($4::text::uuid,owner_id), lost_reason=coalesce($5::text,lost_reason) where id in (select x::uuid from jsonb_array_elements_text($1::text::jsonb) x) and deleted_at is null returning id::text', [J(i.ids), i.stage, i.source, i.owner_id, i.lost_reason]);
     return { changed: r.length, skipped: i.ids.length - r.length };
+  }),
+  /** One press after a call or message: what happened, the note, the next date and the stage, saved together. */
+  'person.log': act(z.object({ person_id: id, how: z.enum(['Call', 'WhatsApp', 'Email', 'Meeting']), result: z.enum(RESULTS), note: opt(txt(2000)), next_on: opt(day), next_step: opt(txt(200)), lost_reason: opt(txt(300)) }), async ({ q, me }, i) => {
+    const lost = i.result === 'Not interested' || i.result === 'Wrong number';
+    if (lost && !i.lost_reason) throw new CrmError('REASON', 'Choose why this lead is lost');
+    const r = await q(`update crm.people set last_contacted_on=crm.today(), stage=case when $2::text='lost' then 'Lost' when $2::text='meet' and stage in ('New','Ready','Contacted') then 'Meeting' when stage in ('New','Ready','Lost') then 'Contacted' else stage end, lost_reason=$3::text, next_on=$4::text::date, next_step=$5::text where id=$1::text::uuid and deleted_at is null and stage<>'Won' returning id::text, stage`, [i.person_id, lost ? 'lost' : i.result === 'Meeting booked' ? 'meet' : 'go', lost ? i.lost_reason : null, lost ? null : i.next_on, lost ? null : i.next_step]);
+    if (!r.length) { const w = await q("update crm.people set last_contacted_on=crm.today(), next_on=$2::text::date, next_step=$3::text where id=$1::text::uuid and deleted_at is null and stage='Won' returning id::text, stage", [i.person_id, i.next_on, i.next_step]); if (!w.length) throw new CrmError('NOT_ALLOWED', 'This lead is not yours', 403); r.push(w[0]); }
+    await q('insert into crm.activities(person_id,kind,body,created_by) values ($1::text::uuid,$2::text,$3::text,$4::text::uuid)', [i.person_id, i.how, i.result + (lost && i.lost_reason ? ` (${i.lost_reason})` : '') + (i.note ? `. ${i.note}` : ''), me.id]);
+    return r[0];
   }),
   'note.add': act(z.object({ person_id: opt(id), company_id: opt(id), client_id: opt(id), kind: z.enum(['Note', 'Call', 'Email', 'WhatsApp', 'Meeting']), body: must(4000) }), async ({ q, me }, i) => {
     await q('insert into crm.activities(person_id,company_id,client_id,kind,body,created_by) values ($1::text::uuid,$2::text::uuid,$3::text::uuid,$4::text,$5::text,$6::text::uuid)', [i.person_id, i.company_id, i.client_id, i.kind, i.body, me.id]);

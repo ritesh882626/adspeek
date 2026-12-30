@@ -12,6 +12,7 @@ import {
   Loading,
   Money,
   Pager,
+  SearchBox,
   Stage,
   Table,
   formatMoney,
@@ -122,15 +123,7 @@ export default function QuotesListClient({ initial }: { initial: any }) {
             </button>
           ))}
         </div>
-        <input
-          type="search"
-          className="inp"
-          style={{ width: 220 }}
-          aria-label="Search quotes"
-          placeholder="Search number, client..."
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-        />
+        <SearchBox label="Search quotes" placeholder="Search number, client..." value={q} onChange={setQ} />
       </div>
 
       <section key={page} className="card lp-list" style={{ padding: 0 }}>

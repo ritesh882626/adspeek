@@ -8,6 +8,7 @@ import {
   Day,
   Empty,
   ErrorBanner,
+  Select,
   Stage,
   formatMoney,
   useList,
@@ -66,16 +67,18 @@ export default function ClientOneClient({
     const res = await run('client.edit', {
       id: client.id,
       version: Number(client.version),
-      business: form.business.trim(),
-      person: form.person.trim(),
-      email: form.email.trim() || null,
-      phone: form.phone.trim() || null,
-      city: form.city.trim() || null,
-      state: form.state.trim() || null,
-      address: form.address.trim() || null,
-      gstin: form.gstin.trim() || null,
-      status: form.status,
-      drive_url: form.drive_url.trim() || null,
+      set: {
+        business: form.business.trim(),
+        person: form.person.trim(),
+        email: form.email.trim() || null,
+        phone: form.phone.trim() || null,
+        city: form.city.trim() || null,
+        state: form.state.trim() || null,
+        address: form.address.trim() || null,
+        gstin: form.gstin.trim() || null,
+        status: form.status,
+        drive_url: form.drive_url.trim() || null,
+      },
     });
     if (res.ok) {
       setEditing(false);
@@ -106,7 +109,9 @@ export default function ClientOneClient({
     const res = await run('clientLogin.edit', {
       id: u.id,
       version: Number(u.version),
-      status: u.status === 'Active' ? 'Off' : 'Active',
+      set: {
+        status: u.status === 'Active' ? 'Off' : 'Active',
+      },
     });
     if (res.ok) {
       show(u.status === 'Active' ? 'Login turned off' : 'Login turned on');
@@ -232,7 +237,7 @@ export default function ClientOneClient({
             </div>
             <div className="fld">
               <label htmlFor="ce-st">Status</label>
-              <select
+              <Select
                 id="ce-st"
                 className="sel"
                 value={form.status}
@@ -241,7 +246,7 @@ export default function ClientOneClient({
                 <option value="Active">Active</option>
                 <option value="Paused">Paused</option>
                 <option value="Past">Past</option>
-              </select>
+              </Select>
             </div>
             <div className="fld">
               <label htmlFor="ce-drv">Drive folder (https://)</label>

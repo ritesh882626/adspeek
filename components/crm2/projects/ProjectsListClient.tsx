@@ -13,8 +13,11 @@ import {
   Empty,
   ErrorBanner,
   Loading,
+  SearchBox,
+  Select,
   Stage,
   Table,
+  useAsk,
   useList,
   useSave,
   useToast,
@@ -42,6 +45,7 @@ export default function ProjectsListClient({
   const sp = useSearchParams();
   const { me } = useCrm2Me();
   const { show } = useToast();
+  const ask = useAsk();
   const { run, saving, error, clearError } = useSave();
 
   const isBoard = sp.get('as') === 'board';
@@ -74,14 +78,14 @@ export default function ProjectsListClient({
   const rows: any[] = data?.rows ?? [];
   const isOwner = me.roles[0] === 'super_admin';
 
-  async function moveProject(p: any, toStage: string) {
+  async function moveProject(p: any, toStage: (typeof PROJECT_STAGES)[number]) {
     setMoveId(null);
     if (toStage === p.stage) return;
     const currentIdx = PROJECT_STAGES.indexOf(p.stage);
     const nextIdx = PROJECT_STAGES.indexOf(toStage as any);
     let reason: string | null = null;
     if (nextIdx < currentIdx) {
-      const r = window.prompt('Why move this project back a stage?');
+      const r = await ask({ title: 'Why does this project go back a stage?', label: 'Write the reason', ok: 'Move back' });
       if (r === null) return;
       reason = r.trim() || 'Moved back';
     }
@@ -95,7 +99,7 @@ export default function ProjectsListClient({
       show(`${p.business} moved to ${toStage}`);
       await refresh();
     } else if (res.code === 'WAIT' && isOwner) {
-      const why = window.prompt(`${res.text}\n\nMove anyway? Write why:`);
+      const why = await ask({ title: 'This project has to wait', hint: `${res.text}. You can still move it. Your reason is kept in the history.`, label: 'Why move it now?', ok: 'Move anyway' });
       if (why && why.trim()) {
         const res2 = await run('project.move', {
           id: p.id,
@@ -163,15 +167,7 @@ export default function ProjectsListClient({
               </button>
             ))}
           </div>
-          <input
-            type="search"
-            className="inp"
-            style={{ width: 200 }}
-            aria-label="Search projects"
-            placeholder="Search client or project..."
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-          />
+          <SearchBox label="Search projects" placeholder="Search client or project..." value={q} onChange={setQ} />
         </div>
       </div>
 
@@ -355,7 +351,7 @@ export default function ProjectsListClient({
         <form id="c2-new-project-form" onSubmit={addProject} className="col" style={{ gap: 12 }}>
           <div className="fld">
             <label htmlFor="np-client">Client</label>
-            <select
+            <Select
               id="np-client"
               className="sel"
               value={clientId}
@@ -366,7 +362,7 @@ export default function ProjectsListClient({
                   {c.business}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
           <div className="fld">
             <label htmlFor="np-name">Work</label>
@@ -381,7 +377,7 @@ export default function ProjectsListClient({
           </div>
           <div className="fld">
             <label htmlFor="np-lead">Project lead</label>
-            <select
+            <Select
               id="np-lead"
               className="sel"
               value={leadId}
@@ -393,7 +389,7 @@ export default function ProjectsListClient({
                   {m.name}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
           <div className="fld">
             <label htmlFor="np-launch">Launch date</label>

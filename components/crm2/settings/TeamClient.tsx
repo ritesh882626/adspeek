@@ -7,6 +7,7 @@ import {
   Day,
   Drawer,
   ErrorBanner,
+  Select,
   Stage,
   useList,
   useSave,
@@ -63,7 +64,7 @@ export default function TeamClient({ initial }: { initial: any }) {
       ...(editId ? { id: editId } : {}),
       name: name.trim(),
       email: email.trim(),
-      roles: pickedRoles,
+      roles: pickedRoles as any,
     });
     if (res.ok) {
       setDrawerOpen(false);
@@ -246,7 +247,7 @@ export default function TeamClient({ initial }: { initial: any }) {
           </p>
           <div className="fld">
             <label htmlFor="tm-give">Hand work over to</label>
-            <select
+            <Select
               id="tm-give"
               className="sel"
               value={giveTo}
@@ -257,7 +258,7 @@ export default function TeamClient({ initial }: { initial: any }) {
                   {m.name}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
         </form>
       </Drawer>

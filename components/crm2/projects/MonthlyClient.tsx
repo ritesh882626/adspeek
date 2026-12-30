@@ -7,6 +7,7 @@ import {
   Day,
   Empty,
   ErrorBanner,
+  Select,
   Stage,
   formatMoney,
   useList,
@@ -43,7 +44,9 @@ export default function MonthlyClient({
     const res = await run('month.edit', {
       id: m.id,
       version: Number(m.version),
-      [field]: !m[field],
+      set: {
+        [field]: !m[field],
+      },
     });
     if (res.ok) {
       show('Updated');
@@ -123,7 +126,7 @@ export default function MonthlyClient({
                     {unpaid ? <Stage value="Waiting for payment" tone="wait" /> : null}
                     {isOwner ? (
                       <>
-                        <select
+                        <Select
                           className="sel"
                           style={{ width: 140, minHeight: 30 }}
                           aria-label={`Lead for ${p.business}`}
@@ -136,7 +139,7 @@ export default function MonthlyClient({
                               {m.name}
                             </option>
                           ))}
-                        </select>
+                        </Select>
                         {p.stops_after ? (
                           <button
                             type="button"

@@ -10,6 +10,7 @@ import {
   Empty,
   ErrorBanner,
   Money,
+  Select,
   Table,
   formatMoney,
   useList,
@@ -95,8 +96,9 @@ export default function ExpensesClient({ initial }: { initial: any }) {
     if (!amt || amt <= 0) return;
     if (editRow) {
       const res = await run('expense.edit', {
-        id: editRow.id,
-        version: Number(editRow.version),
+      id: editRow.id,
+      version: Number(editRow.version),
+      set: {
         category: formCat,
         details: formDetails.trim() || null,
         amount: amt,
@@ -104,7 +106,8 @@ export default function ExpensesClient({ initial }: { initial: any }) {
         method: formMethod || null,
         project_id: formProject || null,
         bill_url: formBill.trim() || null,
-      });
+      },
+    });
       if (res.ok) {
         setAddOpen(false);
         show('Expense updated');
@@ -307,7 +310,7 @@ export default function ExpensesClient({ initial }: { initial: any }) {
         <form id="c2-exp-form" onSubmit={saveExpense} className="col" style={{ gap: 12 }}>
           <div className="fld">
             <label htmlFor="ex-cat">Category</label>
-            <select
+            <Select
               id="ex-cat"
               className="sel"
               value={formCat}
@@ -318,12 +321,12 @@ export default function ExpensesClient({ initial }: { initial: any }) {
                   {c}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
           {needsSource && !editRow ? (
             <div className="fld">
               <label htmlFor="ex-src">Lead source</label>
-              <select
+              <Select
                 id="ex-src"
                 className="sel"
                 value={formSource}
@@ -334,7 +337,7 @@ export default function ExpensesClient({ initial }: { initial: any }) {
                     {s}
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
           ) : null}
           <div className="a b" style={{ marginBottom: 0 }}>
@@ -382,7 +385,7 @@ export default function ExpensesClient({ initial }: { initial: any }) {
             </div>
             <div className="fld">
               <label htmlFor="ex-prj">Project (optional)</label>
-              <select
+              <Select
                 id="ex-prj"
                 className="sel"
                 value={formProject}
@@ -394,7 +397,7 @@ export default function ExpensesClient({ initial }: { initial: any }) {
                     {p.business} · {p.name}
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
           </div>
           <div className="fld">

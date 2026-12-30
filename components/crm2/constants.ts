@@ -27,3 +27,6 @@ export const PROJECT_STAGES = [
   'Support',
   'Closed',
 ] as const;
+
+export const TASK_STATUS = ['To do', 'Doing', 'Stuck', 'Ready to check', 'Done'] as const;
+export const CHECK_STATUS = ['Waiting', 'Sent by client', 'Done', 'Not needed'] as const;

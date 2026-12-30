@@ -1,7 +1,14 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Drawer, ErrorBanner, useList, useSave, useToast } from '../ui';
+import {
+  Drawer,
+  ErrorBanner,
+  Select,
+  useList,
+  useSave,
+  useToast,
+} from '../ui';
 
 export interface OutreachRecipient {
   id: string;
@@ -154,7 +161,7 @@ export function OutreachDrawer({
       <form id="c2-outreach-form" onSubmit={sendAll} className="col" style={{ gap: 12 }}>
         <div className="fld">
           <label htmlFor="em-tpl">Start from</label>
-          <select
+          <Select
             id="em-tpl"
             className="sel"
             value={templateKey}
@@ -166,7 +173,7 @@ export function OutreachDrawer({
                 {t.name}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
 
         <div className="fld">

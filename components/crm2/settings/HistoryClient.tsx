@@ -1,7 +1,14 @@
 'use client';
 
 import { useState } from 'react';
-import { Day, Empty, ErrorBanner, Pager, useList } from '../ui';
+import {
+  Day,
+  Empty,
+  ErrorBanner,
+  Pager,
+  Select,
+  useList,
+} from '../ui';
 import { SettingsTabs } from './SettingsTabs';
 
 const FIELD_NAMES: Record<string, string> = {
@@ -73,7 +80,7 @@ export default function HistoryClient({
           <h1>History</h1>
           <p className="mu sm">Recent changes across the workspace</p>
         </div>
-        <select
+        <Select
           className="sel"
           style={{ width: 180 }}
           aria-label="Filter by person"
@@ -89,7 +96,7 @@ export default function HistoryClient({
               {m.name}
             </option>
           ))}
-        </select>
+        </Select>
       </div>
 
       <div style={{ marginBottom: 14 }}>
