@@ -2,6 +2,7 @@ const TONE: Record<string, 'good' | 'wait' | 'late' | ''> = {
   // Lead stages
   New: 'wait',
   Ready: 'wait',
+  Contacted: '',
   Talked: '',
   Meeting: '',
   'Quote sent': 'wait',

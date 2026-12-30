@@ -53,7 +53,7 @@ export default function OvSales({
   const maxFunnel = Math.max(1, ...funnelRows.map((r) => r.n));
 
   async function markTalked(p: any) {
-    const nextStage = p.stage === 'New' || p.stage === 'Ready' ? 'Talked' : p.stage;
+    const nextStage = p.stage === 'New' || p.stage === 'Ready' ? 'Contacted' : p.stage;
     const res = await run('person.edit', {
       id: p.id,
       version: Number(p.version),
